@@ -1,23 +1,26 @@
 Bienvenue dans NOTRE projet
 
-## Arborescence du projet (actuelle)
+## Arborescence du projet 
 
 ```text
 .
 ├── makefile
 ├── readme.md
 ├── documentation/
+│   ├── gdp/
 │   └── documentation.md
-├── src/
-│   ├── main.c
-│   ├── client/
-│   ├── game/
-│   └── sdl/
-├── static/
+
+├── src/ <= ici on met le code source 
+│   ├── main.c <= les fonctions pour lancer le jeu 
+│   ├── client/ <= interaction avec le joueur
+│   ├── game/ <= ce qui concerne le jeu (score calcul etc)
+│   └── sdl/ <= innterface graphique
+├── static/ <= pour les fichiers externes 
+│
 ├── sujets/
 │   ├── README.md
 │   ├── README_CARCASSONNE.md
 │   └── README_CIV.md
-└── tests/
+└── tests/ <= pour les tests unitaires
 	└── test.c
 ```
