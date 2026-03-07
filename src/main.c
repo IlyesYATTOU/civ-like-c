@@ -1,0 +1,17 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "game/game.h"
+
+int main(void) {
+    Game* game = malloc(sizeof(Game));
+    game_init(game);
+
+    printf("Vous etes au tour : %d\n", game->tour);
+    game_next_turn(game);
+    printf("Vous etes au tour : %d\n", game->tour);
+
+    free(game);
+
+    return 0;
+
+}
