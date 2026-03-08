@@ -4,7 +4,7 @@
 typedef struct Game {
     int tour; //numero du tour
     int status; //0: en cours, 1: victoire, 2: defaite
-} Game;
+} Game; 
 
 void game_init(Game* game);
 void game_next_turn(Game* game);

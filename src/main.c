@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "game/game.h"
+#include "game/map.h"
 
 int main(void) {
     Game* game = malloc(sizeof(Game));
