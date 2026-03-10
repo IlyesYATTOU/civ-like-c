@@ -12,7 +12,9 @@ int main(void) {
     printf("Vous etes au tour : %d\n", game->tour);
 
     free(game);
-
+    Map *test = malloc(sizeof(Map));
+    generate_map(test);
+    print_map(test);
     return 0;
 
 }
