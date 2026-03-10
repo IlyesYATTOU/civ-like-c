@@ -48,6 +48,7 @@ void print_map(Map *map) {
            
             }
         }
+        printf("\n");
     }
 }
 

@@ -1,18 +1,28 @@
-CC = clang
-CFLAGS = -Wall -Wextra -I./src/game
+CC = gcc
+CFLAGS = -Wall -Wextra -Werror -I./src
 
-SRCS = src/main.c src/game/game.c
+SRC = src/main.c \
+      src/game/game.c \
+      src/game/map.c
 
-TARGET = civ
+OBJ = $(SRC:.c=.o)
 
-all: $(TARGET)
+NAME = program
 
-$(TARGET): $(SRCS)
-	$(CC) $(CFLAGS) -o $(TARGET) $(SRCS)
+all: $(NAME)
 
+$(NAME): $(OBJ)
+	$(CC) $(OBJ) -o $(NAME)
 
-cli: $(TARGET)
-	./$(TARGET)
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(TARGET) *.o
+	rm -f $(OBJ)
+
+fclean: clean
+	rm -f $(NAME)
+
+re: fclean all
+
+.PHONY: all clean fclean re
