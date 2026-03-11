@@ -5,10 +5,7 @@
 #include "game/deplacement.h"
 
 int main(void) {
-
     Game* game = malloc(sizeof(Game));
-    if (!game) return 1;
-
     game_init(game);
 
     printf("Vous etes au tour : %d\n", game->tour);
@@ -16,30 +13,13 @@ int main(void) {
     printf("Vous etes au tour : %d\n", game->tour);
 
     free(game);
-
     Map *test = malloc(sizeof(Map));
-    if (!test) return 1;
-
     generate_map(test);
-
-
-    test->TypeDeTerrain[0][1] = Montagne;
-    test->TypeDeTerrain[0][5] = Montagne;
-    test->TypeDeTerrain[1][5] = Montagne;
-
     print_map(test);
-    printf("\n\n");
-
-    Noeux* goal = AStar(test, 1, 1, 0, 9);
-
-    if (goal != NULL) {
-        MarquerChemin(goal);
-        PrintMapChemin(test);
-    } else {
-        printf("Aucun chemin trouvé\n");
-    }
-
-    free(test);
-
+    Noeux* chemin = AStar(test, 0, 0, 9, 9); // Exemple de recherche de chemin
+    AfficherChemin(chemin);
+    MarquerChemin(chemin);
+    PrintMapChemin(test);   
     return 0;
+
 }

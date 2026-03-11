@@ -1,38 +1,24 @@
-#ifndef DEPLACEMENT_H
-#define DEPLACEMENT_H
 
-#include "map.h"
+typedef struct Noeux {
+    int x;
+    int y;
 
-typedef struct Noeux { //Noeud pour A* qui contient les coordonnées, les coûts g, h, f et un pointeur vers le parent
-    int x, y;
-    int g, h, f;
+    int g; // cout depuis le start
+    int h;// distance exa
+    int f; // g + h
+
     struct Noeux* parent;
 } Noeux;
 
-extern Noeux Nodes[Hauteur][Largeur];
-extern Noeux* OpenList[Hauteur * Largeur];
-extern int OpenListCompteur;
-extern int ClosedList[Hauteur][Largeur];
 
 int distanceHexa(int x1, int y1, int x2, int y2);
 int DeplacementValide(Map* map, int x, int y);
-void GetVoisins(int x, int y, int voisin[6][2]);
+void get_voisin(int x, int y, int voisin[6][2]);
 int CoutTerrain(Terrain terrain);
-
-void AjouterOpenList(Noeux* n);
-Noeux* MinOpenList();
-
-//A*
-//  Retourne un pointeur vers le noeud final si un chemin est trouvé, sinon NULL.
-//  xStart, yStart : coordonnées de départ
-//  xVoulue, yVoulue : coordonnées d'arrivée
-
+void AjouterOpenList(Noeux* Noeux);
 void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue);
+Noeux* MinOpenList();
 Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue);
-
-//marquage
-void MarquerChemin(Noeux* goal);
-void PrintMapChemin(Map* map);
 void AfficherChemin(Noeux* noeux);
-
-#endif
+void MarquerChemin(Noeux* noeux);
+void PrintMapChemin(Map* map);
