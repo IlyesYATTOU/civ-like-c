@@ -16,10 +16,13 @@ int main(void) {
     Map *test = malloc(sizeof(Map));
     generate_map(test);
     print_map(test);
-    Noeux* chemin = AStar(test, 0, 0, 9, 9); // Exemple de recherche de chemin
-    AfficherChemin(chemin);
-    MarquerChemin(chemin);
-    PrintMapChemin(test);   
+    Noeux* goal = AStar(test, 0,0, 8,8);
+
+    AfficherChemin(goal);
+
+    MarquerChemin(goal);
+
+    PrintMapChemin(test);
     return 0;
 
 }

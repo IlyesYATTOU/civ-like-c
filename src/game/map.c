@@ -25,6 +25,7 @@ void generate_map(Map *map) {
 //    Toundra
 void print_map(Map *map) {
     for (int y = 0; y < Hauteur; y++) {
+        if(y%2==1) printf(" ");
         for (int x = 0; x < Largeur; x++) {
             Terrain t = map->TypeDeTerrain[y][x];
             if (t == Plaine) {

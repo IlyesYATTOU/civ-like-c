@@ -3,15 +3,13 @@
 #include "./deplacement.h"
 #include <stdlib.h>
 #include <stdio.h>
-#define MaxNoeux Hauteur*Largeur
 
-Noeux* OpenList[MaxNoeux]; // Liste des noeux à explorer
-int OpenListCompteur = 0; 
+Noeux* OpenList[Hauteur*Largeur]; // définition réelle
+int OpenListCompteur = 0;         // initialisation ici seulement
 int ClosedList[Hauteur][Largeur]; // 0 si pas dans la closed list, 1 sinon
 
-
 int distanceHexa(int x1, int y1, int x2, int y2) {
-    return abs(x1 - x2) + abs(y1 - y2); // classique calcuul de dist
+    return (abs(x1 - x2) + abs(y1 - y2) + abs(x1 - x2 + y1 - y2))/2; // classique calcuul de dist
 }
 
 int DeplacementValide(Map* map, int x, int y) { // Vérifie si les coordonnées sont valides
@@ -25,7 +23,7 @@ int DeplacementValide(Map* map, int x, int y) { // Vérifie si les coordonnées 
     return 1;
 }
 
-void get_voisin(int x, int y, int voisin[6][2]) {
+void GetVoisins(int x, int y, int voisin[6][2]) {
     int VoisinPaire[6][2] = {{-1, 0}, {-1, 1}, {0, 1}, {1, 0}, {0, -1}, {-1, -1}}; // Voisins pour les lignes paires
     int VoisinImpaire[6][2] = {{-1, 0}, {0, 1}, {1, 1}, {1, 0}, {1, -1}, {0, -1}}; // Voisins pour les lignes impaires
 
@@ -65,7 +63,7 @@ void AjouterOpenList(Noeux* Noeux) {
 
 void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue) {
     int voisins[6][2];
-    get_voisin(noeux->x, noeux->y, voisins); // Récupère les voisins du noeux actuel
+    GetVoisins(noeux->x, noeux->y, voisins); // Récupère les voisins du noeux actuel
     for (int i = 0; i <6; i++) { 
         int x = voisins[i][0]; 
         int y = voisins[i][1];
@@ -90,14 +88,13 @@ Noeux* MinOpenList() {
         return NULL; // Si la OpenList est vide, retourne NULL
     }
     Noeux* minNoeux = OpenList[0]; // Le noeux avec le coût f minimum est le premier de la liste
+
     for (int i = 1; i < OpenListCompteur; i++) {
-        if (OpenList[i]->f < minNoeux->f) { // Si on trouve un noeux avec un coût f plus petit, on le met à jour
-            minNoeux = OpenList[i];
+            OpenList[i-1] = OpenList[i];
         }
-    }
+        OpenListCompteur--;
     return minNoeux; // Retourne le noeux avec le coût f minimum
 }
-
 
 Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue) {
 
@@ -120,6 +117,7 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue) {
 
     while (OpenListCompteur > 0) { // Tant que la OpenList n'est pas vide
         Noeux* currentNoeux = MinOpenList(); // Récupère le noeux avec le coût f minimum
+        printf("Explore (%d,%d)\n", currentNoeux->x, currentNoeux->y);
         if (currentNoeux->x == xVoulue && currentNoeux->y == yVoulue) { // Si on a atteint la destination, retourne le chemin
             return currentNoeux;
         }
@@ -154,7 +152,6 @@ void MarquerChemin(Noeux* goal) {
 
 void PrintMapChemin(Map* map) {
     for(int i=0; i<Hauteur; i++) {
-        // Décalage pour la grille hexagonale (optionnel)
         if(i%2==1) printf(" ");
         for(int j=0; j<Largeur; j++) {
             if(Chemin[i][j]) {
