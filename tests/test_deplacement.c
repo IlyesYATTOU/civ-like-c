@@ -17,10 +17,10 @@ void TestDeplacementValide() {
     Map* map = malloc(sizeof(Map));
     for (int i = 0; i < Hauteur; i++) {
         for (int j = 0; j < Largeur; j++) {
-            map->TypeDeTerrain[i][j] = 0; 
+            map->TypeDeTerrain[i][j] = Plaine;
             map->Ressources[i][j] = 0;
             map->Unites[i][j] = -1;
-            map->Villes[i][j] = -1; 
+            map->Villes[i][j] = -1;
         }
     }
     assert(DeplacementValide(map, 0, 0) == 1 && "Le déplacement vers (0,0) doit être valide");
@@ -59,42 +59,36 @@ void TestGetVoisins() {
 
 void TestAjouterOpenList() {
     fprintf(stderr,YELLOW "Je teste l'ajout à la OpenList\n" RESET);
-    Noeux* noeux1 = (Noeux*)malloc(sizeof(Noeux));
+    OpenListCompteur = 0;
+    
+    Noeux* noeux1 = &Nodes[0][0];
     noeux1->f = 5;
     AjouterOpenList(noeux1);
     assert(OpenListCompteur == 1 && "La OpenList doit contenir 1 élément après l'ajout du premier noeux");
     assert(OpenList[0] == noeux1 && "Le premier noeux de la OpenList doit être le noeux ajouté");
     
-    Noeux* noeux2 = (Noeux*)malloc(sizeof(Noeux));
+    Noeux* noeux2 = &Nodes[0][1];
     noeux2->f = 3;
     AjouterOpenList(noeux2);
     assert(OpenListCompteur == 2 && "La OpenList doit contenir 2 éléments après l'ajout du deuxième noeux");
     assert(OpenList[0] == noeux2 && "Le premier noeux de la OpenList doit être le noeux avec le coût f le plus bas");
     
-    Noeux* noeux3 = (Noeux*)malloc(sizeof(Noeux));
+    Noeux* noeux3 = &Nodes[0][2];
     noeux3->f = 4;
     AjouterOpenList(noeux3);
     assert(OpenListCompteur == 3 && "La OpenList doit contenir 3 éléments après l'ajout du troisième noeux");
     assert(OpenList[0] == noeux2 && "Le premier noeux de la OpenList doit être le noeux avec le coût f le plus bas");
     
     fprintf(stderr,GREEN "Ajout à la OpenList ok!!\n" RESET);
-    
-    free(noeux1);
-    free(noeux2);
-    free(noeux3);
 }
 
 void TestAStar() {
-    OpenListCompteur = 0;
-    for (int i = 0; i < Hauteur * Largeur; i++) {
-    OpenList[i] = NULL;
-    }
     fprintf(stderr,YELLOW "Je teste l'algorithme A*\n" RESET);
-        Map* map = malloc(sizeof(Map));
+    Map* map = malloc(sizeof(Map));
     // Initialisation de la carte pour le test
     for (int i = 0; i < Hauteur; i++) {
         for (int j = 0; j < Largeur; j++) {
-            map->TypeDeTerrain[i][j] = 0; // Terrain normal
+            map->TypeDeTerrain[i][j] = Plaine; // Terrain normal
             map->Ressources[i][j] = 0; // Pas de ressources
             map->Unites[i][j] = -1; // Pas d'unités
             map->Villes[i][j] = -1; // Pas de villes
@@ -107,6 +101,7 @@ void TestAStar() {
     assert(chemin->x == 2 && chemin->y == 2 && "Le chemin trouvé par l'algorithme A* doit mener à (2,2)");  
 
     fprintf(stderr,GREEN "Algorithme A* ok!!\n" RESET);
+    free(map);
 }
 void TestChoixCoutTerrain() {
     fprintf(stderr, YELLOW "Test choix coût terrain\n" RESET);
@@ -116,6 +111,9 @@ void TestChoixCoutTerrain() {
     for (int i = 0; i < Hauteur; i++) {
         for (int j = 0; j < Largeur; j++) {
             map->TypeDeTerrain[i][j] = Plaine;
+            map->Ressources[i][j] = 0;
+            map->Unites[i][j] = -1;
+            map->Villes[i][j] = -1;
         }
     }
 
@@ -137,6 +135,7 @@ void TestChoixCoutTerrain() {
     assert(passeParMontagne == 0 && "A* devrait éviter la montagne");
 
     fprintf(stderr, GREEN "Choix coût terrain OK\n" RESET);
+    free(map);
 }
 
 int longueurChemin(Noeux* n) {
@@ -173,6 +172,9 @@ void TestCoutMinimalMouvement() {
     for (int i = 0; i < Hauteur; i++) {
         for (int j = 0; j < Largeur; j++) {
             map->TypeDeTerrain[i][j] = Plaine;
+            map->Ressources[i][j] = 0;
+            map->Unites[i][j] = -1;
+            map->Villes[i][j] = -1;
         }
     }
 
@@ -194,6 +196,7 @@ void TestCoutMinimalMouvement() {
     assert(passeParCase(chemin, 0, 2) == 0 && "Le chemin optimal ne doit pas passer par (0,2)");
 
     fprintf(stderr, GREEN "Coût minimal de mouvement OK\n" RESET);
+    free(map);
 }
 
 
@@ -205,6 +208,9 @@ void TestPlusieursTrajetsSimples() {
     for (int i = 0; i < Hauteur; i++) {
         for (int j = 0; j < Largeur; j++) {
             map->TypeDeTerrain[i][j] = Plaine;
+            map->Ressources[i][j] = 0;
+            map->Unites[i][j] = -1;
+            map->Villes[i][j] = -1;
         }
     }
 
@@ -232,6 +238,7 @@ void TestPlusieursTrajetsSimples() {
     }
 
     fprintf(stderr, GREEN "Trajets simples OK\n" RESET);
+    free(map);
 }
 
 
@@ -241,6 +248,9 @@ void StressTest() {
     for (int i = 0; i < Hauteur; i++) {
         for (int j = 0; j < Largeur; j++) {
             map.TypeDeTerrain[i][j] = (rand() % 4 == 0) ? Eau : Plaine;
+            map.Ressources[i][j] = 0;
+            map.Unites[i][j] = -1;
+            map.Villes[i][j] = -1;
         }
     }
 

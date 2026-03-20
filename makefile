@@ -1,6 +1,6 @@
 CC = clang
 
-CFLAGS = -Wall -Wextra -Werror -std=c99 -fsanitize=address
+CFLAGS = -Wall -Wextra -Werror -std=c99 -fsanitize=address -I./src
 LDFLAGS = -fsanitize=address
 
 SRC = src/main.c \
