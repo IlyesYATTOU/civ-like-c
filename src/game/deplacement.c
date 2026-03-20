@@ -1,17 +1,20 @@
-#include "./map.h"
-#include "./game.h"
-#include "./deplacement.h"
-#include <stdlib.h>
+#include "deplacement.h"
 #include <stdio.h>
+#include <stdlib.h>
 
-Noeux* OpenList[Hauteur*Largeur]; // définition réelle
-int OpenListCompteur = 0;         // initialisation ici seulement
-int ClosedList[Hauteur][Largeur]; // 0 si pas dans la closed list, 1 sinon
-int GScore[Hauteur][Largeur]; // GScore[x][y] = coût du chemin le moins cher trouvé jusqu'à présent pour atteindre (x,y)
+// ================= VARIABLES GLOBALES =================
+
+Noeux Nodes[Hauteur][Largeur];
+
+Noeux* OpenList[Hauteur * Largeur];
+int OpenListCompteur = 0;
+
+int ClosedList[Hauteur][Largeur];
+int Chemin[Hauteur][Largeur];
+
+// ================= FONCTIONS =================
 
 int distanceHexa(int x1, int y1, int x2, int y2) {
-    // Conversion offset (even-r) -> cube
-
     int col1 = y1;
     int row1 = x1;
 
@@ -33,26 +36,19 @@ int distanceHexa(int x1, int y1, int x2, int y2) {
     return (dx + dy + dz) / 2;
 }
 
-int DeplacementValide(Map* map, int x, int y) { // Vérifie si les coordonnées sont valides
-
-    if (x < 0 || x >= Hauteur || y < 0 || y >= Largeur) {
-        return 0;
-    }
-    if (map->TypeDeTerrain[x][y] == Eau) {
-        return 0; // pour l'instant on a pas les bateaux (il nous faut la technologie associee)
-    }
+int DeplacementValide(Map* map, int x, int y) {
+    if (x < 0 || x >= Hauteur || y < 0 || y >= Largeur) return 0;
+    if (map->TypeDeTerrain[x][y] == Eau) return 0;
     return 1;
 }
 
 void GetVoisins(int x, int y, int voisin[6][2]) {
-    // Offsets compatibles avec la conversion odd-r utilisee dans distanceHexa.
-    int VoisinPaire[6][2] = {{-1, 0}, {-1, -1}, {0, 1}, {1, 0}, {0, -1}, {1, -1}};
-    int VoisinImpaire[6][2] = {{-1, 0}, {-1, 1}, {0, 1}, {1, 0}, {0, -1}, {1, 1}};
+    int VoisinPaire[6][2] = {{-1,0},{-1,-1},{0,1},{1,0},{0,-1},{1,-1}};
+    int VoisinImpaire[6][2] = {{-1,0},{-1,1},{0,1},{1,0},{0,-1},{1,1}};
 
-
-    for (int i = 0; i<6; i++) {
+    for (int i = 0; i < 6; i++) {
         if (x % 2 == 0) {
-            voisin[i][0] = x + VoisinPaire[i][0]; // Calcul des coordonnées du voisin
+            voisin[i][0] = x + VoisinPaire[i][0];
             voisin[i][1] = y + VoisinPaire[i][1];
         } else {
             voisin[i][0] = x + VoisinImpaire[i][0];
@@ -62,26 +58,40 @@ void GetVoisins(int x, int y, int voisin[6][2]) {
 }
 
 int CoutTerrain(Terrain terrain) {
-    switch (terrain) { // Retourne le coût de déplacement en fonction du type de terrain
-        case Plaine: return 1; 
+    switch (terrain) {
+        case Plaine: return 1;
         case Foret: return 2;
         case Montagne: return 3;
-        case Eau: return 999; 
+        case Eau: return 999;
         case Desert: return 1;
-        case Toundra: return 1;    
+        case Toundra: return 1;
     }
     return 999;
 }
 
-void AjouterOpenList(Noeux* Noeux) {
+void AjouterOpenList(Noeux* n) {
     int i = OpenListCompteur;
-    while (i >0 && OpenList[i-1]->f > Noeux->f) { // Insertion du noeux dans la OpenList en fonction de son coût f
+    while (i > 0 && OpenList[i-1]->f > n->f) {
         OpenList[i] = OpenList[i-1];
         i--;
     }
-    OpenList[i] = Noeux;
+    OpenList[i] = n;
     OpenListCompteur++;
 }
+
+Noeux* MinOpenList() {
+    if (OpenListCompteur == 0) return NULL;
+
+    Noeux* min = OpenList[0];
+
+    for (int i = 1; i < OpenListCompteur; i++) {
+        OpenList[i-1] = OpenList[i];
+    }
+
+    OpenListCompteur--;
+    return min;
+}
+
 void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue) {
     int voisins[6][2];
     GetVoisins(noeux->x, noeux->y, voisins);
@@ -93,40 +103,20 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue) {
         if (!DeplacementValide(map, x, y)) continue;
         if (ClosedList[x][y]) continue;
 
+        Noeux* voisin = &Nodes[x][y];
+
         int tentative_g = noeux->g + CoutTerrain(map->TypeDeTerrain[x][y]);
 
-        if (tentative_g < GScore[x][y]) {
-            GScore[x][y] = tentative_g;
+        if (tentative_g < voisin->g) {
+            voisin->g = tentative_g;
+            voisin->h = distanceHexa(x, y, Xvoulue, Yvoulue);
+            voisin->f = voisin->g + voisin->h;
+            voisin->parent = noeux;
 
-            // Toujours pousser une nouvelle entrée pour préserver l'ordre de priorité.
-            // Les entrées obsolètes seront ignorées plus tard via GScore dans AStar.
-            Noeux* voisinNoeux = malloc(sizeof(Noeux));
-            voisinNoeux->x = x;
-            voisinNoeux->y = y;
-            voisinNoeux->g = tentative_g;
-            voisinNoeux->h = distanceHexa(x, y, Xvoulue, Yvoulue);
-            voisinNoeux->f = voisinNoeux->g + voisinNoeux->h;
-            voisinNoeux->parent = noeux;
-
-            AjouterOpenList(voisinNoeux);
+            AjouterOpenList(voisin);
         }
     }
 }
-Noeux* MinOpenList() {
-    if (OpenListCompteur == 0) return NULL;
-
-    Noeux* minNoeux = OpenList[0];
-
-    for (int i = 1; i < OpenListCompteur; i++) {
-        OpenList[i - 1] = OpenList[i];
-    }
-
-    OpenListCompteur--;
-    OpenList[OpenListCompteur] = NULL; // important
-
-    return minNoeux;
-}
-
 
 Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue) {
     if (!DeplacementValide(map, xStart, yStart) || !DeplacementValide(map, xVoulue, yVoulue)) {
@@ -134,54 +124,49 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue) {
     }
 
     OpenListCompteur = 0;
-    for (int i=0; i<Hauteur; i++) {
-        for (int j=0; j<Largeur; j++) {
+
+    for (int i = 0; i < Hauteur; i++) {
+        for (int j = 0; j < Largeur; j++) {
+            Nodes[i][j].x = i;
+            Nodes[i][j].y = j;
+            Nodes[i][j].g = 999999;
+            Nodes[i][j].f = 999999;
+            Nodes[i][j].parent = NULL;
             ClosedList[i][j] = 0;
-            GScore[i][j] = 999999;
+            Chemin[i][j] = 0;
         }
     }
-    
-    // Créer le nœud de départ
-    Noeux* startNoeux = (Noeux*)malloc(sizeof(Noeux));
-    startNoeux->x = xStart;
-    startNoeux->y = yStart;
-    startNoeux->g = 0;
-    startNoeux->h = distanceHexa(xStart, yStart, xVoulue, yVoulue);
-    startNoeux->f = startNoeux->g + startNoeux->h;
-    startNoeux->parent = NULL;
 
-    GScore[xStart][yStart] = 0;
-    AjouterOpenList(startNoeux);
+    Noeux* start = &Nodes[xStart][yStart];
+    start->g = 0;
+    start->h = distanceHexa(xStart, yStart, xVoulue, yVoulue);
+    start->f = start->g + start->h;
+
+    AjouterOpenList(start);
 
     while (OpenListCompteur > 0) {
-        Noeux* currentNoeux = MinOpenList();
-        
-        // Si ce nœud a un g-score pire que le meilleur trouvé, l'ignorer (doublon)
-        if (currentNoeux->g > GScore[currentNoeux->x][currentNoeux->y]) {
-            free(currentNoeux);
-            continue;
-        }
-        
-        // Si ce nœud est déjà dans la closed list, l'ignorer
-        if (ClosedList[currentNoeux->x][currentNoeux->y]) {
-            free(currentNoeux);
-            continue;
-        }
-        
-        // Vérifier si c'est la destination
-        if (currentNoeux->x == xVoulue && currentNoeux->y == yVoulue) {
-            FreeOpenList(); // Nettoyer la OpenList pour éviter les fuites de mémoire
-            return currentNoeux;
-        }
-        
-        ClosedList[currentNoeux->x][currentNoeux->y] = 1;
+        Noeux* current = MinOpenList();
 
-        ExploVoisins(map, currentNoeux, xVoulue, yVoulue);
+        if (ClosedList[current->x][current->y]) continue;
+
+        if (current->x == xVoulue && current->y == yVoulue) {
+            return current;
+        }
+
+        ClosedList[current->x][current->y] = 1;
+
+        ExploVoisins(map, current, xVoulue, yVoulue);
     }
-    FreeOpenList();
+
     return NULL;
 }
 
+void MarquerChemin(Noeux* goal) {
+    while (goal != NULL) {
+        Chemin[goal->x][goal->y] = 1;
+        goal = goal->parent;
+    }
+}
 
 void AfficherChemin(Noeux* noeux) {
     if (noeux == NULL) {
@@ -189,46 +174,21 @@ void AfficherChemin(Noeux* noeux) {
         return;
     }
     printf("Chemin trouvé :\n");
-    while (noeux != NULL) { // Affiche le chemin en remontant les parents des noeux
+    while (noeux != NULL) {
         printf("(%d, %d) -> ", noeux->x, noeux->y);
         noeux = noeux->parent;
     }
     printf("Destination atteinte.\n");
 }
 
-int Chemin[Hauteur][Largeur] = {0}; // 1 = case du chemin, 0 = autre
-
-void MarquerChemin(Noeux* goal) {
-    while(goal != NULL) {
-        Chemin[goal->x][goal->y] = 1; // marque la case
-        goal = goal->parent;
-    }
-}
-
-void FreeOpenList() {
-    for (int i = 0; i < OpenListCompteur; i++) {
-        free(OpenList[i]);
-        OpenList[i] = NULL;
-    }
-    OpenListCompteur = 0;
-}
-
-void FreeChemin(Noeux* noeux) {
-    while (noeux != NULL) {
-        Noeux* temp = noeux;
-        noeux = noeux->parent;
-        free(temp);
-    }
-}
-
 void PrintMapChemin(Map* map) {
-    for(int i=0; i<Hauteur; i++) {
-        if(i%2==1) printf(" ");
-        for(int j=0; j<Largeur; j++) {
-            if(Chemin[i][j]) {
-                printf("X "); // X = chemin
+    for (int i = 0; i < Hauteur; i++) {
+        if (i % 2 == 1) printf(" ");
+        for (int j = 0; j < Largeur; j++) {
+            if (Chemin[i][j]) {
+                printf("X ");
             } else {
-                switch(map->TypeDeTerrain[i][j]) {
+                switch (map->TypeDeTerrain[i][j]) {
                     case Plaine: printf(". "); break;
                     case Foret: printf("F "); break;
                     case Montagne: printf("M "); break;
