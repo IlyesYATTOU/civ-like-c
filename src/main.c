@@ -16,7 +16,7 @@ int main(void) {
     Map *test = malloc(sizeof(Map));
     generate_map(test);
     print_map(test);
-    Noeux* goal = AStar(test, 0,0, 8,8);
+    Noeux* goal = AStar(test, 1,1, 0,9);
 
     AfficherChemin(goal);
 
