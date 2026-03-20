@@ -170,16 +170,15 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue) {
         
         // Vérifier si c'est la destination
         if (currentNoeux->x == xVoulue && currentNoeux->y == yVoulue) {
+            FreeOpenList(); // Nettoyer la OpenList pour éviter les fuites de mémoire
             return currentNoeux;
         }
         
-        // Marquer comme explorée
         ClosedList[currentNoeux->x][currentNoeux->y] = 1;
-        
-        // Explorer les voisins
+
         ExploVoisins(map, currentNoeux, xVoulue, yVoulue);
     }
-    
+    FreeOpenList();
     return NULL;
 }
 
@@ -206,7 +205,7 @@ void MarquerChemin(Noeux* goal) {
     }
 }
 
-void clearopenlist() {
+void FreeOpenList() {
     for (int i = 0; i < OpenListCompteur; i++) {
         free(OpenList[i]);
         OpenList[i] = NULL;
@@ -214,7 +213,13 @@ void clearopenlist() {
     OpenListCompteur = 0;
 }
 
-
+void FreeChemin(Noeux* noeux) {
+    while (noeux != NULL) {
+        Noeux* temp = noeux;
+        noeux = noeux->parent;
+        free(temp);
+    }
+}
 
 void PrintMapChemin(Map* map) {
     for(int i=0; i<Hauteur; i++) {
