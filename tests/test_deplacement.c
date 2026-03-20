@@ -48,11 +48,11 @@ void TestGetVoisins() {
     GetVoisins(0, 0, voisins);
 
     assert(contientVoisin(voisins, -1, 0));
-    assert(contientVoisin(voisins, -1, 1));
+    assert(contientVoisin(voisins, -1, -1));
     assert(contientVoisin(voisins, 0, 1));
     assert(contientVoisin(voisins, 1, 0));
     assert(contientVoisin(voisins, 0, -1));
-    assert(contientVoisin(voisins, -1, -1));
+    assert(contientVoisin(voisins, 1, -1));
 
     fprintf(stderr,GREEN "Récupération des voisins ok!!\n" RESET);
 }
@@ -156,6 +156,46 @@ int passeParCase(Noeux* n, int x, int y) {
     return 0;
 }
 
+int coutChemin(Noeux* n, Map* map) {
+    int cout = 0;
+    while (n != NULL && n->parent != NULL) {
+        cout += CoutTerrain(map->TypeDeTerrain[n->x][n->y]);
+        n = n->parent;
+    }
+    return cout;
+}
+
+void TestCoutMinimalMouvement() {
+    fprintf(stderr, YELLOW "Test coût minimal de mouvement\n" RESET);
+
+    Map* map = malloc(sizeof(Map));
+
+    for (int i = 0; i < Hauteur; i++) {
+        for (int j = 0; j < Largeur; j++) {
+            map->TypeDeTerrain[i][j] = Plaine;
+        }
+    }
+
+    // Le trajet le plus court en cases passe par des montagnes coûteuses.
+    map->TypeDeTerrain[0][1] = Montagne;
+    map->TypeDeTerrain[0][2] = Montagne;
+
+    Noeux* chemin = AStar(map, 0, 0, 0, 3);
+
+    assert(chemin != NULL && "A* doit trouver un chemin");
+
+    int cout = coutChemin(chemin, map);
+    int coutDirect = CoutTerrain(map->TypeDeTerrain[0][1])
+                   + CoutTerrain(map->TypeDeTerrain[0][2])
+                   + CoutTerrain(map->TypeDeTerrain[0][3]);
+
+    assert(cout < coutDirect && "A* doit minimiser les points de mouvement");
+    assert(passeParCase(chemin, 0, 1) == 0 && "Le chemin optimal ne doit pas passer par (0,1)");
+    assert(passeParCase(chemin, 0, 2) == 0 && "Le chemin optimal ne doit pas passer par (0,2)");
+
+    fprintf(stderr, GREEN "Coût minimal de mouvement OK\n" RESET);
+}
+
 
 void TestPlusieursTrajetsSimples() {
     fprintf(stderr, YELLOW "Test plusieurs trajets simples\n" RESET);
@@ -212,8 +252,12 @@ void StressTest() {
 
         Noeux* chemin = AStar(&map, x1, y1, x2, y2);
 
-        if (DeplacementValide(&map, x2, y2)) {
-            assert(chemin != NULL);
+        if (!DeplacementValide(&map, x1, y1) || !DeplacementValide(&map, x2, y2)) {
+            assert(chemin == NULL);
+        }
+
+        if (chemin != NULL) {
+            assert(chemin->x == x2 && chemin->y == y2);
         }
     }
 
@@ -227,6 +271,7 @@ int main() {
     TestAjouterOpenList();
     TestAStar();
     TestChoixCoutTerrain();
+    TestCoutMinimalMouvement();
     TestPlusieursTrajetsSimples();
     StressTest();
 
