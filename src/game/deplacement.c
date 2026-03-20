@@ -45,8 +45,9 @@ int DeplacementValide(Map* map, int x, int y) { // Vérifie si les coordonnées 
 }
 
 void GetVoisins(int x, int y, int voisin[6][2]) {
-    int VoisinPaire[6][2] = {{-1, 0}, {-1, 1}, {0, 1}, {1, 0}, {0, -1}, {-1, -1}}; // Voisins pour les lignes paires
-    int VoisinImpaire[6][2] = {{-1, 0}, {0, 1}, {1, 1}, {1, 0}, {1, -1}, {0, -1}}; // Voisins pour les lignes impaires
+    // Offsets compatibles avec la conversion odd-r utilisee dans distanceHexa.
+    int VoisinPaire[6][2] = {{-1, 0}, {-1, -1}, {0, 1}, {1, 0}, {0, -1}, {1, -1}};
+    int VoisinImpaire[6][2] = {{-1, 0}, {-1, 1}, {0, 1}, {1, 0}, {0, -1}, {1, 1}};
 
 
     for (int i = 0; i<6; i++) {
@@ -90,39 +91,24 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue) {
         int y = voisins[i][1];
 
         if (!DeplacementValide(map, x, y)) continue;
+        if (ClosedList[x][y]) continue;
 
         int tentative_g = noeux->g + CoutTerrain(map->TypeDeTerrain[x][y]);
 
         if (tentative_g < GScore[x][y]) {
             GScore[x][y] = tentative_g;
 
-            // Vérifier si déjà dans OpenList
-            int index = -1;
-            for (int j = 0; j < OpenListCompteur; j++) {
-                if (OpenList[j]->x == x && OpenList[j]->y == y) {
-                    index = j;
-                    break;
-                }
-            }
+            // Toujours pousser une nouvelle entrée pour préserver l'ordre de priorité.
+            // Les entrées obsolètes seront ignorées plus tard via GScore dans AStar.
+            Noeux* voisinNoeux = malloc(sizeof(Noeux));
+            voisinNoeux->x = x;
+            voisinNoeux->y = y;
+            voisinNoeux->g = tentative_g;
+            voisinNoeux->h = distanceHexa(x, y, Xvoulue, Yvoulue);
+            voisinNoeux->f = voisinNoeux->g + voisinNoeux->h;
+            voisinNoeux->parent = noeux;
 
-            if (index != -1) {
-                // Mise à jour du noeud existant
-                OpenList[index]->g = tentative_g;
-                OpenList[index]->h = distanceHexa(x, y, Xvoulue, Yvoulue);
-                OpenList[index]->f = OpenList[index]->g + OpenList[index]->h;
-                OpenList[index]->parent = noeux;
-            } else {
-                // Nouveau noeud
-                Noeux* voisinNoeux = malloc(sizeof(Noeux));
-                voisinNoeux->x = x;
-                voisinNoeux->y = y;
-                voisinNoeux->g = tentative_g;
-                voisinNoeux->h = distanceHexa(x, y, Xvoulue, Yvoulue);
-                voisinNoeux->f = voisinNoeux->g + voisinNoeux->h;
-                voisinNoeux->parent = noeux;
-
-                AjouterOpenList(voisinNoeux);
-            }
+            AjouterOpenList(voisinNoeux);
         }
     }
 }
@@ -143,6 +129,10 @@ Noeux* MinOpenList() {
 
 
 Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue) {
+    if (!DeplacementValide(map, xStart, yStart) || !DeplacementValide(map, xVoulue, yVoulue)) {
+        return NULL;
+    }
+
     OpenListCompteur = 0;
     for (int i=0; i<Hauteur; i++) {
         for (int j=0; j<Largeur; j++) {

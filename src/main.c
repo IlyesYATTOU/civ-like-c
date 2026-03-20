@@ -15,6 +15,9 @@ int main(void) {
     free(game);
     Map *test = malloc(sizeof(Map));
     generate_map(test);
+    test->TypeDeTerrain[0][1] = Montagne;
+    test->TypeDeTerrain[0][5] = Montagne;
+    test->TypeDeTerrain[1][5] = Montagne;
     print_map(test);
     Noeux* goal = AStar(test, 1,1, 0,9);
 
