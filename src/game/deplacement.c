@@ -206,6 +206,16 @@ void MarquerChemin(Noeux* goal) {
     }
 }
 
+void clearopenlist() {
+    for (int i = 0; i < OpenListCompteur; i++) {
+        free(OpenList[i]);
+        OpenList[i] = NULL;
+    }
+    OpenListCompteur = 0;
+}
+
+
+
 void PrintMapChemin(Map* map) {
     for(int i=0; i<Hauteur; i++) {
         if(i%2==1) printf(" ");

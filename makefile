@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -I./src
+CFLAGS = -Wall -Wextra -Werror -fsanitize=address -I./src
 
 SRC = src/main.c \
       src/game/game.c \
