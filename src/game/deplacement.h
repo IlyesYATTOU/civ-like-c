@@ -32,5 +32,6 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue);
 void AfficherChemin(Noeux* noeux);
 void MarquerChemin(Noeux* noeux);
 void PrintMapChemin(Map* map);
-
+void FreeOpenList();
+void FreeChemin(Noeux* noeux);
 #endif

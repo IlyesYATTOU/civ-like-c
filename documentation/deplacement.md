@@ -1,4 +1,4 @@
-# PP2I - Rapport Deplacement 20/03/2026
+# PP2I - Rapport Deplacement (Ilyes YATTOU)
 
 ## Gestion des deplacements et pathfinding (A*)
 
@@ -54,16 +54,13 @@ Le module utilise A* sur une grille hexagonale pour trouver un chemin qui **mini
 ### Choix d'implementation importants
 
 1. **Optimisation par cout de mouvement**
-Le chemin choisi minimise la somme des couts de terrain (pas seulement le nombre de cases traversees).
-
+   Le chemin choisi minimise la somme des couts de terrain (pas seulement le nombre de cases traversees).
 2. **Cohérence hexagonale**
-Les offsets voisins sont alignes avec la formule de distance hexagonale. Cela garantit une heuristique cohérente.
-
+   Les offsets voisins sont alignes avec la formule de distance hexagonale. Cela garantit une heuristique cohérente.
 3. **Gestion robuste de la priorite**
-Lorsqu'un meilleur cout est trouve pour une case, un nouveau noeud est ajoute dans `OpenList` et les anciennes versions (obsoletes) sont ignorees plus tard via `GScore`. Cela preserve l'ordre de priorite sans re-tri complexe.
-
+   Lorsqu'un meilleur cout est trouve pour une case, un nouveau noeud est ajoute dans `OpenList` et les anciennes versions (obsoletes) sont ignorees plus tard via `GScore`. Cela preserve l'ordre de priorite sans re-tri complexe.
 4. **Validation des entrees**
-`AStar` retourne `NULL` si la case de depart ou d'arrivee est invalide.
+   `AStar` retourne `NULL` si la case de depart ou d'arrivee est invalide.
 
 ### Exemple d'utilisation
 
