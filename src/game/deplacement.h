@@ -1,9 +1,9 @@
 #ifndef DEPLACEMENT_H
 #define DEPLACEMENT_H
 
-#include "map.h"   // 👈 important
+#include "map.h"
 
-typedef struct Noeux {
+typedef struct Noeux { //Noeud pour A* qui contient les coordonnées, les coûts g, h, f et un pointeur vers le parent
     int x, y;
     int g, h, f;
     struct Noeux* parent;
@@ -22,9 +22,15 @@ int CoutTerrain(Terrain terrain);
 void AjouterOpenList(Noeux* n);
 Noeux* MinOpenList();
 
+//A*
+//  Retourne un pointeur vers le noeud final si un chemin est trouvé, sinon NULL.
+//  xStart, yStart : coordonnées de départ
+//  xVoulue, yVoulue : coordonnées d'arrivée
+
 void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue);
 Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue);
 
+//marquage
 void MarquerChemin(Noeux* goal);
 void PrintMapChemin(Map* map);
 void AfficherChemin(Noeux* noeux);
