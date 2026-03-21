@@ -1,45 +1,40 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include "game/game.h"
+#include <ncurses.h>
 #include "game/map.h"
-#include "game/deplacement.h"
+#include "game/client/render.h"
+#include "game/client/input.h"
+#include "game/client/ncurses_init.h"
 
-int main(void) {
+int main() {
+    init_ncurses();
 
-    Game* game = malloc(sizeof(Game));
-    if (!game) return 1;
+    Map map;
+    generate_map(&map);
+    map.TypeDeTerrain[Hauteur / 2][Largeur / 2] = Montagne; // Juste pour tester le rendu
+    map.TypeDeTerrain[Hauteur / 2][Largeur / 2 + 1] = Foret; // Juste pour tester le rendu
+    map.TypeDeTerrain[Hauteur / 2][Largeur / 2 - 1] = Desert; // Juste pour tester le rendu
+    map.TypeDeTerrain[Hauteur / 2 + 1][Largeur / 2] = Eau; // Juste pour tester le rendu
+    map.TypeDeTerrain[Hauteur / 2 - 1][Largeur / 2] = Toundra; // Juste pour tester le rendu
+    map.TypeDeTerrain[Hauteur / 2 + 1][Largeur / 2 + 1] = Plaine; // Juste pour tester le rendu
+    map.Villes[Hauteur / 2][Largeur / 2] = 1; // Juste pour tester l'affichage de l'ID de la ville
 
-    game_init(game);
+    int x = Largeur / 2;
+    int y = Hauteur / 2;
 
-    printf("Vous etes au tour : %d\n", game->tour);
-    game_next_turn(game);
-    printf("Vous etes au tour : %d\n", game->tour);
+    while (1) {
+        clear();
 
-    free(game);
+        draw_map(map.TypeDeTerrain, &map);
+        draw_cursor(x, y);
+        if (map.Villes[y][x] != 0) {
+            mvprintw(0, 0, "Ville ID: %d", map.Villes[y][x]);
+        }
 
-    Map *test = malloc(sizeof(Map));
-    if (!test) return 1;
+        refresh();
 
-    generate_map(test);
-
-
-    test->TypeDeTerrain[0][1] = Montagne;
-    test->TypeDeTerrain[0][5] = Montagne;
-    test->TypeDeTerrain[1][5] = Montagne;
-
-    print_map(test);
-    printf("\n\n");
-
-    Noeux* goal = AStar(test, 1, 1, 0, 9);
-
-    if (goal != NULL) {
-        MarquerChemin(goal);
-        PrintMapChemin(test);
-    } else {
-        printf("Aucun chemin trouvé\n");
+        if (handle_input(&x, &y))
+            break;
     }
 
-    free(test);
-
+    end_ncurses();
     return 0;
 }
