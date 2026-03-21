@@ -12,13 +12,19 @@ void init_ncurses() {
         start_color();
         use_default_colors();
 
-        init_pair(COLOR_PAIR_PLAINE, COLOR_GREEN, -1);
-        init_pair(COLOR_PAIR_FORET, COLOR_GREEN, -1);
-        init_pair(COLOR_PAIR_MONTAGNE, COLOR_YELLOW, -1);
-        init_pair(COLOR_PAIR_EAU, COLOR_CYAN, -1);
-        init_pair(COLOR_PAIR_DESERT, COLOR_RED, -1);
-        init_pair(COLOR_PAIR_TOUNDRA, COLOR_BLUE, -1);
-        init_pair(COLOR_PAIR_CURSOR, COLOR_RED, -1);
+    init_pair(COLOR_PAIR_PLAINE,   COLOR_GREEN,   COLOR_BLACK);
+    init_pair(COLOR_PAIR_FORET,    COLOR_GREEN,   COLOR_BLACK);
+    init_pair(COLOR_PAIR_MONTAGNE, COLOR_MAGENTA,   COLOR_BLACK);
+    init_pair(COLOR_PAIR_EAU,      COLOR_BLUE,    COLOR_BLACK);
+    init_pair(COLOR_PAIR_DESERT,   COLOR_RED,  COLOR_BLACK);
+    init_pair(COLOR_PAIR_TOUNDRA,  COLOR_YELLOW,    COLOR_BLACK);
+    init_pair(COLOR_PAIR_CURSOR,   COLOR_RED,     COLOR_BLACK);
+
+    }
+    else {
+        endwin();
+        fprintf(stderr, "Votre terminal ne supporte pas les couleurs.\n");
+        exit(1);
     }
 }
 

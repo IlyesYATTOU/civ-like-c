@@ -35,6 +35,83 @@ static int terrain_style(Terrain t) {
 }
 
 
+void DrawCityUI(Map *map, int x, int y) {
+
+    int UiHauteur = 10;
+    int UiLargeur = 34;
+    int UiY = LINES - UiHauteur;
+    int UiX = COLS - UiLargeur;
+
+   
+    attron(COLOR_PAIR(COLOR_PAIR_MONTAGNE) | A_BOLD);
+
+    //bordure a changer 
+    mvaddch(UiY, UiX, '+');
+    mvaddch(UiY, UiX + UiLargeur - 1, '+');
+    mvaddch(UiY + UiHauteur - 1, UiX, '+');
+    mvaddch(UiY + UiHauteur - 1, UiX + UiLargeur - 1, '+');
+
+    for (int i = 1; i < UiLargeur - 1; i++) {
+        mvaddch(UiY, UiX + i, '-');
+        mvaddch(UiY + UiHauteur - 1, UiX + i, '-');
+    }
+
+    for (int i = 1; i < UiHauteur - 1; i++) {
+        mvaddch(UiY + i, UiX, '|');
+        mvaddch(UiY + i, UiX + UiLargeur - 1, '|');
+    }
+
+    
+    mvprintw(UiY + 1, UiX + 2, "[SYS] CITY SCAN");
+    mvprintw(UiY + 2, UiX + 2, "----------------------");
+
+    Ressource ressource = map->Ressources[y][x];
+    int unite = map->Unites[y][x];
+
+    // Infos
+    mvprintw(UiY + 3, UiX + 2, "[RES] %d", ressource);
+    mvprintw(UiY + 4, UiX + 2, "[UNIT] %d", unite);
+
+    if (map->Villes[y][x] != 0) {
+        mvprintw(UiY + 5, UiX + 2, "[CITY] ID %d", map->Villes[y][x]);
+        mvprintw(UiY + 6, UiX + 2, "[POS] (%d,%d)", x, y);
+    } else {
+        mvprintw(UiY + 5, UiX + 2, "[CITY] NONE");
+    }
+
+
+    mvprintw(UiY + UiHauteur - 2, UiX + 2, ">_ scanning...");
+
+    attroff(COLOR_PAIR(COLOR_PAIR_MONTAGNE) | A_BOLD);
+}
+
+
+
+void draw_background() {
+
+    for (int y = 0; y < LINES; y++) {
+        for (int x = 0; x < COLS; x++) {
+
+            int r = rand() % 10;
+            char c;
+
+            if (r < 7) {
+                attron(COLOR_PAIR(COLOR_PAIR_EAU) | A_DIM);
+                c = '#';
+            } else {
+                attron(COLOR_PAIR(COLOR_PAIR_MONTAGNE) | A_DIM);
+                c = '.';
+            }
+
+            mvaddch(y, x, c);
+            attroff(A_DIM);
+        }
+    }
+}
+
+
+
+
 void draw_hex(int screen_y, int screen_x, int map_x, int map_y, char c, Map *map) {
 
     if (map->Villes[map_y][map_x] != 0) {
@@ -50,7 +127,7 @@ void draw_hex(int screen_y, int screen_x, int map_x, int map_y, char c, Map *map
 
 
 void draw_map(Terrain map[Hauteur][Largeur], Map *MapJeu) {
-
+    
     for (int y = 0; y < Hauteur; y++) {
         for (int x = 0; x < Largeur; x++) {
 

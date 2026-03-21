@@ -13,5 +13,7 @@
 
 void draw_map(Terrain map[Hauteur][Largeur], Map *MapJeu);
 void draw_cursor(int x, int y);
+void draw_background();
+void DrawCityUI(Map *map, int x, int y);
 
 #endif
