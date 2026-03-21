@@ -52,19 +52,14 @@ Le module utilise A* sur une grille hexagonale pour trouver un chemin qui **mini
 
 1. **Matrice statique vs allocations dynamiques**
    Tous les noeuds sont pré-alloués dans `Nodes[Hauteur][Largeur]`. Cela évite les fuites mémoire et améliore les performances en cache.
-
 2. **Optimisation par coût de mouvement**
    Le chemin choisi minimise la somme des coûts de terrain (pas seulement le nombre de cases traversées).
-
 3. **Cohérence hexagonale**
    Les offsets voisins sont alignés avec la formule de distance hexagonale (système odd-r). Cela garantit une heuristique cohérente et admissible.
-
 4. **Gestion simple de la priorité**
    La `OpenList` est maintenue triée lors de chaque insertion grâce à `AjouterOpenList`. Chaque noeud n'apparaît qu'une fois (référence unique depuis `Nodes`).
-
 5. **Validation des entrées**
    `AStar` retourne `NULL` si la case de départ ou d'arrivée est invalide (hors limites ou aquatique).
-
 6. **Réinitialisation à chaque appel**
    `AStar` réinitialise complètement `Nodes`, `ClosedList`, et `Chemin` pour garantir un état propre entre deux appels.
 
@@ -115,5 +110,5 @@ Les tests couvrent :
 
 - Intégrer le système de points de mouvement des unités (coût max par tour).
 - Gérer les cas de déplacement maritime après déblocage technologique.
-- Optimiser pour les cartes très grandes (A* avec heap binaire).
+- Optimiser pour les cartes très grandes.
 - Ajouter des tests de performance sur cartes mixtes.

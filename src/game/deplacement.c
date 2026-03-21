@@ -2,17 +2,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// ================= VARIABLES GLOBALES =================
-
 Noeux Nodes[Hauteur][Largeur];
-
 Noeux* OpenList[Hauteur * Largeur];
 int OpenListCompteur = 0;
 
 int ClosedList[Hauteur][Largeur];
 int Chemin[Hauteur][Largeur];
 
-// ================= FONCTIONS =================
 
 int distanceHexa(int x1, int y1, int x2, int y2) {
     int col1 = y1;
