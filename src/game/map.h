@@ -1,3 +1,6 @@
+#ifndef MAP_H
+#define MAP_H
+
 #include <stdlib.h>
 #define Hauteur 10
 #define Largeur 10
@@ -28,3 +31,5 @@ typedef struct Map {
 
 void generate_map(Map *map);
 void print_map(Map* map);
+
+#endif
