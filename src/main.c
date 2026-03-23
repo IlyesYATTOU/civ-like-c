@@ -3,9 +3,13 @@
 #include "game/client/render.h"
 #include "game/client/input.h"
 #include "game/client/ncurses_init.h"
+#include "game/client/camera.h"
 
 int main() {
     init_ncurses();
+    ComputeLayout();
+
+    camera_set_viewport((MAP_WIDTH / HEX_COL_STEP), (MAP_HEIGHT / HEX_ROW_STEP));
 
     Map map;
     generate_map(&map);
@@ -22,22 +26,25 @@ int main() {
     int x = Largeur / 2;
     int y = Hauteur / 2;
 
-    timeout(500);
+    camera_center_on(x, y);
+
+
 
     while (1) {
         clear();
-        draw_background();
-
-        draw_map(map.TypeDeTerrain, &map);
+        draw_map(map.TypeDeTerrain);
+        draw_right_ui();
+        DrawTopUi();
+        DrawBottomUi();
         draw_cursor(x, y);
         if (map.Villes[y][x] != 0) {
             mvprintw(0, 0, "Ville ID: %d", map.Villes[y][x]);
         }
-        DrawCityUI(&map, x, y);
 
         refresh();
 
-        if (handle_input(&x, &y))
+        int ch = getch();
+        if (handle_input(ch, &x, &y))
             break;
     }
 

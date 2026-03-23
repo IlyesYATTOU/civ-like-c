@@ -9,7 +9,9 @@ SRC = src/main.c \
       src/game/deplacement.c \
       src/game/client/render.c \
       src/game/client/input.c \
-      src/game/client/ncurses_init.c
+      src/game/client/ncurses_init.c\
+      src/game/client/camera.c
+
 
 GAME_SRC = src/game/game.c \
            src/game/map.c \
