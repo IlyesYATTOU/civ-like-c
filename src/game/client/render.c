@@ -1,9 +1,21 @@
 #include <ncurses.h>
 #include "render.h"
+#include "camera.h"
 
-#define HEX_W 8
-#define HEX_H 3
-#define HEX_ROW_STEP HEX_H
+
+int MAP_WIDTH;
+int MAP_HEIGHT;
+int UI_WIDTH;
+int UI_HEIGHT;
+int UI_BOTTOM_HEIGHT;
+
+void ComputeLayout() {
+    UI_HEIGHT = LINES * 0.05;        // bandeau haut
+    UI_BOTTOM_HEIGHT = LINES * 0.15; // bandeau bas
+    UI_WIDTH  = COLS * 0.20;         // panneau droit
+    MAP_WIDTH  = COLS - UI_WIDTH;
+    MAP_HEIGHT = LINES - UI_HEIGHT - UI_BOTTOM_HEIGHT;
+}
 
 static short terrain_color_pair(Terrain t) {
     switch (t) {
@@ -34,138 +46,149 @@ static int terrain_style(Terrain t) {
     return style;
 }
 
-
-void DrawCityUI(Map *map, int x, int y) {
-
-    int UiHauteur = 10;
-    int UiLargeur = 34;
-    int UiY = LINES - UiHauteur;
-    int UiX = COLS - UiLargeur;
-
-   
-    attron(COLOR_PAIR(COLOR_PAIR_MONTAGNE) | A_BOLD);
-
-    //bordure a changer 
-    mvaddch(UiY, UiX, '+');
-    mvaddch(UiY, UiX + UiLargeur - 1, '+');
-    mvaddch(UiY + UiHauteur - 1, UiX, '+');
-    mvaddch(UiY + UiHauteur - 1, UiX + UiLargeur - 1, '+');
-
-    for (int i = 1; i < UiLargeur - 1; i++) {
-        mvaddch(UiY, UiX + i, '-');
-        mvaddch(UiY + UiHauteur - 1, UiX + i, '-');
+static char terrain_glyph(Terrain t) {
+    switch (t) {
+        case Plaine:   return '.';
+        case Foret:    return 'F';
+        case Montagne: return 'M';
+        case Eau:      return '~';
+        case Desert:   return 'D';
+        case Toundra:  return 'T';
+        default:       return '?';
     }
+}
 
-    for (int i = 1; i < UiHauteur - 1; i++) {
-        mvaddch(UiY + i, UiX, '|');
-        mvaddch(UiY + i, UiX + UiLargeur - 1, '|');
-    }
+static int hex_screen_x(int map_x, int map_y) {
+    int offset = (map_y % 2) ? 3 : 0;
+    return (map_x - camera_x) * HEX_COL_STEP + offset;
+}
 
-    
-    mvprintw(UiY + 1, UiX + 2, "[SYS] CITY SCAN");
-    mvprintw(UiY + 2, UiX + 2, "----------------------");
-
-    Ressource ressource = map->Ressources[y][x];
-    int unite = map->Unites[y][x];
-
-    // Infos
-    mvprintw(UiY + 3, UiX + 2, "[RES] %d", ressource);
-    mvprintw(UiY + 4, UiX + 2, "[UNIT] %d", unite);
-
-    if (map->Villes[y][x] != 0) {
-        mvprintw(UiY + 5, UiX + 2, "[CITY] ID %d", map->Villes[y][x]);
-        mvprintw(UiY + 6, UiX + 2, "[POS] (%d,%d)", x, y);
-    } else {
-        mvprintw(UiY + 5, UiX + 2, "[CITY] NONE");
-    }
-
-
-    mvprintw(UiY + UiHauteur - 2, UiX + 2, ">_ scanning...");
-
-    attroff(COLOR_PAIR(COLOR_PAIR_MONTAGNE) | A_BOLD);
+static int hex_screen_y(int map_y) {
+    return UI_HEIGHT + (map_y - camera_y) * HEX_ROW_STEP;
 }
 
 
+void draw_hex(int sx, int sy, int style, char glyph) {
+    attron(style);
 
-void draw_background() {
+    mvaddch(sy, sx + 1, '_');
+    mvaddch(sy, sx + 2, '_');
 
-    for (int y = 0; y < LINES; y++) {
+    mvaddch(sy + 1, sx, '/');
+    mvaddch(sy + 1, sx + 1, glyph);
+    mvaddch(sy + 1, sx + 2, ' ');
+    mvaddch(sy + 1, sx + 3, '\\');
+
+    mvaddch(sy + 2, sx, '\\');
+    mvaddch(sy + 2, sx + 1, '_');
+    mvaddch(sy + 2, sx + 2, '_');
+    mvaddch(sy + 2, sx + 3, '/');
+
+    attroff(style);
+}
+
+void DrawTopUi() {
+    attron(A_DIM);
+
+    // zone top UI (remplissage)
+    for (int y = 0; y < UI_HEIGHT; y++) {
         for (int x = 0; x < COLS; x++) {
-
-            int r = rand() % 10;
-            char c;
-
-            if (r < 7) {
-                attron(COLOR_PAIR(COLOR_PAIR_EAU) | A_DIM);
-                c = '#';
-            } else {
-                attron(COLOR_PAIR(COLOR_PAIR_MONTAGNE) | A_DIM);
-                c = '.';
-            }
-
-            mvaddch(y, x, c);
-            attroff(A_DIM);
+            mvaddch(y, x, ' ');
         }
     }
-}
 
-
-
-
-void draw_hex(int screen_y, int screen_x, int map_x, int map_y, char c, Map *map) {
-
-    if (map->Villes[map_y][map_x] != 0) {
-        mvprintw(screen_y,     screen_x, " ___  ");
-        mvprintw(screen_y + 1, screen_x, "/ %c \\ ", c);
-        mvprintw(screen_y + 2, screen_x, "\\_V_/ ");
-    } else {
-        mvprintw(screen_y,     screen_x, " ___  ");
-        mvprintw(screen_y + 1, screen_x, "/ %c \\ ", c);
-        mvprintw(screen_y + 2, screen_x, "\\___/ ");
+    // barre de séparation (plus visible)
+    for (int x = 0; x < COLS; x++) {
+        mvaddch(UI_HEIGHT - 1, x, '=');
     }
+
+    // coins pour effet "panel"
+    mvaddch(UI_HEIGHT - 1, 0, '+');
+    mvaddch(UI_HEIGHT - 1, COLS - 1, '+');
+
+    attroff(A_DIM);
+}
+
+void draw_right_ui() {
+    attron(A_DIM);
+
+    int start_x = MAP_WIDTH;
+
+    for (int y = UI_HEIGHT; y < LINES - UI_BOTTOM_HEIGHT; y++) {
+        for (int x = start_x; x < COLS; x++) {
+            mvaddch(y, x, ' ');
+        }
+    }
+
+    // bordure verticale
+    for (int y = UI_HEIGHT; y < LINES - UI_BOTTOM_HEIGHT; y++) {
+        mvaddch(y, start_x, '|');
+    }
+
+    attroff(A_DIM);
+}
+
+void DrawBottomUi() {
+    attron(A_DIM);
+
+    int start_y = LINES - UI_BOTTOM_HEIGHT;
+    for (int y = start_y; y < LINES; y++) {
+        for (int x = 0; x < COLS; x++) {
+            mvaddch(y, x, ' ');
+        }
+    }
+
+    for (int x = 0; x < COLS; x++) {
+        mvaddch(start_y, x, '=');
+    }
+
+    mvaddch(start_y, 0, '+');
+    mvaddch(start_y, COLS - 1, '+');
+
+    attroff(A_DIM);
 }
 
 
-void draw_map(Terrain map[Hauteur][Largeur], Map *MapJeu) {
-    
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
 
-            char c;
 
-            switch (map[y][x]) {
-                case Plaine:   c = '.'; break;
-                case Foret:    c = 'F'; break;
-                case Montagne: c = 'M'; break;
-                case Eau:      c = '~'; break;
-                case Desert:   c = 'D'; break;
-                case Toundra:  c = 'T'; break;
-                default:       c = '?';
-            }
+void draw_map(Terrain map[Hauteur][Largeur]) {
+    int start_y = camera_y;
+    int end_y = camera_y + camera_view_h + 1;
+    if (end_y > Hauteur) end_y = Hauteur;
 
-            int offset = (y % 2) ? (HEX_W / 2) : 0;
+    for (int y = start_y; y < end_y; y++) {
+        int start_x = camera_x;
+        int end_x = camera_x + camera_view_w + 1;
+        if (end_x > Largeur) end_x = Largeur;
 
-            int screen_x = x * HEX_W + offset;
-            int screen_y = y * HEX_H;
+        for (int x = start_x; x < end_x; x++) {
+            int sx = hex_screen_x(x, y);
+            int sy = hex_screen_y(y);
+
+            if (sx < 0 || sy < UI_HEIGHT)
+                continue;
+
+            if (sx + HEX_W > MAP_WIDTH || sy + HEX_H > UI_HEIGHT + MAP_HEIGHT)
+                continue;
 
             int style = terrain_style(map[y][x]);
-            attron(style);
-            draw_hex(screen_y, screen_x, x, y, c, MapJeu);
-            attroff(style);
+            char glyph = terrain_glyph(map[y][x]);
+
+            draw_hex(sx, sy, style, glyph);
         }
     }
 }
+
 
 
 void draw_cursor(int x, int y) {
+    int screen_x = hex_screen_x(x, y);
+    int screen_y = hex_screen_y(y);
 
-
-    int offset = (y % 2) ? (HEX_W / 2) : 0;
-
-    int screen_x = x * HEX_W + offset;
-    int screen_y = y * HEX_H;
+    if (screen_x < 0 || screen_x + HEX_W > MAP_WIDTH || screen_y < UI_HEIGHT || screen_y + HEX_H > UI_HEIGHT + MAP_HEIGHT)
+        return;
 
     attron(COLOR_PAIR(COLOR_PAIR_CURSOR) | A_BOLD);
-    mvprintw(screen_y + 1, screen_x + 2, "x");
+    mvaddch(screen_y + 1, screen_x + 1, 'x');
     attroff(COLOR_PAIR(COLOR_PAIR_CURSOR) | A_BOLD);
 }
