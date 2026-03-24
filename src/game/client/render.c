@@ -11,10 +11,15 @@ int UI_BOTTOM_HEIGHT;
 
 void ComputeLayout() {
     UI_HEIGHT = LINES * 0.05;        // bandeau haut
-    UI_BOTTOM_HEIGHT = LINES * 0.15; // bandeau bas
-    UI_WIDTH  = COLS * 0.20;         // panneau droit
+    UI_BOTTOM_HEIGHT = LINES * 0.1; // bandeau bas
+    UI_WIDTH  = COLS * 0.10;         // panneau droit
     MAP_WIDTH  = COLS - UI_WIDTH;
     MAP_HEIGHT = LINES - UI_HEIGHT - UI_BOTTOM_HEIGHT;
+
+    camera_set_viewport(
+    MAP_WIDTH / HEX_COL_STEP,
+    MAP_HEIGHT / HEX_ROW_STEP
+);
 }
 
 static short terrain_color_pair(Terrain t) {
