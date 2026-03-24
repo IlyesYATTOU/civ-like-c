@@ -74,6 +74,7 @@ static int hex_screen_y(int map_y) {
 
 
 void draw_hex(int sx, int sy, int style, char glyph) {
+    
     attron(style);
 
     mvaddch(sy, sx + 1, '_');
@@ -94,28 +95,25 @@ void draw_hex(int sx, int sy, int style, char glyph) {
 
 void DrawTopUi() {
     attron(A_DIM);
-
-    // zone top UI (remplissage)
+    
     for (int y = 0; y < UI_HEIGHT; y++) {
         for (int x = 0; x < COLS; x++) {
             mvaddch(y, x, ' ');
         }
     }
 
-    // barre de séparation (plus visible)
+
     for (int x = 0; x < COLS; x++) {
         mvaddch(UI_HEIGHT - 1, x, '=');
     }
-
-    // coins pour effet "panel"
-    mvaddch(UI_HEIGHT - 1, 0, '+');
-    mvaddch(UI_HEIGHT - 1, COLS - 1, '+');
 
     attroff(A_DIM);
 }
 
 void draw_right_ui() {
     attron(A_DIM);
+
+
 
     int start_x = MAP_WIDTH;
 
@@ -173,7 +171,7 @@ void draw_map(Terrain map[Hauteur][Largeur]) {
             if (sx < 0 || sy < UI_HEIGHT)
                 continue;
 
-            if (sx + HEX_W > MAP_WIDTH || sy + HEX_H > UI_HEIGHT + MAP_HEIGHT)
+            if (sx + HEX_W > MAP_WIDTH || sy + HEX_H > UI_HEIGHT + MAP_HEIGHT || sy + HEX_H < UI_BOTTOM_HEIGHT)
                 continue;
 
             int style = terrain_style(map[y][x]);
@@ -190,6 +188,7 @@ void draw_cursor(int x, int y) {
     int screen_x = hex_screen_x(x, y);
     int screen_y = hex_screen_y(y);
 
+    
     if (screen_x < 0 || screen_x + HEX_W > MAP_WIDTH || screen_y < UI_HEIGHT || screen_y + HEX_H > UI_HEIGHT + MAP_HEIGHT)
         return;
 
