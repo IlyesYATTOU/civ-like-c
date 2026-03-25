@@ -2,8 +2,8 @@
 #define MAP_H
 
 #include <stdlib.h>
-#define Hauteur 100
-#define Largeur 100
+#define Hauteur 30
+#define Largeur 50
 
 typedef enum Terrain {
     Plaine,
