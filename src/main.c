@@ -15,8 +15,6 @@ int main() {
     init_ncurses();
     ComputeLayout();
 
-    camera_set_viewport((MAP_WIDTH / HEX_COL_STEP), (MAP_HEIGHT / HEX_ROW_STEP));
-
     Map map;
     generate_map(&map);
     int x = Largeur / 2;
@@ -86,11 +84,6 @@ int main() {
             erase();
 
             ComputeLayout();
-
-            camera_set_viewport(
-                MAP_WIDTH / HEX_COL_STEP + 2,
-                MAP_HEIGHT / HEX_ROW_STEP + 2
-            );
         }
 
         if (handle_input(ch, &x, &y))
@@ -98,12 +91,12 @@ int main() {
 
         erase();
 
+        draw_map(map.TypeDeTerrain);
+        draw_cursor(x, y);
+
         DrawTopUi();
         draw_right_ui();
         DrawBottomUi();
-
-        draw_map(map.TypeDeTerrain);
-        draw_cursor(x, y);
 
         if (map.Villes[y][x] != 0) {
             mvprintw(0, 0, "Ville ID: %d", map.Villes[y][x]);

@@ -16,10 +16,18 @@ void ComputeLayout() {
     MAP_WIDTH  = COLS - UI_WIDTH;
     MAP_HEIGHT = LINES - UI_HEIGHT - UI_BOTTOM_HEIGHT;
 
+
+    int odd_row_offset = HEX_COL_STEP / 2;
+    int view_w = (MAP_WIDTH - HEX_W - odd_row_offset) / HEX_COL_STEP + 1;
+    int view_h = MAP_HEIGHT - HEX_H + 1;
+
+    if (view_w < 1) view_w = 1;
+    if (view_h < 1) view_h = 1;
+
     camera_set_viewport(
-    MAP_WIDTH / HEX_COL_STEP,
-    MAP_HEIGHT / HEX_ROW_STEP
-);
+        view_w,
+        view_h
+    );
 }
 
 static short terrain_color_pair(Terrain t) {
@@ -69,12 +77,11 @@ static int hex_screen_x(int map_x, int map_y) {
 }
 
 static int hex_screen_y(int map_y) {
-    return UI_HEIGHT + (map_y - camera_y) * HEX_ROW_STEP;
+    return  UI_HEIGHT + (map_y - camera_y) * HEX_ROW_STEP;
 }
 
 
 void draw_hex(int sx, int sy, int style, char glyph) {
-    
     attron(style);
 
     mvaddch(sy, sx + 1, '_');
@@ -95,25 +102,26 @@ void draw_hex(int sx, int sy, int style, char glyph) {
 
 void DrawTopUi() {
     attron(A_DIM);
-    
+
+    // zone top UI (remplissage)
     for (int y = 0; y < UI_HEIGHT; y++) {
         for (int x = 0; x < COLS; x++) {
             mvaddch(y, x, ' ');
         }
     }
 
-
     for (int x = 0; x < COLS; x++) {
         mvaddch(UI_HEIGHT - 1, x, '=');
     }
+
+    mvaddch(UI_HEIGHT - 1, 0, '+');
+    mvaddch(UI_HEIGHT - 1, COLS - 1, '+');
 
     attroff(A_DIM);
 }
 
 void draw_right_ui() {
     attron(A_DIM);
-
-
 
     int start_x = MAP_WIDTH;
 
@@ -153,6 +161,7 @@ void DrawBottomUi() {
 
 
 
+//return  UI_HEIGHT + (map_y - camera_y) * HEX_ROW_STEP;
 
 void draw_map(Terrain map[Hauteur][Largeur]) {
     int start_y = camera_y;
@@ -171,7 +180,7 @@ void draw_map(Terrain map[Hauteur][Largeur]) {
             if (sx < 0 || sy < UI_HEIGHT)
                 continue;
 
-            if (sx + HEX_W > MAP_WIDTH || sy + HEX_H > UI_HEIGHT + MAP_HEIGHT || sy + HEX_H < UI_BOTTOM_HEIGHT)
+            if (sx + HEX_W > MAP_WIDTH || sy + HEX_H > UI_HEIGHT + MAP_HEIGHT)
                 continue;
 
             int style = terrain_style(map[y][x]);
@@ -188,7 +197,6 @@ void draw_cursor(int x, int y) {
     int screen_x = hex_screen_x(x, y);
     int screen_y = hex_screen_y(y);
 
-    
     if (screen_x < 0 || screen_x + HEX_W > MAP_WIDTH || screen_y < UI_HEIGHT || screen_y + HEX_H > UI_HEIGHT + MAP_HEIGHT)
         return;
 
