@@ -1,12 +1,13 @@
 #include "camera.h"
 #include "../map.h"
 
+//intialisation de la caméra
 int camera_x = 0;
 int camera_y = 0;
 int camera_view_w = 0;
 int camera_view_h = 0;
 
-static void camera_clamp() {
+static void CameraBornee() { // Empêche la caméra de sortir des limites de la carte
 	int max_x = (Largeur > camera_view_w) ? (Largeur - camera_view_w) : 0;
 	int max_y = (Hauteur > camera_view_h) ? (Hauteur - camera_view_h) : 0;
 
@@ -16,25 +17,25 @@ static void camera_clamp() {
 	if (camera_y > max_y) camera_y = max_y;
 }
 
-void camera_set_viewport(int view_w, int view_h) {
+void CameraInit(int view_w, int view_h) { //Initialisation de la taille de la vue de la caméra
 	camera_view_w = view_w;
 	camera_view_h = view_h;
-	camera_clamp();
+	CameraBornee();
 }
 
-void camera_move(int dx, int dy) {
+void CameraMouvement(int dx, int dy) { //Déplace la caméra de dx et dy, puis vérifie les limites
 	camera_x += dx;
 	camera_y += dy;
-	camera_clamp();
+	CameraBornee();
 }
 
-void camera_center_on(int x, int y) {
+void CameraCenter(int x, int y) { //Centre la caméra sur les coordonnées (x, y) puis vérifie les limites
 	camera_x = x - camera_view_w / 2;
 	camera_y = y - camera_view_h / 2;
-	camera_clamp();
+	CameraBornee();
 }
 
-void camera_follow_cursor(int cursor_x, int cursor_y) {
+void CameraSuivi(int cursor_x, int cursor_y) { //Fait suivre la caméra au curseur, en s'assurant que le curseur reste visible à l'écran
 	if (cursor_x < camera_x) {
 		camera_x = cursor_x;
 	} else if (cursor_x > camera_x + camera_view_w - 1) {
@@ -47,5 +48,5 @@ void camera_follow_cursor(int cursor_x, int cursor_y) {
 		camera_y = cursor_y - (camera_view_h - 1);
 	}
 
-	camera_clamp();
+	CameraBornee();
 }
