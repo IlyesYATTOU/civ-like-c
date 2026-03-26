@@ -69,7 +69,7 @@ int main() {
     map.Ressources[y][x] = 1;
     map.Unites[y][x] = 1;
 
-    camera_center_on(x, y);
+    CameraCenter(x, y);
 
 
     timeout(50); // 50 ms
@@ -91,7 +91,7 @@ int main() {
 
         erase();
 
-        draw_map(map.TypeDeTerrain);
+        DrawMap(map.TypeDeTerrain);
         draw_cursor(x, y);
 
         DrawTopUi();

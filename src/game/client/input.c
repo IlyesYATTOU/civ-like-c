@@ -4,25 +4,26 @@
 #include "camera.h"
 
 
-int handle_input(int ch, int *cursor_x, int *cursor_y) {
+int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clavier pour déplacer le curseur et faire suivre la caméra 
     switch (ch) {
         case KEY_LEFT:
-            if (*cursor_x > 0) (*cursor_x)--;
+            if (*CurseurX > 0) (*CurseurX)--; // Déplace le curseur vers la gauche, en s'assurant de ne pas sortir des limites de la carte 
+            // cette facon d'ecrire un if permet de faire une action sur une variable sans avoir besoin d'accolades pour un bloc de code, ce qui rend le code plus concis et lisible pour des actions simples comme celle-ci.
             break;
         case KEY_RIGHT:
-            if (*cursor_x < Largeur - 1) (*cursor_x)++;
+            if (*CurseurX < Largeur - 1) (*CurseurX)++;
             break;
         case KEY_UP:
-            if (*cursor_y > 0) (*cursor_y)--;
+            if (*CurseurY > 0) (*CurseurY)--;
             break;
         case KEY_DOWN:
-            if (*cursor_y < Hauteur - 1) (*cursor_y)++;
+            if (*CurseurY < Hauteur - 1) (*CurseurY)++;
             break;
         case 'q':
         case 'Q':
             return 1;
     }
 
-    camera_follow_cursor(*cursor_x, *cursor_y);
+    CameraSuivi(*CurseurX, *CurseurY);
     return 0;
 }
