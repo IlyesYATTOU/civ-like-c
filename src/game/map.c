@@ -1,6 +1,30 @@
 #include "map.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <time.h>
+
+
+Vecteur* create_vecteur(double x, double y)
+{
+    Vecteur* result = malloc(sizeof(Vecteur));
+    result->x = x;
+    result->y = y;
+    return result;
+}
+
+void destroy_vecteur(Vecteur* A)
+{
+    free(A);
+}
+
+double produit_scalaire(Vecteur* A, Vecteur* B)
+{
+    return (A->x) * (B->x) + (A->y) * (B->y);
+}
+//double* generate_perlin(int seed)
+//{
+//    srand(seed);
+//}
 
 void generate_map(Map *map) {
     for (int y = 0; y < Hauteur; y++) {
@@ -9,9 +33,6 @@ void generate_map(Map *map) {
             if (random > 0) {
                 map->TypeDeTerrain[y][x] = Plaine; // a repeter avec des multiplicateurs etc (il faudras prendre en compte le fait que ce soit des biomes et donc pas de l'aleatoire pure)
             }
-
-
-
 
         }
     }

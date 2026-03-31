@@ -5,6 +5,8 @@
 #define Hauteur 10
 #define Largeur 10
 
+
+
 typedef enum Terrain {
     Plaine,
     Foret,
@@ -29,7 +31,18 @@ typedef struct Map {
     int Villes[Hauteur][Largeur]; //Réfère à l'id des villes (et camps barbares)
 } Map;
 
+typedef struct Vecteur 
+{
+    double x;
+    double y;
+} Vecteur;
+
 void generate_map(Map *map);
 void print_map(Map* map);
+
+Vecteur* create_vecteur(double x, double y);
+void destroy_vecteur(Vecteur* A);
+double produit_scalaire(Vecteur* A, Vecteur* B);
+
 
 #endif
