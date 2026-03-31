@@ -40,12 +40,39 @@ Vecteur* generate_normal_vector()
     return result;
 }
 
-//double* generate_perlin(int seed)
-//{
-//    srand(seed);
-//}
+Vecteur*** generate_random_array(int hauteur, int largeur) //TODO: Gérer les fuites de mémoire quand on va delete le tableau
+{
+    Vecteur*** result = malloc(sizeof(Vecteur**) * hauteur);
+
+    for (int i = 0; i < hauteur; i++) 
+    {
+        result[i] = malloc(sizeof(Vecteur*) * largeur);
+
+        for (int j = 0; j < largeur; j++)
+        {
+            result[i][j] = generate_normal_vector();
+        }
+    }
+
+    return result;
+}
+
+
+/*double* generate_perlin(int seed)
+{
+    srand(seed);
+}
+*/
 
 void generate_map(Map *map) {
+    /* 
+    
+    TODO:
+    - Générer plusieurs bruits de perlin (hauteur, température, humidité)
+    - En déduire la map avec les biomes
+    - Free les bruits de perlin
+
+    */ 
     for (int y = 0; y < Hauteur; y++) {
         for (int x = 0; x < Largeur; x++) {
             int random = rand() % 100;
