@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-
+#include <math.h>
 
 Vecteur* create_vecteur(double x, double y)
 {
@@ -21,6 +21,25 @@ double produit_scalaire(Vecteur* A, Vecteur* B)
 {
     return (A->x) * (B->x) + (A->y) * (B->y);
 }
+
+void normalise_vector(Vecteur* A)
+{
+    double x = A->x;
+    double y = A->y;
+    double norm = sqrt(x*x + y*y);
+    A->x = x/norm;
+    A->y = y/norm;
+}
+
+Vecteur* generate_normal_vector()
+{
+    double x = (rand()*2 / RAND_MAX) - 1; // Aléatoire compris entre -1 et 1
+    double y = (rand()*2 / RAND_MAX) - 1;
+    Vecteur* result = create_vecteur(x, y);
+    normalise_vector(result);
+    return result;
+}
+
 //double* generate_perlin(int seed)
 //{
 //    srand(seed);
