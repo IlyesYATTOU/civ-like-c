@@ -37,16 +37,27 @@ typedef struct Vecteur
     double y;
 } Vecteur;
 
-void generate_map(Map *map);
 void print_map(Map* map);
+
+// PROPRE A LA GENERATION DE MAP
+double** generate_perlin_noise(int seed, int distance_between_gradient, int width, int height);
+double interpolate(double a0, double a1, double w);
+double smoothstep(double w);
+
+void generate_map(Map *map);
+
 
 
 // PROPRE AUX VECTEURS
 Vecteur* create_vecteur(double x, double y);
 void destroy_vecteur(Vecteur* A);
+Vecteur* diff_vecteur(Vecteur* A, Vecteur* B);
 double produit_scalaire(Vecteur* A, Vecteur* B);
 void normalise_vector(Vecteur* A);
 Vecteur* generate_normal_vector(); // la seed de random est supposé déjà setup
 void print_vector(Vecteur* A);
+
+Vecteur*** generate_random_array(int hauteur, int largeur);
+void destroy_vector_array(Vecteur*** array, int hauteur, int largeur);
 
 #endif
