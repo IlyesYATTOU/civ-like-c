@@ -47,5 +47,6 @@ void destroy_vecteur(Vecteur* A);
 double produit_scalaire(Vecteur* A, Vecteur* B);
 void normalise_vector(Vecteur* A);
 Vecteur* generate_normal_vector(); // la seed de random est supposé déjà setup
+void print_vector(Vecteur* A);
 
 #endif

@@ -27,8 +27,21 @@ void normalise_vector(Vecteur* A)
     double x = A->x;
     double y = A->y;
     double norm = sqrt(x*x + y*y);
-    A->x = x/norm;
-    A->y = y/norm;
+    if (norm != 0)
+    {
+        A->x = x/norm;
+        A->y = y/norm;
+    }
+    else
+    {
+        A->x = 1;
+        A->y = 0;
+    }
+}
+
+void print_vector(Vecteur* A)
+{
+    printf("x -> %d | y -> %d\n", A->x, A->y);
 }
 
 Vecteur* generate_normal_vector()
