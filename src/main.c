@@ -90,6 +90,7 @@ int main() {
             break;
 
         erase();
+        draw_background();
 
         DrawMap(map.TypeDeTerrain);
         draw_cursor(x, y);
