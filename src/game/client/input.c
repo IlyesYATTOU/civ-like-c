@@ -2,6 +2,7 @@
 #include "input.h"
 #include "../map.h"
 #include "camera.h"
+#include "render.h"
 
 
 int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clavier pour déplacer le curseur et faire suivre la caméra 
@@ -18,6 +19,14 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clav
             break;
         case KEY_DOWN:
             if (*CurseurY < Hauteur - 1) (*CurseurY)++;
+            break;
+        case '+':
+        case '=':
+            AdjustHexZoom(1);
+            break;
+        case '-':
+        case '_':
+            AdjustHexZoom(-1);
             break;
         case 'q':
         case 'Q':

@@ -3,7 +3,7 @@
 
 #include "../map.h"
 
-#define COLOR_PAIR_PLAINE   1
+#define COLOR_PAIR_PLAINE   1 // Définit les numéros de paires de couleurs pour chaque type de terrain et le curseur. Ces constantes sont utilisées pour associer les types de terrain à des styles de dessin spécifiques dans ncurses.
 #define COLOR_PAIR_FORET    2
 #define COLOR_PAIR_MONTAGNE 3
 #define COLOR_PAIR_EAU      4
@@ -11,10 +11,13 @@
 #define COLOR_PAIR_TOUNDRA  6
 #define COLOR_PAIR_CURSOR   7
 
-#define HEX_W 4 // Largeur d'un hexagone en caractères
-#define HEX_H 3
-#define HEX_COL_STEP 6 // Distance horizontale entre les centres de deux hexagones adjacents (inclut l'espacement entre les hexagones)
-#define HEX_ROW_STEP 1 
+#define HEX_MIN_W 4
+#define HEX_MIN_H 3
+
+extern int HEX_W; // Largeur dynamique d'un hexagone en caractères
+extern int HEX_H; // Hauteur dynamique d'un hexagone en caractères
+extern int HEX_COL_STEP; // Pas horizontal entre deux hexagones
+extern int HEX_ROW_STEP; // Pas vertical entre deux hexagones
 
 extern int MAP_WIDTH; // Largeur de la zone de la carte en caractères
 extern int MAP_HEIGHT; // Hauteur de la zone de la carte en caractères
@@ -30,6 +33,7 @@ void DrawCityUI(Map *map, int x, int y);
 void draw_right_ui(); // Dessine la zone de l'interface utilisateur à droite de la carte, en remplissant l'espace avec des espaces et en dessinant une bordure verticale. Utile pour afficher des informations sur les unités, les villes, etc.
 void DrawTopUi(); // Dessine la zone de l'interface utilisateur en haut de l'écran, en remplissant l'espace avec des espaces et en dessinant une bordure horizontale. Utile pour afficher des informations sur le joueur, les ressources, etc.
 void DrawBottomUi();// Dessine la zone de l'interface utilisateur en bas de l'écran, en remplissant l'espace avec des espaces et en dessinant une bordure horizontale. Utile pour afficher des messages, des options, etc.
+void AdjustHexZoom(int delta); // Ajuste le zoom des hexagones (+ pour zoomer, - pour dezoomer) puis recalcule le layout.
 
 #endif
 
