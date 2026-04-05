@@ -1,6 +1,7 @@
 #include <ncurses.h>
 #include "render.h"
 #include "camera.h"
+#include <string.h>
 
 int HEX_W = HEX_MIN_W;
 int HEX_H = HEX_MIN_H;
@@ -259,6 +260,12 @@ void DrawBottomUi() {
 
     mvaddch(start_y, 0, '+');
     mvaddch(start_y, COLS - 1, '+');
+    
+    attron(A_BOLD);
+    int x = (COLS - strlen("Entrer : Selectionner | Flèches : Déplacer le curseur | +/- : Zoom | Q : Quitter"))/2;  
+    int y = LINES - UI_BOTTOM_HEIGHT + 1;
+    mvprintw(y,x, "Entrer : Selectionner | Flèches : Déplacer le curseur | +/- : Zoom | Q : Quitter");
+    attroff(A_BOLD);
 
     attroff(A_DIM);
 }

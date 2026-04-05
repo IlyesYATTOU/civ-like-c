@@ -5,6 +5,8 @@
 #include "render.h"
 
 
+
+
 int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clavier pour déplacer le curseur et faire suivre la caméra 
     switch (ch) {
         case KEY_LEFT:
@@ -23,10 +25,13 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clav
         case '+':
         case '=':
             AdjustHexZoom(1);
+
+            CameraCenter(*CurseurX, *CurseurY);
             break;
         case '-':
         case '_':
             AdjustHexZoom(-1);
+            CameraCenter(*CurseurX, *CurseurY);
             break;
         case 'q':
         case 'Q':
