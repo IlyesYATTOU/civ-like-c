@@ -22,6 +22,14 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clav
         case KEY_DOWN:
             if (*CurseurY < Hauteur - 1) (*CurseurY)++;
             break;
+        case '\n': // Touche Entrée
+            if (DetailUnit == 1) {
+                DetailUnit = 0; // Si le niveau de détail est à 1, le remettre à 0 pour cacher les détails de l'unité.
+            } else {
+                DetailUnit = 1; // Si le niveau de détail est à 0, le mettre à 1 pour afficher les détails de l'unité.
+            }
+            break;
+        
         case '+':
         case '=':
             AdjustHexZoom(1);
@@ -36,6 +44,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clav
         case 'q':
         case 'Q':
             return 1;
+        
     }
 
     CameraSuivi(*CurseurX, *CurseurY);

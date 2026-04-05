@@ -85,7 +85,7 @@ int main() {
 
             ComputeLayout();
         }
-
+        
         if (handle_input(ch, &x, &y))
             break;
 
@@ -98,11 +98,7 @@ int main() {
         DrawTopUi();
         draw_right_ui();
         DrawBottomUi();
-
-        if (map.Villes[y][x] != 0) {
-            mvprintw(0, 0, "Ville ID: %d", map.Villes[y][x]);
-        }
-
+        DrawUnitUI(x, y);
         refresh();
     }
 
