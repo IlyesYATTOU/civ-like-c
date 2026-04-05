@@ -13,13 +13,7 @@ int MAP_HEIGHT;
 int UI_WIDTH;
 int UI_HEIGHT;
 int UI_BOTTOM_HEIGHT;
-
-typedef struct {
-    int w;
-    int h;
-    int col_step;
-    int row_step;
-} HexZoomProfile;
+int DetailUnit = 0; //par default la fenetre est fermee 
 
 static const HexZoomProfile HEX_ZOOM_LEVELS[] = {
     {4, 3, 6, 1},
@@ -293,6 +287,23 @@ void DrawMap(Terrain map[Hauteur][Largeur]) {
         }
     }
 }
+
+
+void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
+    if (DetailUnit == 0) {
+        return; // Si le niveau de détail est à 0, ne rien afficher.
+    }
+    int screen_x = HexaEcranX(x, y);
+    int screen_y = HexaEcranY(y);
+    for (int i = 0; i < 5; i++) {
+        mvaddch(screen_y + HEX_H + i, screen_x, '|');
+        mvaddch(screen_y + HEX_H + i, screen_x + HEX_W - 1, '|');
+        for (int j = 1; j < HEX_W - 1; j++) {
+            mvaddch(screen_y + HEX_H + i, screen_x + j, ' ');
+        }
+    }    
+}
+
 
 void draw_cursor(int x, int y) {
     int screen_x = HexaEcranX(x, y);
