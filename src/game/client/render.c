@@ -295,11 +295,37 @@ void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique
     }
     int screen_x = HexaEcranX(x, y);
     int screen_y = HexaEcranY(y);
-    for (int i = 0; i < 10; i++) {
-        for (int j = 1; j < 15; j++) {
-            mvaddch(screen_y - i, screen_x + j + 1, ' ');
+    if (screen_x + 15 > MAP_WIDTH) { //depasse a droite => rendre a gauche du curseur
+        if (screen_y - 10 < UI_HEIGHT) { // si on depasse en haut , on affiche en bas du curseur
+            for (int i = 1; i < 11; i++) {
+                for (int j = 1; j < 15; j++) {
+                    mvaddch(screen_y + i, screen_x - j, ' ');
+                }
+            }
+        } else { //sinon afficher a gauche/haut du curseur
+        for (int i = 0; i < 10; i++) {
+            for (int j = 1; j < 15; j++) {
+                mvaddch(screen_y - i, screen_x - j, ' ');
+            }
         }
-    }    
+    }
+    }
+    else { //sinon afficher a droite/haut du curseur
+            if (screen_y - 10 < UI_HEIGHT) { // si on depasse en haut , on affiche en bas du curseur
+                for (int i = 1; i < 11; i++) {
+                    for (int j = 1; j < 15; j++) {
+                        mvaddch(screen_y + i, screen_x + j, ' ');
+                    }
+                }
+            } 
+            else { //sinon afficher a droite/haut du curseur
+                for (int i = 0; i < 10; i++) {
+                    for (int j = 1; j < 15; j++) {
+                        mvaddch(screen_y - i, screen_x + j + 1, ' ');
+                    }
+                }    
+            }
+}
 }
 
 
