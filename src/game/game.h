@@ -25,6 +25,8 @@ typedef struct Unit{
     int attack;
     int defense;
     int ally; // 0 ou 1
+    int points;
+    int max_points;
 } Unit;
 
 typedef struct Ville{
