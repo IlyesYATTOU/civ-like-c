@@ -9,12 +9,15 @@ typedef struct Game {
     int or_total;
     Unit *units;
     Ville *ville;
+    int nb_unit;
+    int *tech_progress;
+    int current_tech_id;
 } Game; 
 
-typedef struct Batiment{
-    int bat_id;
+typedef struct Projet{
+    int proj_id;
     int production_totale;
-}Batiment;
+}Projet;
 
 typedef struct Unit{
     int id;
@@ -34,7 +37,8 @@ typedef struct Ville{
     int id;
     int hp;
     int defense;
-    Batiment *projets;
+    Projet *projets;
+    int current_projet;
 } Ville;
 
 void game_init(Game* game);
