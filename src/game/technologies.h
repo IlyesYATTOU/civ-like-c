@@ -1,9 +1,10 @@
 #ifndef tech_
 #define tech_
+#include "../ressources/list.h"
 //Définition des structures
 struct _Tech;
 struct _List;
-typedef struct _List List;
+
 struct _Tech{
     char *name; //pointeur vers la case mémoire contenant le nom de la technologie
     char *description; //pointeur vers la case mémoire contenant la description de la technologie
@@ -15,16 +16,10 @@ struct _Tech{
 typedef struct _Tech Tech;
 
 //On représente l'arbre des technologies par un graph orienté, lui même représenté par listes d'adjacence.
-struct _List{ //structure de liste chainée
-    Tech* tech; //tête de liste
-    struct _List *next; //Queue de liste
-};
 
 //Déclaration des fonctions
 Tech* create_root(void);
 Tech* create_tech(int cost, char* name, char* des, void (*f)(void));
-List* create_list(List* list, Tech* tech);
-List* delete_elt_list(Tech* elt, List* List);
 
 void add_dependency(Tech* father, Tech* son);
 void free_list(List *list);

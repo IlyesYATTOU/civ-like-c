@@ -1,5 +1,6 @@
 #ifndef GAME_H
 #define GAME_H
+#include "cities.h"
 
 typedef struct Game {
     int tour; //numero du tour

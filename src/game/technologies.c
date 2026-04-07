@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "technologies.h"
+#include "../ressources/list.h"
 
 int to_unlock = 0; //initialisation du nombre de technologies restantes à débloquer pour atteindre la victoire. Cette valeur est incrémentée à chaque fois qu'une technologie est créée, et décrémentée à chaque fois qu'une technologie est débloquée. Si cette valeur atteint zéro, le joueur gagne la partie.
 int sci = 0;
@@ -61,7 +62,8 @@ void print_tech(Tech* tech){ //affiche les informations d'une technologie, ainsi
     printf("Tech: %s\nDescription: %s\nCost: %d\nStatus: %d\n", tech->name, tech->description, tech->cost, tech->status);
     printf("Sons:\n");
     for(List* l = tech->sons; l != NULL; l = l->next){
-        printf("- %s\n", l->tech->name);
+        Tech* son = *(Tech**)l->data;
+        printf("- %s\n", son->name);
     }
 }
 
@@ -71,7 +73,7 @@ void connect_to_root(Tech* tech, Tech* root){
 }
 
 void add_dependency(Tech* father, Tech* son){ //ajoute une dépendance entre deux technologies, c'est à dire que la technologie 'son' ne peut être débloquée que si la technologie 'father' est débloquée
-    father->sons = create_list(father->sons,son);
+    father->sons = create_list(father->sons, &son, sizeof(Tech*));
     son->status++;
 }
 
@@ -83,9 +85,12 @@ void unlock_tech(Tech* tech){ //débloque une technologie, c'est à dire que son
     if(tech->cost <= sci && tech->status == 1){
         sci = 0;
         tech->status = 0;
-        tech->f();
+        if (tech->f != NULL) {
+            tech->f();
+        }
         for(List* l = tech->sons; l != NULL; l = l->next){
-            l->tech->status--;
+            Tech* son = *(Tech**)l->data;
+            son->status--;
         }
         current_tech = NULL;
         to_unlock--;
@@ -105,6 +110,7 @@ void free_list(List *list){ //libère la mémoire allouée pour une liste chain�
     }
     List *res = list->next;
     free_list(res);
+    free(list->data);
     free(list);
 }
 
@@ -118,40 +124,7 @@ void free_tech(Tech* tech){ //libère la mémoire allouée pour une technologie
     free(tech);
 }
 
-List* create_list(List* list, Tech* tech){ //sortie: nouvelle liste chainée contenant la technologie tech, suivie de la liste list
-    List* sortie = malloc(sizeof(List));
-    sortie->next = list;
-    sortie->tech = tech;
-    return sortie;
-}
 
-List* delete_elt_list(Tech* elt, List* list){ //sortie: nouvelle liste chainée obtenue en supprimant la technologie elt de la liste list (si elle y est présente, sinon la liste est retournée inchangée)
-    List* head = list;
-
-    while(head != NULL && head->tech == elt){
-        List* next = head->next;
-        free(head);
-        head = next;
-    }
-
-    for(List* current = head; current != NULL && current->next != NULL; ){
-        if(current->next->tech == elt){
-            List* to_delete = current->next;
-            current->next = to_delete->next;
-            free(to_delete);
-        } else {
-            current = current->next;
-        }
-    }
-
-    return head;
-}
-
-void print_list(List* list){ //affiche les noms des technologies contenues dans la liste
-    for(List* l = list; l != NULL; l = l->next){
-        printf("%s\n", l->tech->name);
-    }
-}
 void unlock_current_tech(void){ //débloque la technologie actuellement sélectionnée par le joueur, si elle n'est pas déjà débloquée et que le joueur a assez de science pour la débloquer
     if(current_tech != NULL){
         unlock_tech(current_tech);
@@ -160,20 +133,21 @@ void unlock_current_tech(void){ //débloque la technologie actuellement sélecti
 
 void free_from_root(Tech* root){//libère la mémoire allouée pour toutes les technologies de l'arbre des technologies, à partir de la racine
     List* visited = NULL;
-    List* to_visit = create_list(NULL,root);
+    List* to_visit = create_list(NULL, &root, sizeof(Tech*));
     while (to_visit != NULL){
-        Tech* current = to_visit->tech;
-        to_visit = delete_elt_list(current, to_visit);
-        if(delete_elt_list(current, visited) != visited){ //si la technologie courante a déjà été visitée, on ne la visite pas à nouveau
+        Tech* current = *(Tech**)to_visit->data;
+        to_visit = remove_from_list(to_visit, &current, sizeof(Tech*));
+        if(list_contains(visited, &current, sizeof(Tech*))){ //si la technologie courante a déjà été visitée, on ne la visite pas à nouveau
             continue;
         }
-        visited = create_list(visited, current);
+        visited = create_list(visited, &current, sizeof(Tech*));
         for(List* l = current->sons; l != NULL; l = l->next){
-            to_visit = create_list(to_visit, l->tech);
+            Tech* son = *(Tech**)l->data;
+            to_visit = create_list(to_visit, &son, sizeof(Tech*));
         }
     }
     for(List* l = visited; l != NULL; l = l->next){
-        free_tech(l->tech);
+        free_tech(*(Tech**)l->data);
     }
     free_list(visited);
     free_list(to_visit);

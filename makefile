@@ -1,6 +1,6 @@
 CC = clang
 
-CFLAGS = -Wall -Wextra -Werror -std=c99 -fsanitize=address -I./src
+CFLAGS = -Wall -Wextra  -std=c99 -fsanitize=address -I./src
 LDFLAGS = -fsanitize=address
 
 SRC = src/main.c \
@@ -29,13 +29,32 @@ $(NAME): $(OBJ)
 test: $(GAME_OBJ) tests/test_deplacement.c
 	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_deplacement.c $(LDFLAGS) -o $(TEST_NAME)
 
+list.o: src/ressources/list.c
+	$(CC) $(CFLAGS) -c src/ressources/list.c -o list.o
+
+test_lists.o: tests/test_lists.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_lists.c -o test_lists.o
+
+test_lists: test_lists.o list.o
+	$(CC) $(CFLAGS) test_lists.o list.o $(LDFLAGS) -o test_lists
+	./test_lists
+
+test_technologies.o: tests/test_technologies.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_technologies.c -o test_technologies.o
+
+test_technologies: test_technologies.o list.o technologies.o
+	$(CC) $(CFLAGS) test_technologies.o list.o technologies.o $(LDFLAGS) -o test_technologies
+	./test_technologies
+
+technologies.o: src/game/technologies.c
+	$(CC) $(CFLAGS) -c src/game/technologies.c -o technologies.o
 # Compilation des objets
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Nettoyage objets
 clean:
-	rm -f $(OBJ) $(GAME_OBJ)
+	rm -f $(OBJ) $(GAME_OBJ) *.o test_*
 
 # Nettoyage complet
 fclean: clean

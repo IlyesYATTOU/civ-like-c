@@ -1,3 +1,6 @@
 *.o
 program
-test_runner
+test_lists
+snow/snow.h
+tests/test_technologies_legacy.c
+test_technologies
