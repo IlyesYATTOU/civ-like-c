@@ -295,11 +295,9 @@ void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique
     }
     int screen_x = HexaEcranX(x, y);
     int screen_y = HexaEcranY(y);
-    for (int i = 0; i < 5; i++) {
-        mvaddch(screen_y + HEX_H + i, screen_x, '|');
-        mvaddch(screen_y + HEX_H + i, screen_x + HEX_W - 1, '|');
-        for (int j = 1; j < HEX_W - 1; j++) {
-            mvaddch(screen_y + HEX_H + i, screen_x + j, ' ');
+    for (int i = 0; i < 10; i++) {
+        for (int j = 1; j < 15; j++) {
+            mvaddch(screen_y - i, screen_x + j + 1, ' ');
         }
     }    
 }
