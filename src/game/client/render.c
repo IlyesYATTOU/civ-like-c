@@ -15,7 +15,7 @@ int UI_HEIGHT;
 int UI_BOTTOM_HEIGHT;
 int DetailUnit = 0; //par default la fenetre est fermee 
 
-static const HexZoomProfile HEX_ZOOM_LEVELS[] = {
+static const HexZoomProfile HEX_ZOOM_LEVELS[] = { 
     {4, 3, 6, 1},
     {8, 5, 12, 2}
 };
@@ -325,8 +325,8 @@ void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique
                         mvaddch(screen_y - i, screen_x + j + 1, ' ');
                     }
                 }    
-            }
-    }
+        }
+    }    
 }
 
 
