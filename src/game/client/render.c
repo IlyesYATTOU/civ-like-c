@@ -189,7 +189,7 @@ static void DrawHex(int sx, int sy, int style, char glyph) {
     #undef DRAW
 }
 
-void draw_background() {
+void draw_background() { // Dessine le fond de la carte en remplissant la zone de la carte avec des espaces colorés. Utilise la couleur de base pour les plaines.
     attron(COLOR_PAIR(COLOR_PAIR_PLAINE));
 
     for (int y = UI_HEIGHT; y < UI_HEIGHT + MAP_HEIGHT; y++) {
@@ -201,7 +201,7 @@ void draw_background() {
     attroff(COLOR_PAIR(COLOR_PAIR_PLAINE));
 }
 
-void DrawTopUi() {
+void DrawTopUi() { // Dessine une interface utilisateur en haut de l'écran. Affiche des informations sur le jeu, le tour actuel, etc.
     attron(A_DIM);
 
     for (int y = 0; y < UI_HEIGHT; y++) {
@@ -220,7 +220,7 @@ void DrawTopUi() {
     attroff(A_DIM);
 }
 
-void draw_right_ui() {
+void draw_right_ui() {  // Dessine une interface utilisateur à droite de l'écran. Affiche des informations sur les unités, les ressources, etc.
     attron(A_DIM);
 
     int start_x = MAP_WIDTH;
@@ -238,7 +238,7 @@ void draw_right_ui() {
     attroff(A_DIM);
 }
 
-void DrawBottomUi() {
+void DrawBottomUi() {// Dessine une interface utilisateur en bas de l'écran. Affiche des informations sur les commandes disponibles, etc.
     attron(A_DIM);
 
     int start_y = LINES - UI_BOTTOM_HEIGHT;
@@ -289,6 +289,7 @@ void DrawMap(Terrain map[Hauteur][Largeur]) {
 }
 
 
+
 void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
     if (DetailUnit == 0) {
         return; // Si le niveau de détail est à 0, ne rien afficher.
@@ -325,11 +326,11 @@ void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique
                     }
                 }    
             }
-}
+    }
 }
 
 
-void draw_cursor(int x, int y) {
+void draw_cursor(int x, int y) { // Dessine un curseur à la position (x, y) sur la carte. Le curseur est représenté par un 'x'.
     int screen_x = HexaEcranX(x, y);
     int screen_y = HexaEcranY(y);
 
@@ -345,8 +346,8 @@ void draw_cursor(int x, int y) {
     attroff(COLOR_PAIR(COLOR_PAIR_CURSOR) | A_BOLD);
 }
 
-void AdjustHexZoom(int delta) {
-    int new_level = zoom_level + delta;
-    zoom_level = clamp_int(new_level, 0, HEX_ZOOM_LEVEL_COUNT - 1);
-    ComputeLayout();
+void AdjustHexZoom(int delta) { // Ajuste le niveau de zoom des hexagones en fonction du delta (positif pour zoomer, négatif pour dézoomer).
+    int new_level = zoom_level + delta; // Calcule le nouveau niveau de zoom en ajoutant le delta au niveau actuel.
+    zoom_level = new_level % HEX_ZOOM_LEVEL_COUNT; // Assure que le niveau de zoom reste dans les limites valides.
+    ComputeLayout(); // Recalcule la disposition de l'interface utilisateur et de la carte en fonction du nouveau niveau de zoom.
 }
