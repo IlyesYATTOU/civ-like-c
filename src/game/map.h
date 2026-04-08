@@ -40,12 +40,12 @@ typedef struct Vecteur
 void print_map(Map* map);
 
 // PROPRE A LA GENERATION DE MAP
-double** generate_perlin_noise(int seed, int distance_between_gradient, int width, int height);
+double** generate_perlin_noise(int distance_between_gradient, int width, int height);
 double interpolate(double a0, double a1, double w);
 double smoothstep(double w);
 
-void generate_map(Map *map);
-
+void generate_map(Map *map, int seed);
+Terrain select_biome(double altitude, double temperature, double humidite);
 
 
 // PROPRE AUX VECTEURS

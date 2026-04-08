@@ -43,9 +43,11 @@ void destroy_vector_array(Vecteur\*\*\* array, int hauteur, int largeur) -> Dét
 
 ### Fonctions pour générer la map
 
-void generate_map(Map \*map, **int seed** *(Pas encore fait)*) -> Fait toute la génération de map; TODO
+void generate_map(Map \*map, **int seed** *(Pas encore fait)*) -> Fait toute la génération de map
 
-double** generate_perlin_noise(int seed, int distance_between_gradient, int width, int height) -> Génère un bruit de Perlin
+Terrain select_biome(double altitude, double temperature, double humidite) -> Attribue l'appartenance à un biome selon les caractéristique physique d'une case
+
+double** generate_perlin_noise(int distance_between_gradient, int width, int height) -> Génère un bruit de Perlin
 
 double interpolate(double a0, double a1, double w) -> Fonction utilisée pour générer le bruit de Perlin
 

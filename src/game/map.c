@@ -109,9 +109,9 @@ double interpolate(double a0, double a1, double w)
 
 
 
-double** generate_perlin_noise(int seed, int distance_between_gradient, int width, int height)
+double** generate_perlin_noise(int distance_between_gradient, int width, int height)
 {
-    srand(seed);
+
     Vecteur*** array_grad = generate_random_array( (height/distance_between_gradient)+1, (width/distance_between_gradient)+1 );
     double** result = malloc(sizeof(double*) * height);
     for (int i = 0; i < height; i++) 
@@ -166,25 +166,53 @@ double** generate_perlin_noise(int seed, int distance_between_gradient, int widt
     return result;
 }
 
+Terrain select_biome(double altitude, double temperature, double humidite)
+{
+    if (altitude < -0.5)
+    {
+        return Eau;
+    }
+    else if (altitude > 0.75)
+    {
+        return Montagne;
+    }
+    else if (temperature < 0)
+    {
+        return Toundra;
+    }
+    else if (temperature > 0.5 && humidite < 0)
+    {
+        return Desert;
+    }
+    else if (humidite > 0.5)
+    {
+        return Foret;
+    }
+    else
+    {
+        return Plaine;
+    }
 
-void generate_map(Map *map) {
-    /* 
-    
-    TODO:
-    - Générer plusieurs bruits de perlin (hauteur, température, humidité)
-    - En déduire la map avec les biomes
-    - Free les bruits de perlin
+}
+void generate_map(Map *map, int seed) {
+    srand(seed);
+    double** altitude_array = generate_perlin_noise(4, Largeur, Hauteur);
+    double** temperature_array = generate_perlin_noise(4, Largeur, Hauteur);
+    double** humidite_array = generate_perlin_noise(4, Largeur, Hauteur);
 
-    */ 
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
-            int random = rand() % 100;
-            if (random > 0) {
-                map->TypeDeTerrain[y][x] = Plaine; // a repeter avec des multiplicateurs etc (il faudras prendre en compte le fait que ce soit des biomes et donc pas de l'aleatoire pure)
-            }
-
+    for (int y = 0; y < Hauteur; y++) 
+    {
+        for (int x = 0; x < Largeur; x++) 
+        {
+            
+            map->TypeDeTerrain[y][x] = select_biome(altitude_array[y][x], temperature_array[y][x], humidite_array[y][x]);
         }
     }
+
+    free(altitude_array);
+    free(temperature_array);
+    free(humidite_array);
+
 }
 
 //    Plaine,
