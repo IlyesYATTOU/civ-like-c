@@ -91,21 +91,9 @@ void ComputeLayout() {
     CameraInit(view_w, view_h);
 }
 
-static short terrain_color_pair(Terrain t) {
-    switch (t) {
-        case Plaine: return COLOR_PAIR_PLAINE;
-        case Foret: return COLOR_PAIR_FORET;
-        case Montagne: return COLOR_PAIR_MONTAGNE;
-        case Eau: return COLOR_PAIR_EAU;
-        case Desert: return COLOR_PAIR_DESERT;
-        case Toundra: return COLOR_PAIR_TOUNDRA;
-        default: return COLOR_PAIR_PLAINE;
-    }
-}
-
 static int terrain_style(Terrain t) {
-    int style = COLOR_PAIR(terrain_color_pair(t));
-
+    int style = 0; // On retire les couleurs des biomes par défaut
+    
     switch (t) {
         case Plaine:
             style |= A_BOLD;
@@ -120,15 +108,39 @@ static int terrain_style(Terrain t) {
     return style;
 }
 
-static char terrain_glyph(Terrain t) {
+
+#define SYM_PLAINE   "⚘"
+#define SYM_FORET    "𝈉"
+#define SYM_MONTAGNE "⛰"
+#define SYM_EAU      "𝁋"
+#define SYM_DESERT   "ꕚ"
+#define SYM_TOUNDRA  "❄"
+
+#define PATTERN_SMALL_TOP(s) s s
+#define PATTERN_SMALL_BOT(s) s s
+#define PATTERN_LARGE_R1(s) s s s 
+#define PATTERN_LARGE_R2(s) s s s s s 
+#define PATTERN_LARGE_R3(s) s s s s s
+#define PATTERN_LARGE_R4(s) s s s
+
+typedef struct {
+    const char* small_top;
+    const char* small_bot;
+    const char* large_r1;
+    const char* large_r2;
+    const char* large_r3;
+    const char* large_r4;
+} TerrainPatterns;
+
+static TerrainPatterns get_terrain_patterns(Terrain t) {
     switch (t) {
-        case Plaine: return '.';
-        case Foret: return 'F';
-        case Montagne: return 'M';
-        case Eau: return '~';
-        case Desert: return 'D';
-        case Toundra: return 'T';
-        default: return '?';
+        case Plaine:   return (TerrainPatterns){ PATTERN_SMALL_TOP(SYM_PLAINE), PATTERN_SMALL_BOT(SYM_PLAINE), PATTERN_LARGE_R1(SYM_PLAINE), PATTERN_LARGE_R2(SYM_PLAINE), PATTERN_LARGE_R3(SYM_PLAINE), PATTERN_LARGE_R4(SYM_PLAINE) };
+        case Foret:    return (TerrainPatterns){ PATTERN_SMALL_TOP(SYM_FORET), PATTERN_SMALL_BOT(SYM_FORET), PATTERN_LARGE_R1(SYM_FORET), PATTERN_LARGE_R2(SYM_FORET), PATTERN_LARGE_R3(SYM_FORET), PATTERN_LARGE_R4(SYM_FORET) };
+        case Montagne: return (TerrainPatterns){ PATTERN_SMALL_TOP(SYM_MONTAGNE), PATTERN_SMALL_BOT(SYM_MONTAGNE), PATTERN_LARGE_R1(SYM_MONTAGNE), PATTERN_LARGE_R2(SYM_MONTAGNE), PATTERN_LARGE_R3(SYM_MONTAGNE), PATTERN_LARGE_R4(SYM_MONTAGNE) };
+        case Eau:      return (TerrainPatterns){ PATTERN_SMALL_TOP(SYM_EAU), PATTERN_SMALL_BOT(SYM_EAU), PATTERN_LARGE_R1(SYM_EAU), PATTERN_LARGE_R2(SYM_EAU), PATTERN_LARGE_R3(SYM_EAU), PATTERN_LARGE_R4(SYM_EAU) };
+        case Desert:   return (TerrainPatterns){ PATTERN_SMALL_TOP(SYM_DESERT), PATTERN_SMALL_BOT(SYM_DESERT), PATTERN_LARGE_R1(SYM_DESERT), PATTERN_LARGE_R2(SYM_DESERT), PATTERN_LARGE_R3(SYM_DESERT), PATTERN_LARGE_R4(SYM_DESERT) };
+        case Toundra:  return (TerrainPatterns){ PATTERN_SMALL_TOP(SYM_TOUNDRA), PATTERN_SMALL_BOT(SYM_TOUNDRA), PATTERN_LARGE_R1(SYM_TOUNDRA), PATTERN_LARGE_R2(SYM_TOUNDRA), PATTERN_LARGE_R3(SYM_TOUNDRA), PATTERN_LARGE_R4(SYM_TOUNDRA) };
+        default:       return (TerrainPatterns){ PATTERN_SMALL_TOP("?"), PATTERN_SMALL_BOT("?"), PATTERN_LARGE_R1("?"), PATTERN_LARGE_R2("?"), PATTERN_LARGE_R3("?"), PATTERN_LARGE_R4("?") };
     }
 }
 
@@ -141,64 +153,105 @@ static int HexaEcranY(int map_y) {
     return UI_HEIGHT + (map_y - camera_y) * HEX_ROW_STEP;
 }
 
-static void DrawHex(int sx, int sy, int style, char glyph) {
+static void DrawHex(int sx, int sy, int style, Terrain t, bool is_cursor, Terrain t_above, bool has_above) {
     #define DRAW(dx, dy, ch) do { if ((ch) != ' ') mvaddch((sy) + (dy), (sx) + (dx), (ch)); } while (0)
+    #define DRAW_STR(dx, dy, str) do { mvprintw((sy) + (dy), (sx) + (dx), "%s", (str)); } while (0)
 
-    attron(style);
+    TerrainPatterns p = get_terrain_patterns(t);
+
+    int border_style = is_cursor ? (COLOR_PAIR(COLOR_PAIR_CURSOR) | A_BOLD) : style;
 
     if (HEX_W == 4 && HEX_H == 3) {
-        DRAW(1, 0, '_');
-        DRAW(2, 0, '_');
-
+        attron(border_style);
+        if (is_cursor && has_above) {
+            TerrainPatterns p_above = get_terrain_patterns(t_above);
+            attron(A_UNDERLINE);
+            mvaddch(sy + 0, sx + 1, ' ');
+            mvaddch(sy + 0, sx + 2, ' ');
+            DRAW_STR(1, 0, p_above.small_bot);
+            attroff(A_UNDERLINE);
+        } else {
+            DRAW(1, 0, '_');
+            DRAW(2, 0, '_');
+        }
         DRAW(0, 1, '/');
-        DRAW(1, 1, glyph);
-        DRAW(2, 1, ' ');
         DRAW(3, 1, '\\');
-
         DRAW(0, 2, '\\');
-        DRAW(1, 2, '_');
-        DRAW(2, 2, '_');
         DRAW(3, 2, '/');
-    } else {
-        // Zoom propre: meme logique que le sprite de base, en plus grand.
-        DRAW(2, 0, '_');
-        DRAW(3, 0, '_');
-        DRAW(4, 0, '_');
-        DRAW(5, 0, '_');
+        
 
+        attron(A_UNDERLINE);
+        mvaddch(sy + 2, sx + 1, ' ');
+        mvaddch(sy + 2, sx + 2, ' ');
+        attroff(A_UNDERLINE);
+        attroff(border_style);
+        
+
+        attron(style);
+        DRAW_STR(1, 1, p.small_top);
+        
+
+        attron(A_UNDERLINE);
+        DRAW_STR(1, 2, p.small_bot);
+        attroff(A_UNDERLINE);
+        attroff(style);
+    } 
+    else {
+        attron(border_style);
+        if (is_cursor && has_above) {
+            TerrainPatterns p_above = get_terrain_patterns(t_above);
+            attron(A_UNDERLINE);
+            for(int i = 2; i <= 5; i++) {
+                mvaddch(sy + 0, sx + i, ' ');
+            }
+            DRAW_STR(2, 0, p_above.large_r4);
+            attroff(A_UNDERLINE);
+        } else {
+            DRAW(2, 0, '_');
+            DRAW(3, 0, '_');
+            DRAW(4, 0, '_');
+            DRAW(5, 0, '_');
+        }
         DRAW(1, 1, '/');
         DRAW(6, 1, '\\');
-
         DRAW(0, 2, '/');
-        DRAW(3, 2, glyph);
         DRAW(7, 2, '\\');
-
         DRAW(0, 3, '\\');
         DRAW(7, 3, '/');
-
         DRAW(1, 4, '\\');
-        DRAW(2, 4, '_');
-        DRAW(3, 4, '_');
-        DRAW(4, 4, '_');
-        DRAW(5, 4, '_');
         DRAW(6, 4, '/');
+        
+
+        attron(A_UNDERLINE);
+        for(int i = 2; i <= 5; i++) {
+            mvaddch(sy + 4, sx + i, ' ');
+        }
+        attroff(A_UNDERLINE);
+        attroff(border_style);
+        
+
+        attron(style);
+        DRAW_STR(2, 1, p.large_r1);
+        DRAW_STR(1, 2, p.large_r2);
+        DRAW_STR(1, 3, p.large_r3);
+        
+        attron(A_UNDERLINE);
+        DRAW_STR(2, 4, p.large_r4);
+        attroff(A_UNDERLINE);
+        attroff(style);
     }
 
-    attroff(style);
-
     #undef DRAW
+    #undef DRAW_STR
 }
 
-void draw_background() { // Dessine le fond de la carte en remplissant la zone de la carte avec des espaces colorés. Utilise la couleur de base pour les plaines.
-    attron(COLOR_PAIR(COLOR_PAIR_PLAINE));
-
+void draw_background() { // Dessine le fond de la carte en remplissant la zone de la carte avec des espaces.
+    // Plus de couleur de fond verte
     for (int y = UI_HEIGHT; y < UI_HEIGHT + MAP_HEIGHT; y++) {
         for (int x = 0; x < MAP_WIDTH; x++) {
             mvaddch(y, x, ' ');
         }
     }
-
-    attroff(COLOR_PAIR(COLOR_PAIR_PLAINE));
 }
 
 void DrawTopUi() { // Dessine une interface utilisateur en haut de l'écran. Affiche des informations sur le jeu, le tour actuel, etc.
@@ -269,7 +322,7 @@ void DrawMap(Terrain map[Hauteur][Largeur]) {
     int end_y = camera_y + camera_view_h + 1;
     if (end_y > Hauteur) end_y = Hauteur;
 
-    for (int y = start_y; y < end_y; y++) {
+    for (int y = end_y - 1; y >= start_y; y--) {
         int start_x = camera_x;
         int end_x = camera_x + camera_view_w + 1;
         if (end_x > Largeur) end_x = Largeur;
@@ -282,8 +335,7 @@ void DrawMap(Terrain map[Hauteur][Largeur]) {
             if (sx + HEX_W > MAP_WIDTH || sy + HEX_H > UI_HEIGHT + MAP_HEIGHT) continue;
 
             int style = terrain_style(map[y][x]);
-            char glyph = terrain_glyph(map[y][x]);
-            DrawHex(sx, sy, style, glyph);
+            DrawHex(sx, sy, style, map[y][x], false, Plaine, false);
         }
     }
 }
@@ -330,20 +382,15 @@ void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique
 }
 
 
-void draw_cursor(int x, int y) { // Dessine un curseur à la position (x, y) sur la carte. Le curseur est représenté par un 'x'.
+void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above) { // Surbrille la case de l'hexagone sélectionné
     int screen_x = HexaEcranX(x, y);
     int screen_y = HexaEcranY(y);
 
     if (screen_x < 0 || screen_x + HEX_W > MAP_WIDTH || screen_y < UI_HEIGHT || screen_y + HEX_H > UI_HEIGHT + MAP_HEIGHT)
         return;
 
-    attron(COLOR_PAIR(COLOR_PAIR_CURSOR) | A_BOLD);
-    if (HEX_W == 4 && HEX_H == 3) {
-        mvaddch(screen_y + 1, screen_x + 1, 'x');
-    } else {
-        mvaddch(screen_y + 2, screen_x + 3, 'x');
-    }
-    attroff(COLOR_PAIR(COLOR_PAIR_CURSOR) | A_BOLD);
+    int style = terrain_style(t); 
+    DrawHex(screen_x, screen_y, style, t, true, t_above, has_above);
 }
 
 void AdjustHexZoom(int delta) { // Ajuste le niveau de zoom des hexagones en fonction du delta (positif pour zoomer, négatif pour dézoomer).

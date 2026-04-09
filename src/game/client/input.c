@@ -44,7 +44,37 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clav
         case 'q':
         case 'Q':
             return 1;
-        
+            
+        case KEY_MOUSE: {
+            MEVENT event;
+            if (getmouse(&event) == OK) {
+                if (event.bstate & (BUTTON1_CLICKED | BUTTON1_PRESSED)) {
+                    int screen_x = event.x;
+                    int screen_y = event.y - UI_HEIGHT;
+                    
+                    if (screen_y >= 0 && screen_x >= 0) {
+                        int map_y = camera_y + (screen_y / HEX_ROW_STEP); //y reel 
+                        
+                        int offset = (map_y % 2 != 0) ? (HEX_COL_STEP / 2) : 0; // Les lignes impaires ont un décalage horizontal (obvious mais)
+                        
+
+                        int dx = screen_x - offset;
+                        int map_x = camera_x;
+                        if (dx >= 0) {
+                            map_x += dx / HEX_COL_STEP;
+                        } else {
+                            map_x += (dx - HEX_COL_STEP + 1) / HEX_COL_STEP; // Gère proprement la division si dx est négatif
+                        }
+                        
+                        if (map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur) {
+                            *CurseurX = map_x;
+                            *CurseurY = map_y;
+                        }
+                    }
+                }
+            }
+            break;
+        }
     }
 
     CameraSuivi(*CurseurX, *CurseurY);

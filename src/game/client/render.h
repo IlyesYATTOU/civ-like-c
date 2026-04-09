@@ -35,7 +35,7 @@ extern int DetailUnit; // Niveau de détail pour l'affichage des unités (0 = pa
 
 void ComputeLayout(); // Calcule les dimensions de la carte et de l'interface utilisateur en fonction de la taille du terminal, et initialise la caméra en conséquence.
 void DrawMap(Terrain map[Hauteur][Largeur]); // Dessine la carte à l'écran en fonction de la position de la caméra. Affiche uniquement les hexagones visibles dans la zone de la carte.
-void draw_cursor(int x, int y); // Dessine un curseur à la position (x, y) sur la carte, en tenant compte de la position de la caméra. Le curseur est dessiné en rouge et en gras.
+void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above); // Dessine un curseur à la position (x, y) sur la carte, en redessinant la case sélectionnée en surbrillance.
 void draw_background(); // Efface la zone de la carte en dessinant des espaces. Utile pour éviter les artefacts visuels lors du déplacement de la caméra.
 void DrawUnitUI(int x, int y); // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
 void draw_right_ui(); // Dessine la zone de l'interface utilisateur à droite de la carte, en remplissant l'espace avec des espaces et en dessinant une bordure verticale. Utile pour afficher des informations sur les unités, les villes, etc.
@@ -43,5 +43,19 @@ void DrawTopUi(); // Dessine la zone de l'interface utilisateur en haut de l'éc
 void DrawBottomUi();// Dessine la zone de l'interface utilisateur en bas de l'écran, en remplissant l'espace avec des espaces et en dessinant une bordure horizontale. Utile pour afficher des messages, des options, etc.
 void AdjustHexZoom(int delta); // Ajuste le zoom des hexagones (+ pour zoomer, - pour dezoomer) puis recalcule le layout.
 
+typedef struct {
+    const char* small_top;
+    const char* small_bot;
+    const char* large_r1;
+    const char* large_r2;
+    const char* large_r3;
+    const char* large_r4;
+} TerrainPatterns;
+
+int terrain_style(Terrain t);
+TerrainPatterns get_terrain_patterns(Terrain t);
+int HexaEcranX(int map_x, int map_y);
+int HexaEcranY(int map_y);
+void DrawHex(int sx, int sy, int style, Terrain t, bool is_cursor, Terrain t_above, bool has_above);
 #endif
 
