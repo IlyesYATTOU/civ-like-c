@@ -1,3 +1,5 @@
 *.o
 program
+*.o
+program
 test_runner

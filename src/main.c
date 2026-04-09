@@ -54,19 +54,18 @@ int main() {
     while (1) {
         int ch = getch();
 
-        // ===== RESIZE =====
+
         if (ch == KEY_RESIZE) {
             endwin();
             refresh();
             erase();
             ComputeLayout();
-        }// ===== CLAVIER =====
+        }
         else {
             if (handle_input(ch, &x, &y))
                 break;
         }
 
-        // ===== RENDER =====
         erase();
         draw_background();
 
@@ -83,6 +82,10 @@ int main() {
         refresh();
     }
 
+<<<<<<< HEAD
     end_ncurses();
     return 0;
 }
+=======
+}
+>>>>>>> 70ebf760474a0a41203d66091dccb6ee0c21430c

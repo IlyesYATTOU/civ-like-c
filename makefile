@@ -30,7 +30,7 @@ TEST_NAME = tests/test_runner
 all: $(NAME)
 
 $(NAME): $(OBJ)
-	$(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
+      $(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
 
 test: $(GAME_OBJ) tests/test_deplacement.c
 	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_deplacement.c $(LDFLAGS) -o $(TEST_NAME)
@@ -45,5 +45,5 @@ fclean: clean
 	rm -f $(NAME) $(TEST_NAME)
 
 re: fclean all
-
+      
 .PHONY: all clean fclean re test
