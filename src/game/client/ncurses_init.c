@@ -1,33 +1,38 @@
 #include <ncurses.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "ncurses_init.h"
 #include "render.h"
 
-void init_ncurses() { // Initialisation de ncurses et des couleurs
-    initscr(); // Initialise le mode ncurses
-    noecho(); // Empêche l'affichage des caractères tapés 
-    curs_set(FALSE); // Cache le curseur du terminal
-    keypad(stdscr, TRUE); // Active la lecture des touches spéciales (flèches, etc.)
+void init_ncurses() {
+    initscr();
+    noecho();
+    curs_set(FALSE);
+    keypad(stdscr, TRUE);
 
-    if (has_colors()) { // Vérifie si le terminal supporte les couleurs
-        start_color(); // Active le mode couleur
-        use_default_colors(); // Permet d'utiliser les couleurs par défaut du terminal (utile pour le fond transparent)
+    // Souris
+    mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
+    mouseinterval(0);
 
-    init_pair(COLOR_PAIR_PLAINE,   COLOR_GREEN,   COLOR_BLACK); // Définit les paires de couleurs pour chaque type de terrain et le curseur
-    init_pair(COLOR_PAIR_FORET,    COLOR_GREEN,   COLOR_BLACK);
-    init_pair(COLOR_PAIR_MONTAGNE, COLOR_MAGENTA,   COLOR_BLACK);
-    init_pair(COLOR_PAIR_EAU,      COLOR_BLUE,    COLOR_BLACK);
-    init_pair(COLOR_PAIR_DESERT,   COLOR_RED,  COLOR_BLACK);
-    init_pair(COLOR_PAIR_TOUNDRA,  COLOR_YELLOW,    COLOR_BLACK);
-    init_pair(COLOR_PAIR_CURSOR,   COLOR_RED,     COLOR_BLACK);
+    if (has_colors()) {
+        start_color();
+        use_default_colors();
 
+        init_pair(COLOR_PAIR_PLAINE,   COLOR_GREEN,   COLOR_BLACK);
+        init_pair(COLOR_PAIR_FORET,    COLOR_GREEN,   COLOR_BLACK);
+        init_pair(COLOR_PAIR_MONTAGNE, COLOR_MAGENTA, COLOR_BLACK);
+        init_pair(COLOR_PAIR_EAU,      COLOR_BLUE,    COLOR_BLACK);
+        init_pair(COLOR_PAIR_DESERT,   COLOR_RED,     COLOR_BLACK);
+        init_pair(COLOR_PAIR_TOUNDRA,  COLOR_CYAN,    COLOR_BLACK);
+        init_pair(COLOR_PAIR_CURSOR,   COLOR_RED,     COLOR_BLACK);
     }
     else {
-        endwin(); // Termine le mode ncurses avant d'afficher le message d'erreur
-        fprintf(stderr, "Votre terminal ne supporte pas les couleurs.\n"); // Affiche un message d'erreur si les couleurs ne sont pas supportées
-        exit(1); // Quitte le programme avec un code d'erreur
+        endwin();
+        fprintf(stderr, "Votre terminal ne supporte pas les couleurs.\n");
+        exit(1);
     }
 }
 
-void end_ncurses() {// Termine le mode ncurses
+void end_ncurses() {
     endwin();
 }
