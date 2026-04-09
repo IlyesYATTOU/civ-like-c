@@ -2,8 +2,8 @@
 #define MAP_H
 
 #include <stdlib.h>
-#define Hauteur 10
-#define Largeur 10
+#define Hauteur 40
+#define Largeur 40
 
 
 
@@ -38,6 +38,9 @@ typedef struct Vecteur
 } Vecteur;
 
 void print_map(Map* map);
+void print_double_2Darray(double** array, int hauteur, int largeur);
+void print_Vecteur_2Darray(Vecteur*** array, int hauteur, int largeur);
+int closest_to_k_divider(int n, float k);
 
 // PROPRE A LA GENERATION DE MAP
 double** generate_perlin_noise(int distance_between_gradient, int width, int height);
@@ -59,5 +62,6 @@ void print_vector(Vecteur* A);
 
 Vecteur*** generate_random_array(int hauteur, int largeur);
 void destroy_vector_array(Vecteur*** array, int hauteur, int largeur);
+void destroy_double_array(double** array, int hauteur);
 
 #endif

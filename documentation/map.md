@@ -21,6 +21,12 @@
 
 ## Fonctions:
 
+void destroy_double_array(double** array, int hauteur) -> Détruit un tableau 2D de double
+
+void print_double_2Darray(double\*\* array, int hauteur, int largeur) -> Affiche un tableau 2D de vecteurs
+
+int closest_to_k_divider(int n, float k) -> Renvoie le premier entier >= n/k qui divise n
+
 ### Fonctions propres aux vecteurs:
 
 Vecteur* create_vecteur(double x, double y) -> Crée un vecteur et renvoie son pointeur
@@ -36,6 +42,8 @@ void normalise_vector(Vecteur* A) -> Divise un vecteur par sa norme ou (1, 0) si
 Vecteur* generate_normal_vector() -> Renvoie un vecteur unitaire aléatoire
 
 void print_vector(Vecteur* A) -> Affiche les coordonnées d'un vecteur
+
+void print_Vecteur_2Darray(Vecteur\*\*\* array, int hauteur, int largeur) -> Affiche un tableau 2D de double
 
 Vecteur\*\*\* generate_random_array(int hauteur, int largeur) -> Crée un tableau de la dimension passée en argument, rempli de vecteurs unitaires aléatoires
 

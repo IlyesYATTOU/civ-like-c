@@ -20,7 +20,7 @@ int main(void) {
     Map *test = malloc(sizeof(Map));
     if (!test) return 1;
 
-    generate_map(test);
+    generate_map(test, 0);
 
 
     test->TypeDeTerrain[0][1] = Montagne;

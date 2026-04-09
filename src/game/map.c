@@ -4,6 +4,34 @@
 #include <time.h>
 #include <math.h>
 
+
+void print_double_2Darray(double** array, int hauteur, int largeur)
+{
+    for (int i = 0; i < hauteur; i++)
+    {
+        printf("| ");
+        for (int j = 0; j < largeur; j++)
+        {
+            printf("%f |", array[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+void print_Vecteur_2Darray(Vecteur*** array, int hauteur, int largeur)
+{
+    for (int i = 0; i < hauteur; i++)
+    {
+        printf("|| ");
+        for (int j = 0; j < largeur; j++)
+        {
+            print_vector(array[i][j]);
+            printf(" || ");
+        }
+        printf("\n");
+    }
+}
+
 Vecteur* create_vecteur(double x, double y)
 {
     Vecteur* result = malloc(sizeof(Vecteur));
@@ -46,19 +74,19 @@ void normalise_vector(Vecteur* A)
 
 void print_vector(Vecteur* A)
 {
-    printf("x -> %d | y -> %d\n", A->x, A->y);
+    printf("x -> %f | y -> %f", A->x, A->y);
 }
 
 Vecteur* generate_normal_vector()
 {
-    double x = (rand()*2 / RAND_MAX) - 1; // Aléatoire compris entre -1 et 1
-    double y = (rand()*2 / RAND_MAX) - 1;
+    double x = ((double)rand()*2.0 / (double)(RAND_MAX)) - 1.0; // Aléatoire compris entre -1 et 1
+    double y = ((double)rand()*2.0 / (double)RAND_MAX) - 1.0;
     Vecteur* result = create_vecteur(x, y);
     normalise_vector(result);
     return result;
 }
 
-Vecteur*** generate_random_array(int hauteur, int largeur) //TODO: Gérer les fuites de mémoire quand on va delete le tableau
+Vecteur*** generate_random_array(int hauteur, int largeur) 
 {
     Vecteur*** result = malloc(sizeof(Vecteur**) * hauteur);
 
@@ -88,6 +116,15 @@ void destroy_vector_array(Vecteur*** array, int hauteur, int largeur)
     free(array);
 }
 
+void destroy_double_array(double** array, int hauteur)
+{
+    for (int i = 0; i < hauteur; i++) 
+    {
+        free(array[i]);
+    }
+    free(array);
+}
+
 double smoothstep(double w) // Weird stuff used for Perlin noise
 {
     if (w <= 0.0)
@@ -106,8 +143,6 @@ double interpolate(double a0, double a1, double w)
 {
     return a0 + (a1 - a0) * smoothstep(w);
 }
-
-
 
 double** generate_perlin_noise(int distance_between_gradient, int width, int height)
 {
@@ -158,7 +193,9 @@ double** generate_perlin_noise(int distance_between_gradient, int width, int hei
 
             double interpolation1 = interpolate(scalaire1, scalaire3, x);
             double interpolation2 = interpolate(scalaire2, scalaire4, x);
-            result[i][j] = interpolate(interpolation1, interpolation2, y);
+            result[i][j] = 2*interpolate(interpolation1, interpolation2, y);
+
+            free(Position);
         }
 
     }
@@ -168,23 +205,23 @@ double** generate_perlin_noise(int distance_between_gradient, int width, int hei
 
 Terrain select_biome(double altitude, double temperature, double humidite)
 {
-    if (altitude < -0.5)
+    if (altitude < -0.6)
     {
         return Eau;
     }
-    else if (altitude > 0.75)
+    else if (altitude > 0.8)
     {
         return Montagne;
     }
-    else if (temperature < 0)
+    else if (temperature < -0.5)
     {
         return Toundra;
     }
-    else if (temperature > 0.5 && humidite < 0)
+    else if (temperature > 0.2 && humidite < -0.2)
     {
         return Desert;
     }
-    else if (humidite > 0.5)
+    else if (humidite > 0.4)
     {
         return Foret;
     }
@@ -194,11 +231,24 @@ Terrain select_biome(double altitude, double temperature, double humidite)
     }
 
 }
+
+int closest_to_k_divider(int n, float k)
+{
+    int m = (int)(n / k);
+
+    while (n%m!=0)
+    {
+        m+=1;
+    }
+    return m;
+}
+
 void generate_map(Map *map, int seed) {
     srand(seed);
-    double** altitude_array = generate_perlin_noise(4, Largeur, Hauteur);
-    double** temperature_array = generate_perlin_noise(4, Largeur, Hauteur);
-    double** humidite_array = generate_perlin_noise(4, Largeur, Hauteur);
+    int k = closest_to_k_divider(Largeur, 4.5);
+    double** altitude_array = generate_perlin_noise(k, Largeur, Hauteur);
+    double** temperature_array = generate_perlin_noise(k, Largeur, Hauteur);
+    double** humidite_array = generate_perlin_noise(k, Largeur, Hauteur);
 
     for (int y = 0; y < Hauteur; y++) 
     {
@@ -209,45 +259,36 @@ void generate_map(Map *map, int seed) {
         }
     }
 
-    free(altitude_array);
-    free(temperature_array);
-    free(humidite_array);
+    destroy_double_array(altitude_array, Hauteur);
+    destroy_double_array(temperature_array, Hauteur);
+    destroy_double_array(humidite_array, Hauteur);
 
 }
 
-//    Plaine,
-//    Foret,
-//    Montagne,
-//    Eau,
-//    Desert,
-//    Toundra
+// TODO: Remplacer par le boulot d'Ilyes
 void print_map(Map *map) {
     for (int y = 0; y < Hauteur; y++) {
-        if(y%2==1) printf(" ");
+        if (y % 2 == 1) printf(" "); // décalage hex-like
+
         for (int x = 0; x < Largeur; x++) {
             Terrain t = map->TypeDeTerrain[y][x];
-            if (t == Plaine) {
-                printf(". ");
+
+            int color = 0;
+
+            switch (t) {
+                case Plaine:   color = 120; break; // vert clair
+                case Foret:    color = 28;  break; // vert foncé
+                case Montagne: color = 240; break; // gris
+                case Eau:      color = 21;  break; // bleu
+                case Desert:   color = 220; break; // jaune
+                case Toundra:  color = 250; break; // blanc/gris clair
+                default:       color = 0;   break; // noir fallback
             }
-            if (t == Foret) {
-                printf("F ");
-            }
-            if (t == Montagne) {
-                printf("^ ");
-            }
-            if (t == Eau) {
-                printf("~ ");
-           
-            }
-           if (t == Desert) {
-                printf("D ");    
-            }
-            if (t == Toundra) {
-                printf("T ");
-           
-            }
+
+            // fond coloré + "  " pour faire un carré
+            printf("\x1b[48;5;%dm  ", color);
         }
-        printf("\n");
+
+        printf("\x1b[0m\n"); // reset après chaque ligne
     }
 }
-
