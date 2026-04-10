@@ -78,9 +78,7 @@ void DrawBottomUi() {
 
 void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
     if (!DetailUnit) { // Si le niveau de détail est à 0, ne rien afficher.
-        werase(unit_win);
-        wrefresh(unit_win);
-        return;
+        return; 
     }
 
     int screen_x = HexaEcranX(x, y);
