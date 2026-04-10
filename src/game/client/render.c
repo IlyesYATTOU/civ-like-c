@@ -116,13 +116,6 @@ static int terrain_style(Terrain t) {
 #define SYM_DESERT   "ꕚ"
 #define SYM_TOUNDRA  "❄"
 
-#define PATTERN_SMALL_TOP(s) s s
-#define PATTERN_SMALL_BOT(s) s s
-#define PATTERN_LARGE_R1(s) s s s 
-#define PATTERN_LARGE_R2(s) s s s s s 
-#define PATTERN_LARGE_R3(s) s s s s s
-#define PATTERN_LARGE_R4(s) s s s
-
 typedef struct {
     const char* small_top;
     const char* small_bot;

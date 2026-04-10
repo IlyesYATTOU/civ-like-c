@@ -22,7 +22,7 @@ void init_ncurses() {
         init_pair(COLOR_PAIR_FORET,    COLOR_GREEN,   COLOR_BLACK);
         init_pair(COLOR_PAIR_MONTAGNE, COLOR_MAGENTA, COLOR_BLACK);
         init_pair(COLOR_PAIR_EAU,      COLOR_BLUE,    COLOR_BLACK);
-        init_pair(COLOR_PAIR_DESERT,   COLOR_RED,     COLOR_BLACK);
+        init_pair(COLOR_PAIR_DESERT,   COLOR_YELLOW,     COLOR_BLACK);
         init_pair(COLOR_PAIR_TOUNDRA,  COLOR_CYAN,    COLOR_BLACK);
         init_pair(COLOR_PAIR_CURSOR,   COLOR_RED,     COLOR_BLACK);
     }

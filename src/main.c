@@ -12,6 +12,7 @@ typedef struct {
     Terrain terrain;
 } BiomePlacement;
 
+
 int main() {
     setlocale(LC_ALL, "");
     init_ncurses();
