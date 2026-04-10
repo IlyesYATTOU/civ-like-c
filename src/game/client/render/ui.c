@@ -3,133 +3,102 @@
 #include <string.h>
 
 
-static void DrawBox(int start_y, int start_x, int height, int width) {
-    for (int y = start_y; y < start_y + height; y++) {
-        for (int x = start_x; x < start_x + width; x++) {
-            if (y == start_y || y == start_y + height - 1) {
-                mvaddch(y, x, '-');
-            } else if (x == start_x || x == start_x + width - 1) {
-                mvaddch(y, x, '|');
-            } else {
-                mvaddch(y, x, ' ');
-            }
-        }
-    }
-    mvaddch(start_y, start_x, '+');
-    mvaddch(start_y, start_x + width - 1, '+');
-    mvaddch(start_y + height - 1, start_x, '+');
-    mvaddch(start_y + height - 1, start_x + width - 1, '+');
+WINDOW *top_ui = NULL;
+WINDOW *right_ui = NULL;
+WINDOW *bottom_ui = NULL;
+WINDOW *map_win = NULL;
+WINDOW *unit_win = NULL;
+
+void InitUI() {
+    if (top_ui) delwin(top_ui);
+    if (right_ui) delwin(right_ui);
+    if (bottom_ui) delwin(bottom_ui);
+    if (map_win) delwin(map_win);
+    if (unit_win) delwin(unit_win);
+
+    top_ui = newwin(UI_HEIGHT, COLS, 0, 0);
+
+    right_ui = newwin(
+        LINES - UI_HEIGHT - UI_BOTTOM_HEIGHT,
+        COLS - MAP_WIDTH,
+        UI_HEIGHT,
+        MAP_WIDTH
+    );
+
+    bottom_ui = newwin(UI_BOTTOM_HEIGHT, COLS, LINES - UI_BOTTOM_HEIGHT, 0);
+
+    map_win = newwin(MAP_HEIGHT, MAP_WIDTH, UI_HEIGHT, 0);
+
+    unit_win = newwin(10, 15, 0, 0);
 }
 
-void draw_background() { // Dessine le fond de la carte en remplissant la zone de la carte avec des espaces.
-    // Plus de couleur de fond verte
-    for (int y = UI_HEIGHT; y < UI_HEIGHT + MAP_HEIGHT; y++) {
-        for (int x = 0; x < MAP_WIDTH; x++) {
-            mvaddch(y, x, ' ');
-        }
-    }
+void DrawBackground() {
+    werase(map_win);
+    wrefresh(map_win);
 }
 
-void DrawTopUi() { // Dessine une interface utilisateur en haut de l'écran. Affiche des informations sur le jeu, le tour actuel, etc.
-    attron(A_DIM);
+void DrawTopUi() {
+    werase(top_ui);
+    wattron(top_ui, A_DIM);
 
-    for (int y = 0; y < UI_HEIGHT; y++) {
-        for (int x = 0; x < COLS; x++) {
-            mvaddch(y, x, ' ');
-        }
-    }
+    box(top_ui, 0, 0);
 
-    for (int x = 0; x < COLS; x++) {
-        mvaddch(UI_HEIGHT - 1, x, '=');
-    }
-
-    mvaddch(UI_HEIGHT - 1, 0, '+');
-    mvaddch(UI_HEIGHT - 1, COLS - 1, '+');
-
-    attroff(A_DIM);
+    wattroff(top_ui, A_DIM);
+    wrefresh(top_ui);
 }
 
-void draw_right_ui() {  // Dessine une interface utilisateur à droite de l'écran. Affiche des informations sur les unités, les ressources, etc.
-    attron(A_DIM);
+void DrawRightUi() {
+    werase(right_ui);
+    wattron(right_ui, A_DIM);
 
-    int start_x = MAP_WIDTH;
+    box(right_ui, 0, 0);
 
-    for (int y = UI_HEIGHT; y < LINES - UI_BOTTOM_HEIGHT; y++) {
-        for (int x = start_x; x < COLS; x++) {
-            mvaddch(y, x, ' ');
-        }
-    }
-
-    for (int y = UI_HEIGHT; y < LINES - UI_BOTTOM_HEIGHT; y++) {
-        mvaddch(y, start_x, '|');
-    }
-
-    attroff(A_DIM);
+    wattroff(right_ui, A_DIM);
+    wrefresh(right_ui);
 }
 
-void DrawBottomUi() {// Dessine une interface utilisateur en bas de l'écran. Affiche des informations sur les commandes disponibles, etc.
-    attron(A_DIM);
+void DrawBottomUi() {
+    werase(bottom_ui);
+    wattron(bottom_ui, A_DIM);
 
-    int start_y = LINES - UI_BOTTOM_HEIGHT;
-    for (int y = start_y; y < LINES; y++) {
-        for (int x = 0; x < COLS; x++) {
-            mvaddch(y, x, ' ');
-        }
-    }
+    box(bottom_ui, 0, 0);
 
-    for (int x = 0; x < COLS; x++) {
-        mvaddch(start_y, x, '=');
-    }
+    wattron(bottom_ui, A_BOLD);
 
-    mvaddch(start_y, 0, '+');
-    mvaddch(start_y, COLS - 1, '+');
-    
-    attron(A_BOLD);
-    int x = (COLS - strlen("Entrer : Selectionner | Flèches : Déplacer le curseur | +/- : Zoom | Q : Quitter"))/2;  
-    int y = LINES - UI_BOTTOM_HEIGHT + 1;
-    mvprintw(y,x, "Entrer : Selectionner | Flèches : Déplacer le curseur | +/- : Zoom | Q : Quitter");
-    attroff(A_BOLD);
+    const char *text = "Entrer : Selectionner | Flèches : Déplacer le curseur | +/- : Zoom | Q : Quitter";
+    int x = (getmaxx(bottom_ui) - strlen(text)) / 2;
 
-    attroff(A_DIM);
+    mvwprintw(bottom_ui, 1, x, "%s", text);
+
+    wattroff(bottom_ui, A_BOLD);
+    wattroff(bottom_ui, A_DIM);
+
+    wrefresh(bottom_ui);
 }
 
-void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
-    if (DetailUnit == 0) {
-        return; // Si le niveau de détail est à 0, ne rien afficher.
+void DrawUnitUI(int x, int y) {
+    if (!DetailUnit) {
+        werase(unit_win);
+        wrefresh(unit_win);
+        return;
     }
+
     int screen_x = HexaEcranX(x, y);
     int screen_y = HexaEcranY(y);
-    if (screen_x + 15 > MAP_WIDTH) { //depasse a droite => rendre a gauche du curseur
-        if (screen_y - 10 < UI_HEIGHT) { // si on depasse en haut , on affiche en bas du curseur
-            for (int i = 1; i < 11; i++) {
-                for (int j = 1; j < 15; j++) {
-                    mvaddch(screen_y + i, screen_x - j, ' ');
-                }
-            }
-        } else { //sinon afficher a gauche/haut du curseur
-        for (int i = 0; i < 10; i++) {
-            for (int j = 1; j < 15; j++) {
-                mvaddch(screen_y - i, screen_x - j, ' ');
-            }
-        }
-    }
-    }
-    else { //sinon afficher a droite/haut du curseur
-            if (screen_y - 10 < UI_HEIGHT) { // si on depasse en haut , on affiche en bas du curseur
-                for (int i = 1; i < 11; i++) {
-                    for (int j = 1; j < 15; j++) {
-                        mvaddch(screen_y + i, screen_x + j, ' ');
-                    }
-                }
-            } 
-            else { //sinon afficher a droite/haut du curseur
-                for (int i = 0; i < 10; i++) {
-                    for (int j = 1; j < 15; j++) {
-                        mvaddch(screen_y - i, screen_x + j + 1, ' ');
-                    }
-                }    
-            }
-    }
+
+    int box_w = 15;
+    int box_h = 10;
+
+    int render_x = (screen_x + box_w > MAP_WIDTH) ? screen_x - box_w : screen_x + 1;
+    int render_y = (screen_y - box_h < UI_HEIGHT) ? screen_y + 1 : screen_y - box_h;
+
+    mvwin(unit_win, render_y, render_x);
+
+    werase(unit_win);
+    box(unit_win, 0, 0);
+
+    mvwprintw(unit_win, 1, 1, "Unit");
+    mvwprintw(unit_win, 2, 1, "X:%d Y:%d", x, y);
+
+    wrefresh(unit_win);
 }
-
-
