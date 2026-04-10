@@ -13,8 +13,8 @@ SRC = src/main.c \
 	src/game/client/render/map.c \
 	src/game/client/render/ui.c \
       src/game/client/input.c \
-      src/game/client/ncurses_init.c\
-      src/game/client/camera.c
+      src/game/client/ncurses_init.c \
+      src/game/client/render/camera.c
 
 
 GAME_SRC = src/game/game.c \
@@ -30,7 +30,7 @@ TEST_NAME = tests/test_runner
 all: $(NAME)
 
 $(NAME): $(OBJ)
-      $(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
+	$(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
 
 test: $(GAME_OBJ) tests/test_deplacement.c
 	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_deplacement.c $(LDFLAGS) -o $(TEST_NAME)

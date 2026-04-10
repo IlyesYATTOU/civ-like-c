@@ -2,8 +2,8 @@
 #define MAP_H
 
 #include <stdlib.h>
-#define Hauteur 10
-#define Largeur 10
+#define Hauteur 50
+#define Largeur 50
 
 
 

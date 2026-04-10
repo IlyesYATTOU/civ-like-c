@@ -1,7 +1,7 @@
 #include <ncurses.h>
 #include "input.h"
 #include "../map.h"
-#include "camera.h"
+#include "render/camera.h"
 #include "render.h"
 
 

@@ -46,7 +46,7 @@ void normalise_vector(Vecteur* A)
 
 void print_vector(Vecteur* A)
 {
-    printf("x -> %d | y -> %d\n", A->x, A->y);
+    printf("x -> %f | y -> %f\n", A->x, A->y);
 }
 
 Vecteur* generate_normal_vector()

@@ -4,7 +4,7 @@
 #include "game/client/render.h"
 #include "game/client/input.h"
 #include "game/client/ncurses_init.h"
-#include "game/client/camera.h"
+#include "game/client/render/camera.h"
 
 typedef struct {
     int dx;
@@ -82,10 +82,6 @@ int main() {
         refresh();
     }
 
-<<<<<<< HEAD
     end_ncurses();
     return 0;
 }
-=======
-}
->>>>>>> 70ebf760474a0a41203d66091dccb6ee0c21430c
