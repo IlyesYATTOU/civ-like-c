@@ -27,6 +27,8 @@ void print_double_2Darray(double\*\* array, int hauteur, int largeur) -> Affiche
 
 int closest_to_k_divider(int n, float k) -> Renvoie le premier entier >= n/k qui divise n
 
+int** get_circle(int n, int largeur) -> Prémisses d'un essai qui ne verra jamais le jour
+
 ### Fonctions propres aux vecteurs:
 
 Vecteur* create_vecteur(double x, double y) -> Crée un vecteur et renvoie son pointeur

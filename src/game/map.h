@@ -41,6 +41,7 @@ void print_map(Map* map);
 void print_double_2Darray(double** array, int hauteur, int largeur);
 void print_Vecteur_2Darray(Vecteur*** array, int hauteur, int largeur);
 int closest_to_k_divider(int n, float k);
+int** get_circle(int n, int largeur);
 
 // PROPRE A LA GENERATION DE MAP
 double** generate_perlin_noise(int distance_between_gradient, int width, int height);

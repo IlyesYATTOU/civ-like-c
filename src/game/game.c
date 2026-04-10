@@ -1,4 +1,5 @@
 #include "game.h"
+#include "map.h"
 
 void game_init(Game* game) {
     game->tour = 1;
@@ -49,3 +50,31 @@ void update_population(Game *game) {
         }
     }
 }
+
+int is_free(Map* map, int x, int y)
+{
+    if (map->TypeDeTerrain[y][x] == Eau)
+    {
+        return 0;
+    }
+    else
+    {
+        return 1; // TODO
+    }
+}
+
+int** get_all_free_case(Map* map)
+{
+    int** result = malloc(sizeof(int) * Hauteur * Largeur); // ça va être sale
+    result[0] = malloc(sizeof(int)); // Taille du tableau
+    int indice = 1;
+    for (int i = 0; i<Hauteur; i++)
+    {
+        for (int j = 0; j<Largeur; j++)
+        {
+            // TODO
+        }
+    }
+    return result;
+}
+

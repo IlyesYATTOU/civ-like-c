@@ -284,8 +284,8 @@ int** get_circle(int n, int largeur)
     for (int i = 0; i < n; i++)
     {
         result[i] = malloc(sizeof(int)*2);
-        result[i][0] = (int) (cos(angle) * rayon);
-        result[i][1] = (int) (sin(angle) * rayon);
+        result[i][0] = (int) (cos(angle) * rayon + center);
+        result[i][1] = (int) (sin(angle) * rayon + center);
         angle = angle + 2.0/n * PI;
     }
     return result;
