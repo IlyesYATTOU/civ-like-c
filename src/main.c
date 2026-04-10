@@ -14,7 +14,7 @@ typedef struct {
 } BiomePlacement;
 
 void render_frame(Map *map, int x, int y) {
-    erase();
+    clear();
 
     DrawMap(map->TypeDeTerrain);
 
@@ -24,13 +24,11 @@ void render_frame(Map *map, int x, int y) {
     draw_cursor(x, y, map->TypeDeTerrain[y][x], t_above, has_above_hex);
 
     refresh();
+
     DrawTopUi();
     DrawRightUi();
     DrawBottomUi();
     DrawUnitUI(x, y);
-
-
-    
 
 }
 

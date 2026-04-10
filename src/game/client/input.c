@@ -39,6 +39,8 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clav
             }
             if (*CurseurY < Hauteur - 1) (*CurseurY)++;
             break;
+        case '\r':
+        case KEY_ENTER:
         case '\n': // Touche Entrée
             CameraCenter(*CurseurX, *CurseurY); // Centre la caméra sur la position du curseur lorsque l'utilisateur appuie sur la touche Entrée.
             if (DetailUnit == 1) {
