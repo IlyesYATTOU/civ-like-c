@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #define Hauteur 40
 #define Largeur 40
-
+#define PI 3.1415926535
 
 
 typedef enum Terrain {

@@ -4,7 +4,6 @@
 #include <time.h>
 #include <math.h>
 
-
 void print_double_2Darray(double** array, int hauteur, int largeur)
 {
     for (int i = 0; i < hauteur; i++)
@@ -250,6 +249,8 @@ void generate_map(Map *map, int seed) {
     double** temperature_array = generate_perlin_noise(k, Largeur, Hauteur);
     double** humidite_array = generate_perlin_noise(k, Largeur, Hauteur);
 
+
+
     for (int y = 0; y < Hauteur; y++) 
     {
         for (int x = 0; x < Largeur; x++) 
@@ -262,6 +263,32 @@ void generate_map(Map *map, int seed) {
     destroy_double_array(altitude_array, Hauteur);
     destroy_double_array(temperature_array, Hauteur);
     destroy_double_array(humidite_array, Hauteur);
+
+}
+
+void destroy_int_2Darray(int** array, int hauteur)
+{
+    for (int i = 0; i < hauteur; i++) 
+    {
+        free(array[i]);
+    }
+    free(array);
+}
+
+int** get_circle(int n, int largeur)
+{
+    int** result = malloc(sizeof(int*) * n);
+    float center = (float)largeur/2.0;
+    float angle = 0.0;
+    float rayon = (float)largeur/2.0;
+    for (int i = 0; i < n; i++)
+    {
+        result[i] = malloc(sizeof(int)*2);
+        result[i][0] = (int) (cos(angle) * rayon);
+        result[i][1] = (int) (sin(angle) * rayon);
+        angle = angle + 2.0/n * PI;
+    }
+    return result;
 
 }
 
