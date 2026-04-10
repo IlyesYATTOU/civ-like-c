@@ -1,5 +1,5 @@
 #include "camera.h"
-#include "../map.h"
+#include "game/map.h"
 
 //intialisation de la caméra
 int camera_x = 0;

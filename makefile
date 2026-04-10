@@ -13,8 +13,8 @@ SRC = src/main.c \
 	src/game/client/render/map.c \
 	src/game/client/render/ui.c \
       src/game/client/input.c \
-      src/game/client/ncurses_init.c\
-      src/game/client/camera.c
+      src/game/client/ncurses_init.c \
+      src/game/client/render/camera.c
 
 
 GAME_SRC = src/game/game.c \

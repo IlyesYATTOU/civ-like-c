@@ -4,7 +4,7 @@
 #include "game/client/render.h"
 #include "game/client/input.h"
 #include "game/client/ncurses_init.h"
-#include "game/client/camera.h"
+#include "game/client/render/camera.h"
 
 typedef struct {
     int dx;
