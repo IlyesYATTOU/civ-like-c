@@ -1,6 +1,26 @@
 #include <ncurses.h>
 #include "../render.h"
 #include <string.h>
+
+
+static void DrawBox(int start_y, int start_x, int height, int width) {
+    for (int y = start_y; y < start_y + height; y++) {
+        for (int x = start_x; x < start_x + width; x++) {
+            if (y == start_y || y == start_y + height - 1) {
+                mvaddch(y, x, '-');
+            } else if (x == start_x || x == start_x + width - 1) {
+                mvaddch(y, x, '|');
+            } else {
+                mvaddch(y, x, ' ');
+            }
+        }
+    }
+    mvaddch(start_y, start_x, '+');
+    mvaddch(start_y, start_x + width - 1, '+');
+    mvaddch(start_y + height - 1, start_x, '+');
+    mvaddch(start_y + height - 1, start_x + width - 1, '+');
+}
+
 void draw_background() { // Dessine le fond de la carte en remplissant la zone de la carte avec des espaces.
     // Plus de couleur de fond verte
     for (int y = UI_HEIGHT; y < UI_HEIGHT + MAP_HEIGHT; y++) {
