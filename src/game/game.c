@@ -1,4 +1,6 @@
+#include <stdlib.h>
 #include "game.h"
+#include "cities.h"
 
 void game_init(Game* game) {
     game->tour = 1;
@@ -20,20 +22,22 @@ void game_end(Game* game) {
 }
 
 void update_or(Game *game) {
-    for (int i=0; i < game->nb_ville;i++) {
-        game->or_total += game->ville[i].or_tour;
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* ville = (Ville*)l->data;
+        game->or_total += ville->or_tour;
     }
 }
 
 void update_science(Game *game) {
-    for (int i=0;i < game->nb_ville;i++) {
-        game->science_totale += game->ville[i].science_tour;
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* ville = (Ville*)l->data;
+        game->science_totale += ville->science_tour;
     }
 }
 
 void update_population(Game *game) {
-    for (int i=0;i < game->nb_ville;i++) {
-        Ville *ville = &game->ville[i];
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* ville = (Ville*)l->data;
         ville->food_total += ville->food_tour;
         int croissance = 5*ville->population;
         int famine = -5*ville->population;

@@ -13,12 +13,12 @@ typedef struct Ville{
     int id; //utilisé pour déterminer quelle ville est la plus anciène
     int hp;
     int defense;
+    int x; // Position x du centre de la ville sur la carte
+    int y; // Position y du centre de la ville sur la carte
+    int size; // Taille de la ville (nombre de cases qu'elle occupe)
     Batiment *projets;
 } Ville;
 
-void create_city(Game* game, Unit* colon);
-
-
-
-
+int create_city(Game* game, Map* map, int x, int y);
+Ville* get_city_by_position(Map* map, int x, int y);
 #endif // CITIES_H

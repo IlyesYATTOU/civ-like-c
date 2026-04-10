@@ -25,13 +25,16 @@ void add_dependency(Tech* father, Tech* son);
 void free_list(List *list);
 void free_tech(Tech* tech);
 void unlock_tech(Tech* tech);
-int is_unlocked(Tech* tech);
-int is_unlockable(Tech* tech);
 void print_tech(Tech* tech);
 void connect_to_root(Tech* tech, Tech* root);
 void unlock_current_tech(void);
 void free_from_root(Tech* root);
 int tech_victory(void);
+
+//getters
+
+int is_unlocked(Tech* tech);
+int is_unlockable(Tech* tech);
 
 extern int sci; //Définition de la valeure de science.
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.

@@ -27,8 +27,8 @@ typedef enum Ressource {
 typedef struct Map {
     Terrain TypeDeTerrain[Hauteur][Largeur];
     Ressource Ressources[Hauteur][Largeur];
-    int Unites[Hauteur][Largeur]; //Refère à l'id des unités
-    int Villes[Hauteur][Largeur]; //Réfère à l'id des villes (et camps barbares)
+    Unit* Unites[Hauteur][Largeur]; //Refère à l'id des unités
+    Ville* Villes[Hauteur][Largeur]; //Réfère à l'id des villes (et camps barbares)
 } Map;
 
 typedef struct Vecteur 

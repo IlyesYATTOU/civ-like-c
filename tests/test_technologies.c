@@ -32,24 +32,87 @@ describe(Tech){
         asserteq_ptr(root->sons, NULL, "The sons list of the root should be initialized to NULL");
         free_tech(root);
     }
+    it("getter functions work properly") {
+        Tech* tech1 = create_tech(15,"Tech1","Description de Tech1",NULL);
+        tech1->status = 2;
+        assert(!is_unlockable(tech1),"tech1 should not be unlockable");
+        assert(!is_unlocked(tech1),"tech1 should not be unlocked");
+        tech1->status = 1;
+        assert(is_unlockable(tech1),"tech1 should be unlockable");
+        assert(!is_unlocked(tech1),"tech1 should not be unlocked");
+        tech1->status = 0;
+        assert(!is_unlockable(tech1),"tech1 should not be unlockable (already unlocked)");
+        assert(is_unlocked(tech1),"tech1 should be unlocked");
+        free_tech(tech1);
+    }
     it("handles NULL pointers in free_tech") {
         free_tech(NULL); // Should not crash
+    }
+    it("handles unlocking technologies correctly") {
+        sci = 0;
+        Tech* tech1 = create_tech(15,"Tech1","Description de Tech1",NULL);
+        Tech* tech2 = create_tech(20,"Tech2","Description de Tech2",NULL);
+        unlock_tech(tech1);
+        assert(tech1->status == 1, "Tech1 should not have been unlocked");
+        asserteq_ptr(tech1, current_tech, "Tech1 should be the currently researched tech");
+        sci=10;
+        unlock_tech(tech2);
+        assert(sci == 5, "The science ressource should have been halved");
+        assert(tech1->status == 1, "Tech1 should not have been unlocked");
+        assert(tech2->status == 1, "Tech2 should not have been unlocked");
+        asserteq_ptr(tech2, current_tech, "Tech2 should be the currently researched tech");
+        sci = 20;
+        unlock_current_tech();
+        assert(is_unlocked(tech2), "tech2 should have been unlocked");
+        asserteq_ptr(NULL, current_tech, "There should be no currently researched tech");
+        free_tech(tech1);
+        free_tech(tech2);
+        current_tech = NULL;
     }
     it("handles Tech dependencies correctly") {
         Tech* tech1 = create_tech(15,"Tech1","Description de Tech1",NULL);
         Tech* tech2 = create_tech(20,"Tech2","Description de Tech2",NULL);
-        add_dependency(tech1, tech2);
+        Tech* tech3 = create_tech(20,"Tech3","Description de Tech3",NULL);
+        add_dependency(tech1, tech3);
+        add_dependency(tech2, tech3);
         assert(tech1->sons != NULL, "Tech1 should have at least one son");
-        asserteq_ptr(*(Tech**)tech1->sons->data, tech2, "Tech2 should be a son of Tech1");
-        asserteq_int(tech2->status, 2, "Tech2 should have its status incremented");
+        asserteq_ptr(*(Tech**)tech1->sons->data, tech3, "Tech3 should be a son of Tech1");
+        asserteq_ptr(*(Tech**)tech2->sons->data, tech3, "Tech3 should be a son of Tech2");
+        asserteq_int(tech2->status, 1, "Tech2 shouldn't have its status incremented");
         sci = 15;
         unlock_tech(tech1);
         assert(tech1->status == 0, "Tech1 should be unlocked");
-        assert(tech2->status == 1, "Tech2 should have its status decremented but still be locked");
+        assert(tech3->status == 2, "Tech2 should have its status decremented but still be locked");
+        sci = 20;
+        unlock_tech(tech2);
+        assert(tech2->status == 0, "Tech2 should be unlocked");
+        assert(tech3->status == 1, "Tech3 should be unlockable");
+        sci = 20;
+        unlock_tech(tech3);
+        assert(tech3->status == 0, "Tech3 should be unlocked");
         free_tech(tech1);
         free_tech(tech2);
+        free_tech(tech3);
     }
-
+    it("handles root Tech dependancies correctly") {
+        Tech* root = create_root();
+        Tech* tech1 = create_tech(15,"Tech1","Description de Tech1",NULL);
+        connect_to_root(tech1,root);
+        assert(is_unlockable(tech1), "Tech1 should be unlockable (it is connected to the root of the tree, and will be among the first unlockable technologies)");
+        free_tech(root);
+        free_tech(tech1);
+    }
+    it("frees technologies from the root technology properly"){
+        Tech* root = create_root();
+        Tech* tech1 = create_tech(15,"Tech1","Description de Tech1",NULL);
+        Tech* tech2 = create_tech(20,"Tech2","Description de Tech2",NULL);
+        Tech* tech3 = create_tech(20,"Tech3","Description de Tech3",NULL);
+        connect_to_root(tech1,root);
+        connect_to_root(tech2,root);
+        add_dependency(tech1,tech3);
+        add_dependency(tech2,tech3);
+        free_from_root(root); //doesn't crash
+    }
 }
 
 snow_main();

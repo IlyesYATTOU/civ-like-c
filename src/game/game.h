@@ -1,6 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 #include "cities.h"
+#include "../ressources/list.h"
 
 typedef struct Game {
     int tour; //numero du tour
@@ -8,8 +9,8 @@ typedef struct Game {
     int nb_ville;
     int science_totale;
     int or_total;
-    Unit *units;
-    Ville *ville;
+    Unit** units;
+    List* villes;
 } Game; 
 
 typedef struct Batiment{
@@ -17,26 +18,21 @@ typedef struct Batiment{
     int production_totale;
 }Batiment;
 
+typedef enum _Type_unit {
+    Colon,
+    Guerrier
+} Type_unit;
+
 typedef struct Unit{
+    Type_unit type;
+    int x; // Position x de l'unité sur la carte
+    int y; // Position y de l'unité sur la carte
     int id;
     int hp;
     int attack;
     int defense;
     int ally; // 0 ou 1
 } Unit;
-
-typedef struct Ville{
-    int food_tour;
-    int food_total;
-    int population;
-    int production_tour;
-    int science_tour;
-    int or_tour;
-    int id;
-    int hp;
-    int defense;
-    Batiment *projets;
-} Ville;
 
 void game_init(Game* game);
 void game_next_turn(Game* game);
