@@ -9,20 +9,38 @@
 
 int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clavier pour déplacer le curseur et faire suivre la caméra 
     switch (ch) {
-        case KEY_LEFT:
+        case KEY_LEFT: // Si la touche flèche gauche est pressée et que le niveau de détail est à 0, déplacer le curseur vers la gauche.
+            if (DetailUnit == 1) { // Si le niveau de détail est à 1, le remettre à 0 pour cacher les détails de l'unité.
+                DetailUnit = 0;
+                break;
+            }
             if (*CurseurX > 0) (*CurseurX)--; // Déplace le curseur vers la gauche, en s'assurant de ne pas sortir des limites de la carte 
             // cette facon d'ecrire un if permet de faire une action sur une variable sans avoir besoin d'accolades pour un bloc de code, ce qui rend le code plus concis et lisible pour des actions simples comme celle-ci.
             break;
-        case KEY_RIGHT:
-            if (*CurseurX < Largeur - 1) (*CurseurX)++;
+        case KEY_RIGHT: // Si la touche flèche droite est pressée et que le niveau de détail est à 0, déplacer le curseur vers la droite.
+            if (DetailUnit == 1) { // Si le niveau de détail est à 1, le remettre à 0 pour cacher les détails de l'unité.
+                DetailUnit = 0;
+                break;
+            }
+                if (*CurseurX < Largeur - 1) (*CurseurX)++;
             break;
-        case KEY_UP:
+        case KEY_UP: // Si la touche flèche haut est pressée et que le niveau de détail est à 0, déplacer le curseur vers le haut.
+            if (DetailUnit == 1) { // Si le niveau de détail est à 1, le remettre à 0 pour cacher les détails de l'unité.
+                DetailUnit = 0;
+                break;
+            }
             if (*CurseurY > 0) (*CurseurY)--;
             break;
-        case KEY_DOWN:
+
+        case KEY_DOWN: // Si la touche flèche bas est pressée et que le niveau de détail est à 0, déplacer le curseur vers le bas.
+            if (DetailUnit == 1) { // Si le niveau de détail est à 1, le remettre à 0 pour cacher les détails de l'unité.
+                DetailUnit = 0;
+                break;
+            }
             if (*CurseurY < Hauteur - 1) (*CurseurY)++;
             break;
         case '\n': // Touche Entrée
+            CameraCenter(*CurseurX, *CurseurY); // Centre la caméra sur la position du curseur lorsque l'utilisateur appuie sur la touche Entrée.
             if (DetailUnit == 1) {
                 DetailUnit = 0; // Si le niveau de détail est à 1, le remettre à 0 pour cacher les détails de l'unité.
             } else {
@@ -45,8 +63,12 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clav
         case 'Q':
             return 1;
             
-        case KEY_MOUSE: {
+        case KEY_MOUSE : { // Si un événement de souris est détecté et que le niveau de détail est à 0, traiter l'événement de clic pour déplacer le curseur à la position cliquée sur la carte.
             MEVENT event;
+            if (DetailUnit == 1) { // Si le niveau de détail est à 1, le remettre à 0 pour cacher les détails de l'unité.
+                DetailUnit = 0;
+                break;
+            }
             if (getmouse(&event) == OK) {
                 if (event.bstate & (BUTTON1_CLICKED | BUTTON1_PRESSED)) {
                     int screen_x = event.x;
