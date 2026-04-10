@@ -95,4 +95,5 @@ void AdjustHexZoom(int delta) { // Ajuste le niveau de zoom des hexagones en fon
     int new_level = zoom_level + delta; // Calcule le nouveau niveau de zoom en ajoutant le delta au niveau actuel.
     zoom_level = new_level % HEX_ZOOM_LEVEL_COUNT; // Assure que le niveau de zoom reste dans les limites valides.
     ComputeLayout(); // Recalcule la disposition de l'interface utilisateur et de la carte en fonction du nouveau niveau de zoom.
+    InitUI();
 }
