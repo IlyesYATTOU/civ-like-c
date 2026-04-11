@@ -103,16 +103,28 @@ int is_free(Map* map, int x, int y)
 
 int** get_all_free_case(Map* map)
 {
-    int** result = malloc(sizeof(int) * Hauteur * Largeur); // ça va être sale
-    result[0] = malloc(sizeof(int)); // Taille du tableau
-    int indice = 1;
+    int result[Hauteur*Largeur][2];
+    int size = 0;
     for (int i = 0; i<Hauteur; i++)
     {
         for (int j = 0; j<Largeur; j++)
         {
-            // TODO
+            if (is_free(map, j, i))
+            {
+                result[size][0] = j;
+                result[size][1] = i;
+                size++;
+            }
         }
     }
-    return result;
+    int real_result[size+1][2];
+    real_result[0][0] = size;
+    real_result[0][1] = -1;
+    for (int i =0; i<size; i++)
+    {
+        real_result[i+1][0] = result[i][0];
+        real_result[i+1][1] = result[i][1];
+    }
+    return real_result;
 }
 
