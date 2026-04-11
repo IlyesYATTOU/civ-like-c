@@ -43,5 +43,7 @@ void game_end(Game* game);
 void update_or(Game *game);
 void update_population(Game *game);
 void update_science(Game *game);
+int is_city_around(Map* map, int x, int y, int rayon);
+int is_free(Map* map, int x, int y);
 
 #endif
