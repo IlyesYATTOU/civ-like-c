@@ -4,6 +4,33 @@
 #include <time.h>
 #include <math.h>
 
+void print_double_2Darray(double** array, int hauteur, int largeur)
+{
+    for (int i = 0; i < hauteur; i++)
+    {
+        printf("| ");
+        for (int j = 0; j < largeur; j++)
+        {
+            printf("%f |", array[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+void print_Vecteur_2Darray(Vecteur*** array, int hauteur, int largeur)
+{
+    for (int i = 0; i < hauteur; i++)
+    {
+        printf("|| ");
+        for (int j = 0; j < largeur; j++)
+        {
+            print_vector(array[i][j]);
+            printf(" || ");
+        }
+        printf("\n");
+    }
+}
+
 Vecteur* create_vecteur(double x, double y)
 {
     Vecteur* result = malloc(sizeof(Vecteur));
@@ -46,19 +73,19 @@ void normalise_vector(Vecteur* A)
 
 void print_vector(Vecteur* A)
 {
-    printf("x -> %d | y -> %d\n", A->x, A->y);
+    printf("x -> %f | y -> %f", A->x, A->y);
 }
 
 Vecteur* generate_normal_vector()
 {
-    double x = (rand()*2 / RAND_MAX) - 1; // Aléatoire compris entre -1 et 1
-    double y = (rand()*2 / RAND_MAX) - 1;
+    double x = ((double)rand()*2.0 / (double)(RAND_MAX)) - 1.0; // Aléatoire compris entre -1 et 1
+    double y = ((double)rand()*2.0 / (double)RAND_MAX) - 1.0;
     Vecteur* result = create_vecteur(x, y);
     normalise_vector(result);
     return result;
 }
 
-Vecteur*** generate_random_array(int hauteur, int largeur) //TODO: Gérer les fuites de mémoire quand on va delete le tableau
+Vecteur*** generate_random_array(int hauteur, int largeur) 
 {
     Vecteur*** result = malloc(sizeof(Vecteur**) * hauteur);
 
@@ -88,6 +115,15 @@ void destroy_vector_array(Vecteur*** array, int hauteur, int largeur)
     free(array);
 }
 
+void destroy_double_array(double** array, int hauteur)
+{
+    for (int i = 0; i < hauteur; i++) 
+    {
+        free(array[i]);
+    }
+    free(array);
+}
+
 double smoothstep(double w) // Weird stuff used for Perlin noise
 {
     if (w <= 0.0)
@@ -107,11 +143,9 @@ double interpolate(double a0, double a1, double w)
     return a0 + (a1 - a0) * smoothstep(w);
 }
 
-
-
-double** generate_perlin_noise(int seed, int distance_between_gradient, int width, int height)
+double** generate_perlin_noise(int distance_between_gradient, int width, int height)
 {
-    srand(seed);
+
     Vecteur*** array_grad = generate_random_array( (height/distance_between_gradient)+1, (width/distance_between_gradient)+1 );
     double** result = malloc(sizeof(double*) * height);
     for (int i = 0; i < height; i++) 
@@ -158,7 +192,9 @@ double** generate_perlin_noise(int seed, int distance_between_gradient, int widt
 
             double interpolation1 = interpolate(scalaire1, scalaire3, x);
             double interpolation2 = interpolate(scalaire2, scalaire4, x);
-            result[i][j] = interpolate(interpolation1, interpolation2, y);
+            result[i][j] = 2*interpolate(interpolation1, interpolation2, y);
+
+            free(Position);
         }
 
     }
@@ -166,60 +202,120 @@ double** generate_perlin_noise(int seed, int distance_between_gradient, int widt
     return result;
 }
 
-
-void generate_map(Map *map) {
-    /* 
-    
-    TODO:
-    - Générer plusieurs bruits de perlin (hauteur, température, humidité)
-    - En déduire la map avec les biomes
-    - Free les bruits de perlin
-
-    */ 
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
-            int random = rand() % 100;
-            if (random > 0) {
-                map->TypeDeTerrain[y][x] = Plaine; // a repeter avec des multiplicateurs etc (il faudras prendre en compte le fait que ce soit des biomes et donc pas de l'aleatoire pure)
-            }
-
-        }
+Terrain select_biome(double altitude, double temperature, double humidite)
+{
+    if (altitude < -0.6)
+    {
+        return Eau;
     }
+    else if (altitude > 0.8)
+    {
+        return Montagne;
+    }
+    else if (temperature < -0.5)
+    {
+        return Toundra;
+    }
+    else if (temperature > 0.2 && humidite < -0.2)
+    {
+        return Desert;
+    }
+    else if (humidite > 0.4)
+    {
+        return Foret;
+    }
+    else
+    {
+        return Plaine;
+    }
+
 }
 
-//    Plaine,
-//    Foret,
-//    Montagne,
-//    Eau,
-//    Desert,
-//    Toundra
+int closest_to_k_divider(int n, float k)
+{
+    int m = (int)(n / k);
+
+    while (n%m!=0)
+    {
+        m+=1;
+    }
+    return m;
+}
+
+void generate_map(Map *map, int seed) {
+    srand(seed);
+    int k = closest_to_k_divider(Largeur, 4.5);
+    double** altitude_array = generate_perlin_noise(k, Largeur, Hauteur);
+    double** temperature_array = generate_perlin_noise(k, Largeur, Hauteur);
+    double** humidite_array = generate_perlin_noise(k, Largeur, Hauteur);
+
+
+
+    for (int y = 0; y < Hauteur; y++) 
+    {
+        for (int x = 0; x < Largeur; x++) 
+        {
+            
+            map->TypeDeTerrain[y][x] = select_biome(altitude_array[y][x], temperature_array[y][x], humidite_array[y][x]);
+        }
+    }
+
+    destroy_double_array(altitude_array, Hauteur);
+    destroy_double_array(temperature_array, Hauteur);
+    destroy_double_array(humidite_array, Hauteur);
+
+}
+
+void destroy_int_2Darray(int** array, int hauteur)
+{
+    for (int i = 0; i < hauteur; i++) 
+    {
+        free(array[i]);
+    }
+    free(array);
+}
+
+int** get_circle(int n, int largeur)
+{
+    int** result = malloc(sizeof(int*) * n);
+    float center = (float)largeur/2.0;
+    float angle = 0.0;
+    float rayon = (float)largeur/2.0;
+    for (int i = 0; i < n; i++)
+    {
+        result[i] = malloc(sizeof(int)*2);
+        result[i][0] = (int) (cos(angle) * rayon + center);
+        result[i][1] = (int) (sin(angle) * rayon + center);
+        angle = angle + 2.0/n * PI;
+    }
+    return result;
+
+}
+
+// TODO: Remplacer par le boulot d'Ilyes
 void print_map(Map *map) {
     for (int y = 0; y < Hauteur; y++) {
-        if(y%2==1) printf(" ");
+        if (y % 2 == 1) printf(" "); // décalage hex-like
+
         for (int x = 0; x < Largeur; x++) {
             Terrain t = map->TypeDeTerrain[y][x];
-            if (t == Plaine) {
-                printf(". ");
+
+            int color = 0;
+
+            switch (t) {
+                case Plaine:   color = 120; break; // vert clair
+                case Foret:    color = 28;  break; // vert foncé
+                case Montagne: color = 240; break; // gris
+                case Eau:      color = 21;  break; // bleu
+                case Desert:   color = 220; break; // jaune
+                case Toundra:  color = 250; break; // blanc/gris clair
+                default:       color = 0;   break; // noir fallback
             }
-            if (t == Foret) {
-                printf("F ");
-            }
-            if (t == Montagne) {
-                printf("^ ");
-            }
-            if (t == Eau) {
-                printf("~ ");
-           
-            }
-           if (t == Desert) {
-                printf("D ");    
-            }
-            if (t == Toundra) {
-                printf("T ");
-           
-            }
+
+            // fond coloré + "  " pour faire un carré
+            printf("\x1b[48;5;%dm  ", color);
         }
-        printf("\n");
+
+        printf("\x1b[0m\n"); // reset après chaque ligne
     }
 }
-

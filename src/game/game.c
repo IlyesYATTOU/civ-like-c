@@ -1,4 +1,6 @@
 #include "game.h"
+#include "map.h"
+#include "deplacement.h"
 
 void game_init(Game* game) {
     game->tour = 1;
@@ -49,3 +51,62 @@ void update_population(Game *game) {
         }
     }
 }
+
+int is_city_around(Map* map, int x, int y, int rayon)
+{
+    if (map->Villes[x][y] != -1)
+    {
+        return 1;
+    }
+    else if (rayon == -1)
+    {
+        return 0;
+    }
+    else
+    {
+        int voisins[6][2];
+        GetVoisins(x, y, voisins);
+        int sum = 0;
+        for (int i = 0; i<6; i++)
+        {
+            sum = sum + is_city_around(map, voisins[i][0], voisins[i][1], rayon-1);
+        }
+        if (sum > 0)
+        {
+            return 1;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+}
+
+int is_free(Map* map, int x, int y)
+{
+    if (map->TypeDeTerrain[x][y] == Eau)
+    {
+        return 0;
+    }
+    else
+    {
+
+        return 1; // TODO
+    }
+}
+
+int** get_all_free_case(Map* map)
+{
+    int** result = malloc(sizeof(int) * Hauteur * Largeur); // ça va être sale
+    result[0] = malloc(sizeof(int)); // Taille du tableau
+    int indice = 1;
+    for (int i = 0; i<Hauteur; i++)
+    {
+        for (int j = 0; j<Largeur; j++)
+        {
+            // TODO
+        }
+    }
+    return result;
+}
+
