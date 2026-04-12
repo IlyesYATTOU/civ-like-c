@@ -1,7 +1,7 @@
 #include <ncurses.h>
 #include "../render.h"
 #include <string.h>
-
+#include "../../technologies.h"
 
 WINDOW *top_ui = NULL; // Fenêtre pour la zone de l'interface utilisateur en haut de l'écran NULL indique que la fenêtre n'est pas encore créée.
 WINDOW *right_ui = NULL;
@@ -42,7 +42,7 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
 
 void DrawBackground() { // Efface la zone de la carte en dessinant des espaces.
     werase(map_win); // werase efface le contenu de la fenêtre spécifiée en remplissant la zone avec des espaces et en réinitialisant les attributs de tous les caractères à leurs valeurs par défaut.
-    wrefresh(map_win); // wrefresh met à jour la fenêtre spécifiée en affichant les modifications apportées depuis le dernier rafraîchissement. Cela rend les changements visibles à l'écran.
+    wnoutrefresh(map_win); // wnoutrefresh met à jour la fenêtre spécifiée en affichant les modifications apportées depuis le dernier rafraîchissement. Cela rend les changements visibles à l'écran.
 }
 
 void DrawTopUi() { // Dessine une interface utilisateur en haut de l'écran. Affiche des informations sur le jeu, le tour actuel, etc.
@@ -52,7 +52,7 @@ void DrawTopUi() { // Dessine une interface utilisateur en haut de l'écran. Aff
     box(top_ui, 0, 0); // Dessine une bordure autour de la fenêtre spécifiée en utilisant les caractères de bordure par défaut. Les paramètres 0, 0 indiquent que les caractères de bordure par défaut doivent être utilisés pour les coins et les côtés.
 
     wattroff(top_ui, A_DIM);
-    wrefresh(top_ui);
+    wnoutrefresh(top_ui);
 }
 
 void DrawRightUi() { // Dessine une interface utilisateur à droite de l'écran. Affiche des informations sur les unités, les ressources, etc.
@@ -62,7 +62,7 @@ void DrawRightUi() { // Dessine une interface utilisateur à droite de l'écran.
     box(right_ui, 0, 0);
 
     wattroff(right_ui, A_DIM);
-    wrefresh(right_ui);
+    wnoutrefresh(right_ui);
 }
 
 void DrawBottomUi() {
@@ -81,7 +81,7 @@ void DrawBottomUi() {
     wattroff(bottom_ui, A_BOLD);
     wattroff(bottom_ui, A_DIM);
 
-    wrefresh(bottom_ui);
+    wnoutrefresh(bottom_ui);
 }
 
 void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
@@ -106,12 +106,13 @@ void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique
     mvwprintw(unit_win, 1, 1, "Unit");
     mvwprintw(unit_win, 2, 1, "X:%d Y:%d", x, y);
 
-    wrefresh(unit_win);
+    wnoutrefresh(unit_win);
 }
 
-void DrawTechTree() {
+void DrawTechTree(Tech* root) {
+    (void)root;
     werase(tech_tree);
     box(tech_tree, 0, 0);
     mvwprintw(tech_tree, 1, 1, "Tech Tree");
-    wrefresh(tech_tree);
+    wnoutrefresh(tech_tree);
 }

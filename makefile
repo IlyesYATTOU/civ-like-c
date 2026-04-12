@@ -7,6 +7,7 @@ SRC = src/main.c \
       src/game/game.c \
       src/game/map.c \
       src/game/deplacement.c \
+      src/game/technologies.c \
       src/game/client/render/layout.c \
 	src/game/client/render/terrain.c \
 	src/game/client/render/hex.c \

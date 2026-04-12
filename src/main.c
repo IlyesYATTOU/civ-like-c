@@ -8,6 +8,7 @@
 #include "game/client/render/camera.h"
 #include "game/technologies.h"
 
+
 typedef struct {
     int dx;
     int dy;
@@ -15,7 +16,11 @@ typedef struct {
 } BiomePlacement;
 
 void render_frame(Map *map, int x, int y, Tech* root) {
-    clear();
+    (void)root;
+    erase(); // Efface stdscr
+    wnoutrefresh(stdscr); // stdscr (fond de terminal noir classique) en PREMIER
+
+    DrawBackground(); // Efface map_win
 
     DrawMap(map->TypeDeTerrain);
 
@@ -24,57 +29,16 @@ void render_frame(Map *map, int x, int y, Tech* root) {
 
     draw_cursor(x, y, map->TypeDeTerrain[y][x], t_above, has_above_hex);
 
-    refresh();
+    wnoutrefresh(map_win); // Prépare l'affichage de map_win par dessus
 
-    DrawTechTree(root);
+
+    // DrawTechTree(root);
     DrawTopUi();
     DrawRightUi();
     DrawBottomUi();
     DrawUnitUI(x, y);
 
-}
-
-static void apply_biomes(Map *map, int cx, int cy) {
-    const BiomePlacement biomes[] = {
-        {0, 0, Eau}, {1, 0, Eau}, {-1, 0, Eau}, {0, 1, Eau}, {0, -1, Eau},
-        {1, 1, Eau}, {-1, -1, Eau}, {-1, 1, Eau}, {1, -1, Eau},
-
-        {2, 0, Plaine}, {3, 0, Plaine}, {4, 0, Plaine},
-        {2, 1, Plaine}, {3, 1, Plaine}, {4, 1, Plaine},
-        {2, -1, Plaine}, {3, -1, Plaine}, {4, -1, Plaine},
-        {5, 0, Plaine}, {5, 1, Plaine}, {5, -1, Plaine},
-
-        {0, 2, Foret}, {1, 2, Foret}, {-1, 2, Foret},
-        {0, 3, Foret}, {1, 3, Foret}, {-1, 3, Foret},
-        {0, 4, Foret}, {1, 4, Foret}, {-1, 4, Foret},
-        {0, 5, Foret}, {1, 5, Foret}, {-1, 5, Foret},
-
-        {0, -2, Montagne}, {1, -2, Montagne}, {-1, -2, Montagne},
-        {0, -3, Montagne}, {1, -3, Montagne}, {-1, -3, Montagne},
-        {0, -4, Montagne}, {1, -4, Montagne}, {-1, -4, Montagne},
-        {0, -5, Montagne}, {1, -5, Montagne}, {-1, -5, Montagne},
-
-        {2, 2, Desert}, {3, 2, Desert}, {4, 2, Desert},
-        {2, 3, Desert}, {3, 3, Desert}, {4, 3, Desert},
-        {2, 4, Desert}, {3, 4, Desert}, {4, 4, Desert},
-        {5, 2, Desert}, {5, 3, Desert}, {5, 4, Desert},
-
-        {-2, -2, Toundra}, {-3, -2, Toundra}, {-4, -2, Toundra},
-        {-2, -3, Toundra}, {-3, -3, Toundra}, {-4, -3, Toundra},
-        {-2, -4, Toundra}, {-3, -4, Toundra}, {-4, -4, Toundra},
-        {-5, -2, Toundra}, {-5, -3, Toundra}, {-5, -4, Toundra}
-    };
-
-    int n = sizeof(biomes) / sizeof(biomes[0]);
-
-    for (int i = 0; i < n; i++) {
-        int bx = cx + biomes[i].dx;
-        int by = cy + biomes[i].dy;
-
-        if (bx >= 0 && bx < Largeur && by >= 0 && by < Hauteur) {
-            map->TypeDeTerrain[by][bx] = biomes[i].terrain;
-        }
-    }
+    doupdate(); // Applique le tout en une seule fois
 }
 
 int main() {
@@ -86,12 +50,11 @@ int main() {
     Tech* root = init_tech_tree();
 
     Map map;
-    generate_map(&map);
+    generate_map(&map, 32);
 
     int x = Largeur / 2;
     int y = Hauteur / 2;
 
-    apply_biomes(&map, x, y);
 
     CameraCenter(x, y);
 
@@ -110,7 +73,7 @@ int main() {
         }
 
         if (handle_input(ch, &x, &y)) {
-            render_frame(&map, x, y, root);
+            //render_frame(&map, x, y, root);
             break;
         }
 

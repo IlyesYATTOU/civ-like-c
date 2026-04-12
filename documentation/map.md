@@ -1,17 +1,20 @@
 # Documentation pour la carte (Eric NEGRO)
 
 ## Fichiers:
+
 - tests/test_map.c
 - src/game/map.c
 - src/game/map.h
 
 ## Struct:
+
 - Terrain
 - Ressources
 - Map
 - Vecteur *(Changer son emplacement peut être judicieux)*
 
 *Map contient:*
+
 - *Un tableau de Terrain*
 - *Un tableau de Ressources*
 - *Un tableau d'entiers référant à l'id des unités*
@@ -52,6 +55,3 @@ double interpolate(double a0, double a1, double w) -> Fonction utilisée pour g�
 double smoothstep(double w) -> Idem
 
 void print_map(Map* map) -> Affiche la map
-
-
-

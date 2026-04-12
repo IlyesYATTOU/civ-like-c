@@ -6,9 +6,13 @@
 
 void init_ncurses() {
     initscr();
+    cbreak();
     noecho();
     curs_set(FALSE);
     keypad(stdscr, TRUE);
+    leaveok(stdscr, TRUE);   // Empêche le terminal de déplacer le curseur matériel, évite le scrolling
+    scrollok(stdscr, FALSE); // Désactive formellement le scroll du terminal
+    set_escdelay(25);
 
     // Souris
     mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
