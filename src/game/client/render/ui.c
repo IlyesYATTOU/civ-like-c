@@ -8,6 +8,7 @@ WINDOW *right_ui = NULL;
 WINDOW *bottom_ui = NULL;
 WINDOW *map_win = NULL;
 WINDOW *unit_win = NULL;
+WINDOW *tech_tree = NULL;
 
 void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les fenêtres existent déjà, elles sont détruites avant d'être recréées avec les nouvelles dimensions calculées dans ComputeLayout().
     if (top_ui) delwin(top_ui); // delwin detruit une fenetre et free 
@@ -15,6 +16,7 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
     if (bottom_ui) delwin(bottom_ui);
     if (map_win) delwin(map_win);
     if (unit_win) delwin(unit_win);
+    if (tech_tree) delwin(tech_tree);
 
     top_ui = newwin(UI_HEIGHT, COLS, 0, 0); // newwin cree une fenetre avec comme parametres la hauteur, la largeur, la position y et la position x de la fenetre
 
@@ -30,6 +32,12 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
     map_win = newwin(MAP_HEIGHT, MAP_WIDTH, UI_HEIGHT, 0);
 
     unit_win = newwin(10, 15, 0, 0); //Initalise 
+
+    int TechHeight = 0.75*LINES;
+    int TechWidth = COLS;
+    int TechDebY = (LINES - TechHeight) / 2;
+    int TechDebX = (COLS - TechWidth) / 2;
+    tech_tree = newwin(TechHeight, TechWidth, TechDebY, TechDebX); // Initialise la fenêtre de l'arbre technologique
 }
 
 void DrawBackground() { // Efface la zone de la carte en dessinant des espaces.
@@ -94,9 +102,16 @@ void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique
 
     werase(unit_win);
     box(unit_win, 0, 0);
-
+    
     mvwprintw(unit_win, 1, 1, "Unit");
     mvwprintw(unit_win, 2, 1, "X:%d Y:%d", x, y);
 
     wrefresh(unit_win);
+}
+
+void DrawTechTree() {
+    werase(tech_tree);
+    box(tech_tree, 0, 0);
+    mvwprintw(tech_tree, 1, 1, "Tech Tree");
+    wrefresh(tech_tree);
 }

@@ -3,6 +3,11 @@
 #include <string.h>
 #include "technologies.h"
 
+#define MAX_TECHS 1000
+
+TechNode nodes[MAX_TECHS];
+int NodeCount = 0;
+
 int to_unlock = 0; //initialisation du nombre de technologies restantes à débloquer pour atteindre la victoire. Cette valeur est incrémentée à chaque fois qu'une technologie est créée, et décrémentée à chaque fois qu'une technologie est débloquée. Si cette valeur atteint zéro, le joueur gagne la partie.
 int sci = 0;
 Tech* current_tech = NULL;
@@ -182,4 +187,62 @@ void free_from_root(Tech* root){//libère la mémoire allouée pour toutes les t
 
 int tech_victory(void){ //sortie: 1 si le joueur a gagné la partie, c'est à dire que toutes les technologies ont été débloquées, 0 sinon
     return to_unlock == 0;
+}
+
+void default_tech_effect(void) {
+    // Effet par défaut temporaire pour l'affichage
+}
+
+
+Tech* init_tech_tree(void) {
+    Tech* root = create_root();
+
+    // Technologies de base (liées à la racine)
+    Tech* agriculture = create_tech(10, "Agriculture", "Permet de cultiver des champs.", default_tech_effect);
+    Tech* animal_husbandry = create_tech(10, "Elevage", "Permet d'elever des animaux.", default_tech_effect);
+    Tech* mining = create_tech(10, "Exploitation miniere", "Permet d'extraire des ressources.", default_tech_effect);
+
+    // Technologies de niveau 2
+    Tech* masonry = create_tech(20, "Maconnerie", "Permet de construire des murs incassables.", default_tech_effect);
+    Tech* bronze_working = create_tech(20, "Travail du bronze", "Permet de forger des armes en bronze.", default_tech_effect);
+    Tech* the_wheel = create_tech(20, "La Roue", "Ameliore les deplacements et la logistique.", default_tech_effect);
+
+    // Technologies de niveau 3
+    Tech* iron_working = create_tech(40, "Travail du fer", "Permet de forger des armes en fer.", default_tech_effect);
+    Tech* mathematics = create_tech(40, "Mathematiques", "Debloque des calculs complexes.", default_tech_effect);
+    Tech* construction = create_tech(50, "Construction", "Permet de construire des batiments plus grands.", default_tech_effect);
+
+    // Connexion des technologies de base à la racine
+    connect_to_root(agriculture, root);
+    connect_to_root(animal_husbandry, root);
+    connect_to_root(mining, root);
+
+    // Ajout des dépendances pour le niveau 2
+    add_dependency(agriculture, masonry);
+    add_dependency(mining, masonry);
+
+    add_dependency(mining, bronze_working);
+
+    add_dependency(animal_husbandry, the_wheel);
+    add_dependency(mining, the_wheel);
+
+    // Ajout des dépendances pour le niveau 3
+    add_dependency(bronze_working, iron_working);
+
+    add_dependency(masonry, mathematics);
+    add_dependency(the_wheel, mathematics);
+
+    add_dependency(masonry, construction);
+    add_dependency(mathematics, construction);
+
+    return root;
+}
+
+TechNode* FindNode(Tech* t) {
+    for (int i = 0; i < NodeCount; i++) {
+        if (nodes[i].tech == t) {
+            return &nodes[i];
+        }
+    }
+    return NULL;
 }
