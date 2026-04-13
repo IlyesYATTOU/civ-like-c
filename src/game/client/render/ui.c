@@ -1,6 +1,6 @@
 #include <ncurses.h>
 #include "../render.h"
-#include <string.h>
+#include <string.h>                                                                                                                 
 #include "../../technologies.h"
 
 WINDOW *top_ui = NULL; // Fenêtre pour la zone de l'interface utilisateur en haut de l'écran NULL indique que la fenêtre n'est pas encore créée.
@@ -46,13 +46,10 @@ void DrawBackground() { // Efface la zone de la carte en dessinant des espaces.
 }
 
 void DrawTopUi() { // Dessine une interface utilisateur en haut de l'écran. Affiche des informations sur le jeu, le tour actuel, etc.
-    werase(top_ui); //nettoie la zone
-    wattron(top_ui, A_DIM); //attron pour les windows
-
-    box(top_ui, 0, 0); // Dessine une bordure autour de la fenêtre spécifiée en utilisant les caractères de bordure par défaut. Les paramètres 0, 0 indiquent que les caractères de bordure par défaut doivent être utilisés pour les coins et les côtés.
-
-    wattroff(top_ui, A_DIM);
-    wnoutrefresh(top_ui);
+    WINDOW *top_win = newwin(UI_HEIGHT, COLS, 0, 0);
+    box(top_win, 0, 0);
+    wrefresh(top_win);
+    delwin(top_win);
 }
 
 void DrawRightUi() { // Dessine une interface utilisateur à droite de l'écran. Affiche des informations sur les unités, les ressources, etc.
@@ -66,22 +63,10 @@ void DrawRightUi() { // Dessine une interface utilisateur à droite de l'écran.
 }
 
 void DrawBottomUi() {
-    werase(bottom_ui);
-    wattron(bottom_ui, A_DIM);
-
-    box(bottom_ui, 0, 0);
-
-    wattron(bottom_ui, A_BOLD);
-
-    const char *text = "Entrer : Selectionner | Flèches : Déplacer le curseur | +/- : Zoom | Q : Quitter";
-    int x = (getmaxx(bottom_ui) - strlen(text)) / 2; // Calcule la position x pour centrer le texte dans la fenêtre en soustrayant la longueur du texte de la largeur de la fenêtre et en divisant par 2.
-
-    mvwprintw(bottom_ui, 1, x, "%s", text); // mvwprintw imprime une chaîne formatée dans la fenêtre spécifiée à la position (y, x) donnée. Ici, le texte est imprimé à la ligne 1 (deuxième ligne) et à la position x calculée pour le centrer.
-
-    wattroff(bottom_ui, A_BOLD);
-    wattroff(bottom_ui, A_DIM);
-
-    wnoutrefresh(bottom_ui);
+    WINDOW *bottom_win = newwin(UI_BOTTOM_HEIGHT, COLS, LINES - UI_BOTTOM_HEIGHT, 0);
+    box(bottom_win, 0, 0);
+    wrefresh(bottom_win);
+    delwin(bottom_win);
 }
 
 void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
