@@ -29,6 +29,8 @@ void init_ncurses() {
         init_pair(COLOR_PAIR_DESERT,   COLOR_YELLOW,     COLOR_BLACK);
         init_pair(COLOR_PAIR_TOUNDRA,  COLOR_CYAN,    COLOR_BLACK);
         init_pair(COLOR_PAIR_CURSOR,   COLOR_RED,     COLOR_BLACK);
+        //Couleur gold
+        init_pair(8, COLOR_YELLOW,   COLOR_BLACK); // Couleur pour les unités (modifiable)
     }
     else {
         endwin();

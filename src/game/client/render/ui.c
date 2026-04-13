@@ -2,6 +2,7 @@
 #include "../render.h"
 #include <string.h>                                                                                                                 
 #include "../../technologies.h"
+#include "../../game.h"
 
 WINDOW *top_ui = NULL; // Fenêtre pour la zone de l'interface utilisateur en haut de l'écran NULL indique que la fenêtre n'est pas encore créée.
 WINDOW *right_ui = NULL;
@@ -45,12 +46,26 @@ void DrawBackground() { // Efface la zone de la carte en dessinant des espaces.
     wnoutrefresh(map_win); // wnoutrefresh met à jour la fenêtre spécifiée en affichant les modifications apportées depuis le dernier rafraîchissement. Cela rend les changements visibles à l'écran.
 }
 
-void DrawTopUi() { // Dessine une interface utilisateur en haut de l'écran. Affiche des informations sur le jeu, le tour actuel, etc.
-    WINDOW *top_win = newwin(UI_HEIGHT, COLS, 0, 0);
-    box(top_win, 0, 0);
-    wrefresh(top_win);
-    delwin(top_win);
-}
+void DrawTopUi(Game* game) { // Dessine une interface utilisateur en haut de l'écran. Affiche des informations sur le jeu, le tour actuel, etc.
+    werase(top_ui);
+    box(top_ui, 0, 0);
+
+    int x = COLS/2 - 20;
+    int y = 1;
+
+    mvwprintw(top_ui, y, x, "Tour: %d | ", game->tour);
+    
+    wattron(top_ui, COLOR_PAIR(COLOR_BLUE));
+    mvwprintw(top_ui, y, x + 9, "Science: %d | ", game->science_totale);
+    wattroff(top_ui, COLOR_PAIR(COLOR_BLUE));
+
+    
+    wattron(top_ui, COLOR_PAIR(COLOR_PAIR_DESERT)); // Utilise la couleur définie pour les unités (modifiable)
+    mvwprintw(top_ui, y, x + 9 + 12, "Or: %d", game->or_total);
+    wattroff(top_ui, COLOR_PAIR(COLOR_PAIR_DESERT));
+    
+    wnoutrefresh(top_ui);
+}   
 
 void DrawRightUi() { // Dessine une interface utilisateur à droite de l'écran. Affiche des informations sur les unités, les ressources, etc.
     werase(right_ui);
@@ -63,10 +78,10 @@ void DrawRightUi() { // Dessine une interface utilisateur à droite de l'écran.
 }
 
 void DrawBottomUi() {
-    WINDOW *bottom_win = newwin(UI_BOTTOM_HEIGHT, COLS, LINES - UI_BOTTOM_HEIGHT, 0);
-    box(bottom_win, 0, 0);
-    wrefresh(bottom_win);
-    delwin(bottom_win);
+    werase(bottom_ui);
+    box(bottom_ui, 0, 0);
+    mvwprintw(bottom_ui, 1, COLS/2 - strlen("Enter : Selectionner / Valider | Echap : Annuler | +/- : Zoom | T : Arbre technologique")/2, "Enter : Selectionner / Valider | Echap : Annuler | +/- : Zoom | T : Arbre technologique");
+    wnoutrefresh(bottom_ui);
 }
 
 void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.

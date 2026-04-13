@@ -7,6 +7,7 @@
 #include "game/client/ncurses_init.h"
 #include "game/client/render/camera.h"
 #include "game/technologies.h"
+#include "game/game.h"
 
 
 typedef struct {
@@ -15,7 +16,7 @@ typedef struct {
     Terrain terrain;
 } BiomePlacement;
 
-void render_frame(Map *map, int x, int y, Tech* root) {
+void render_frame(Map *map, int x, int y, Tech* root, Game* game) {
     (void)root;
     erase(); // Efface stdscr
     wnoutrefresh(stdscr); // stdscr (fond de terminal noir classique) en PREMIER
@@ -33,7 +34,7 @@ void render_frame(Map *map, int x, int y, Tech* root) {
 
 
     // DrawTechTree(root);
-    DrawTopUi();
+    DrawTopUi(game);
     DrawRightUi();
     DrawBottomUi();
     DrawUnitUI(x, y);
@@ -42,6 +43,8 @@ void render_frame(Map *map, int x, int y, Tech* root) {
 }
 
 int main() {
+    Game game;
+    game_init(&game);
     setlocale(LC_ALL, "");
 
     init_ncurses();
@@ -77,7 +80,7 @@ int main() {
             break;
         }
 
-        render_frame(&map, x, y, root);
+        render_frame(&map, x, y, root, &game);
     }
 
     end_ncurses();
