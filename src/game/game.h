@@ -8,6 +8,7 @@ typedef struct Batiment{
 
 typedef struct Unit{
     int id;
+    char* name;
     int hp;
     int attack;
     int defense;

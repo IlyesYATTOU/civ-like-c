@@ -84,7 +84,7 @@ void DrawBottomUi() {
     wnoutrefresh(bottom_ui);
 }
 
-void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
+void DrawUnitUI(int x, int y, Game* game) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
     if (!DetailUnit) { // Si le niveau de détail est à 0, ne rien afficher.
         return; 
     }
@@ -103,7 +103,12 @@ void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique
     werase(unit_win);
     box(unit_win, 0, 0);
     
-    mvwprintw(unit_win, 1, 1, "Unit");
+    if (game->map[x][y].unit == NULL) {
+        wnoutrefresh(unit_win);
+        return;
+    }
+
+    mvwprintw(unit_win, 1, box_w/2 - strlen("Unit")/2, "%s", game->map[x][y].unit->name);
     mvwprintw(unit_win, 2, 1, "X:%d Y:%d", x, y);
 
     wnoutrefresh(unit_win);
