@@ -3,6 +3,7 @@
 #include <string.h>                                                                                                                 
 #include "../../technologies.h"
 #include "../../game.h"
+#include "../gamestate.h"
 
 WINDOW *top_ui = NULL; // Fenêtre pour la zone de l'interface utilisateur en haut de l'écran NULL indique que la fenêtre n'est pas encore créée.
 WINDOW *right_ui = NULL;
@@ -80,46 +81,51 @@ void DrawRightUi() { // Dessine une interface utilisateur à droite de l'écran.
 void DrawBottomUi() {
     werase(bottom_ui);
     box(bottom_ui, 0, 0);
-    mvwprintw(bottom_ui, 1, COLS/2 - strlen("Enter : Selectionner / Valider | Echap : Annuler | +/- : Zoom | T : Arbre technologique")/2, "Enter : Selectionner / Valider | Echap : Annuler | +/- : Zoom | T : Arbre technologique");
+    if (currentState == STATE_MAP) {
+        mvwprintw(bottom_ui, 1, COLS/2 - strlen("Utilisez les fleches pour deplacer le curseur. T pour l'arbre technologique. +/- pour zoomer/dezoomer.")/2, "Utilisez les fleches pour deplacer le curseur. T pour l'arbre technologique. +/- pour zoomer/dezoomer.");
+    }
+    else if (currentState == STATE_UNIT_MENU) {
+        mvwprintw(bottom_ui, 1, COLS/2 - strlen("Enter : Selectionner / Valider | Echap : Annuler | ↓↕ : Choisir")/2, "Enter : Selectionner / Valider | Echap : Annuler | ↓↕ : Choisir");
+    }
     wnoutrefresh(bottom_ui);
 }
 
-void DrawUnitUI(int x, int y, Map* map) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
-    if (!DetailUnit) { // Si le niveau de détail est à 0, ne rien afficher.
-        return; 
-    }
+void DrawUnitUI(int x, int y, Map* map) {
+
+    if (currentState != STATE_UNIT_MENU)
+        return;
+
+    if (map->cases[y][x].unit == NULL)
+        return;
+
+    Unit* u = map->cases[y][x].unit;
 
     int screen_x = HexaEcranX(x, y);
     int screen_y = HexaEcranY(y);
 
-    int box_w = 15;
+    int box_w = 18;
     int box_h = 10;
 
-    int render_x = (screen_x + box_w > MAP_WIDTH) ? screen_x - box_w : screen_x + 1; // Si le rendu à droite du curseur dépasse la zone de la carte, on rend à gauche du curseur, sinon à droite. On ajoute 1 pour éviter de dessiner sur le curseur lui-même.
-    int render_y = (screen_y - box_h < UI_HEIGHT) ? screen_y + 1 : screen_y - box_h; // Si le rendu au-dessus du curseur dépasse la zone de l'interface utilisateur en haut, on rend en dessous du curseur, sinon au-dessus. On ajoute 1 pour éviter de dessiner sur le curseur lui-même.
+    int render_x = (screen_x + box_w > MAP_WIDTH) ? screen_x - box_w : screen_x + 1;
+    int render_y = (screen_y - box_h < UI_HEIGHT) ? screen_y + 1 : screen_y - box_h;
 
     mvwin(unit_win, render_y, render_x);
 
     werase(unit_win);
     box(unit_win, 0, 0);
-    
-    if (map->cases[y][x].unit == NULL) {
-        wnoutrefresh(unit_win);
-        return;
-    }
 
-    mvwprintw(unit_win, 1, box_w/2 - strlen(map->cases[y][x].unit->name)/2, "%s", map->cases[y][x].unit->name);
+    mvwprintw(unit_win, 1, box_w/2 - strlen(u->name)/2, "%s", u->name);
 
-    mvwprintw(unit_win, 2, 1, "HP: %d/%d", map->cases[y][x].unit->hp, UNIT_DATA_DICT[map->cases[y][x].unit->type].max_hp);
+    int max_hp = UNIT_DATA_DICT[u->type].max_hp;
+    int hp = u->hp;
 
-    int bar_width = 13;
-    int bar_height = 9;
-    int hp = map->cases[y][x].unit->hp;
-    int max_hp = UNIT_DATA_DICT[map->cases[y][x].unit->type].max_hp;
-    int PvActuel = (hp * bar_width) / max_hp;
+    mvwprintw(unit_win, 2, 1, "HP: %d/%d", hp, max_hp);
+
+    int bar_width = box_w - 2;
+    int filled = (hp * bar_width) / max_hp;
 
     for (int i = 0; i < bar_width; i++) {
-        if (i < PvActuel) {
+        if (i < filled) {
             wattron(unit_win, COLOR_PAIR(COLOR_GREEN));
             mvwprintw(unit_win, 3, i + 1, "█");
             wattroff(unit_win, COLOR_PAIR(COLOR_GREEN));
@@ -130,11 +136,18 @@ void DrawUnitUI(int x, int y, Map* map) { // Dessine une interface utilisateur s
         }
     }
 
-    mvwprintw(unit_win, 4, 1, "Att: %d Def: %d", map->cases[y][x].unit->attack, map->cases[y][x].unit->defense); 
-    mvwprintw(unit_win, 5, 1, "MP : %d", map->cases[y][x].unit->move_points);
+    mvwprintw(unit_win, 4, 1, "Att: %d Def: %d", u->attack, u->defense);
+    mvwprintw(unit_win, 5, 1, "MP : %d", u->move_points);
 
-    mvwprintw(unit_win, bar_height-2, 1, "Se deplacer");
-    mvwprintw(unit_win, bar_height-1, 1, "Attaquer");
+    int menu_y = box_h - 3;
+
+    if (UnitMenuSelection == 0) wattron(unit_win, A_REVERSE);
+    mvwprintw(unit_win, menu_y, 1, "Se deplacer");
+    wattroff(unit_win, A_REVERSE);
+
+    if (UnitMenuSelection == 1) wattron(unit_win, A_REVERSE);
+    mvwprintw(unit_win, menu_y + 1, 1, "Attaquer");
+    wattroff(unit_win, A_REVERSE);
 
     wnoutrefresh(unit_win);
 }

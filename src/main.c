@@ -138,7 +138,7 @@ int main() {
             continue;
         }
 
-        if (handle_input(ch, &x, &y)) {
+        if (handle_input(ch, &x, &y, &map)) {
             //render_frame(&map, x, y, root);
             break;
         }

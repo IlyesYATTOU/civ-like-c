@@ -5,12 +5,13 @@
 #include "render.h"
 #include "gamestate.h"
 
-int handle_input(int ch, int *CurseurX, int *CurseurY) {
+int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
 
     switch (currentState) {
 
     case STATE_MAP:
         switch (ch) {
+
             case KEY_LEFT:
                 if (*CurseurX > 0) (*CurseurX)--;
                 break;
@@ -29,8 +30,10 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) {
 
             case '\n':
             case KEY_ENTER:
-                currentState = STATE_UNIT_MENU;
-                UnitMenuSelection = 0;
+                if (map->cases[*CurseurY][*CurseurX].unit != NULL) {
+                    currentState = STATE_UNIT_MENU;
+                    UnitMenuSelection = 0;
+                }
                 break;
 
             case 'q':
@@ -39,9 +42,9 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) {
         }
         break;
 
-
     case STATE_UNIT_MENU:
         switch (ch) {
+
             case KEY_UP:
                 UnitMenuSelection--;
                 if (UnitMenuSelection < 0) UnitMenuSelection = 0;
@@ -58,18 +61,15 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) {
 
             case '\n':
             case KEY_ENTER:
-                if (UnitMenuSelection == 0) {
-                    currentState = STATE_MOVE;
-                } else if (UnitMenuSelection == 1) {
-                    currentState = STATE_ATTACK;
-                }
+                if (UnitMenuSelection == 0) currentState = STATE_MOVE;
+                if (UnitMenuSelection == 1) currentState = STATE_ATTACK;
                 break;
         }
         break;
 
-
     case STATE_MOVE:
         switch (ch) {
+
             case KEY_LEFT:
                 if (*CurseurX > 0) (*CurseurX)--;
                 break;
@@ -88,20 +88,18 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) {
 
             case '\n':
             case KEY_ENTER:
-
                 currentState = STATE_MAP;
                 break;
 
-            case 27: // ESC
+            case 27:
                 currentState = STATE_UNIT_MENU;
                 break;
         }
         break;
 
-
-
     case STATE_ATTACK:
         switch (ch) {
+
             case KEY_LEFT:
                 if (*CurseurX > 0) (*CurseurX)--;
                 break;
@@ -120,19 +118,16 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) {
 
             case '\n':
             case KEY_ENTER:
-
                 currentState = STATE_MAP;
                 break;
 
-            case 27: // ESC
+            case 27:
                 currentState = STATE_UNIT_MENU;
                 break;
         }
         break;
     }
 
-    
     CameraSuivi(*CurseurX, *CurseurY);
-
     return 0;
 }
