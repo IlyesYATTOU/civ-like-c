@@ -2,17 +2,11 @@
 #define MAP_H
 
 #include <stdlib.h>
-<<<<<<< HEAD
-#define Hauteur 40
-#define Largeur 40
-#define PI 3.1415926535
-=======
 #include "game.h"
 #define Hauteur 40
 #define Largeur 40
 #define PI 3.1415926535
 
->>>>>>> main
 
 
 typedef enum Terrain {
@@ -25,6 +19,7 @@ typedef enum Terrain {
 } Terrain; 
 
 typedef enum Ressource {
+    Aucune, // Ajout d'une ressource par défaut signifiant "vide"
     Ble,
     Fer,
     Epices,
@@ -50,6 +45,7 @@ typedef struct Vecteur
 } Vecteur;
 
 void print_map(Map* map);
+void initmap(Map* map);
 void print_double_2Darray(double** array, int hauteur, int largeur);
 void print_Vecteur_2Darray(Vecteur*** array, int hauteur, int largeur);
 int closest_to_k_divider(int n, float k);

@@ -10,11 +10,6 @@
 #include "game/game.h"
 
 
-typedef struct {
-    int dx;
-    int dy;
-    Terrain terrain;
-} BiomePlacement;
 
 void render_frame(Map *map, int x, int y, Tech* root, Game* game) {
     (void)root;
@@ -23,12 +18,12 @@ void render_frame(Map *map, int x, int y, Tech* root, Game* game) {
 
     DrawBackground(); // Efface map_win
 
-    DrawMap(map->TypeDeTerrain);
+    DrawMap(map); // Dessine la carte sur map_win
 
     bool has_above_hex = (y >= 2);
-    Terrain t_above = has_above_hex ? map->TypeDeTerrain[y - 2][x] : Plaine;
+    Terrain t_above = has_above_hex ? map->cases[y - 2][x].TypeDeTerrain : Plaine;
 
-    draw_cursor(x, y, map->TypeDeTerrain[y][x], t_above, has_above_hex);
+    draw_cursor(x, y, map->cases[y][x].TypeDeTerrain, t_above, has_above_hex);
 
     wnoutrefresh(map_win); // Prépare l'affichage de map_win par dessus
 
@@ -37,9 +32,75 @@ void render_frame(Map *map, int x, int y, Tech* root, Game* game) {
     DrawTopUi(game);
     DrawRightUi();
     DrawBottomUi();
-    DrawUnitUI(x, y);
+    DrawUnitUI(x, y, map);
 
     doupdate(); // Applique le tout en une seule fois
+}
+
+
+
+void placecityunit(Map* map, Game* game) {
+    int max_units = 50;
+    int max_villes = 50;
+    
+    game->units = malloc(sizeof(Unit) * max_units);
+    game->ville = malloc(sizeof(Ville) * max_villes);
+    game->nb_ville = max_villes;
+
+    int cur_unit = 0;
+    int cur_ville = 0;
+    
+    int center_x = Largeur / 2;
+    int center_y = Hauteur / 2;
+
+    // On parcourt la carte et on en place au hasard (plus de probabilité au centre)
+    for (int y = 0; y < Hauteur; y++) {
+        for (int x = 0; x < Largeur; x++) {
+            // Placement possible sur les cases franchissables (pas d'eau ou de montagne)
+            if (map->cases[y][x].TypeDeTerrain != Eau && map->cases[y][x].TypeDeTerrain != Montagne && map->cases[y][x].unit == NULL && map->cases[y][x].ville == NULL) {
+                
+                int dist_x = abs(x - center_x);
+                int dist_y = abs(y - center_y);
+                int dist = dist_x + dist_y;
+                
+                // Très forte probabilité de placer autour du centre (dist < 8)
+                int prob_unit = (dist < 8) ? 3 : 30;
+                int prob_ville = (dist < 8) ? 4 : 40;
+
+                if (cur_unit < max_units && rand() % prob_unit == 0) {
+                    Unit* u = &game->units[cur_unit];
+                    u->id = cur_unit;
+                    u->type = (rand() % 4 == 0) ? COLON : GUERRIER; // 1 chance sur 4 d'avoir un Colon
+                    snprintf(u->name, 32, "%s %d", UNIT_DATA_DICT[u->type].name, cur_unit);
+                    u->hp = UNIT_DATA_DICT[u->type].max_hp;
+                    u->attack = UNIT_DATA_DICT[u->type].attack;
+                    u->defense = UNIT_DATA_DICT[u->type].defense;
+                    u->move_points = UNIT_DATA_DICT[u->type].move_points;
+                    u->ally = (rand() % 2 == 0) ? 1 : 0; // Parfois allié, parfois ennemi
+                    map->cases[y][x].unit = u;
+                    cur_unit++;
+                }
+                else if (cur_ville < max_villes && rand() % prob_ville == 0) {
+                    Ville* v = &game->ville[cur_ville];
+                    v->id = cur_ville;
+                    snprintf(v->name, 32, "Ville %d", cur_ville);
+                    v->hp = 200;
+                    v->defense = 15;
+                    v->population = 1 + rand() % 5;
+                    v->food_total = 0;
+                    v->food_tour = 2;
+                    v->production_tour = 2;
+                    v->science_tour = 1;
+                    v->or_tour = 5;
+                    map->cases[y][x].ville = v;
+                    cur_ville++;
+                }
+            }
+        }
+    }
+    
+    // Si on n'a pas tout rempli (au cas où), on ajuste le compteur global
+    game->nb_ville = cur_ville;
 }
 
 int main() {
@@ -54,6 +115,8 @@ int main() {
 
     Map map;
     generate_map(&map, 32);
+
+    placecityunit(&map, &game);
 
     int x = Largeur / 2;
     int y = Hauteur / 2;

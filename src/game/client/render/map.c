@@ -2,7 +2,7 @@
 #include "../render.h"
 #include "camera.h"
 
-void DrawMap(Terrain map[Hauteur][Largeur]) {
+void DrawMap(Map* map) {
     int start_y = camera_y - 2;
     if (start_y < 0) start_y = 0;
     int end_y = camera_y + camera_view_h + 2;
@@ -21,8 +21,8 @@ void DrawMap(Terrain map[Hauteur][Largeur]) {
             if (sx + HEX_W < 0 || sy + HEX_H < 0) continue;
             if (sx > MAP_WIDTH || sy > MAP_HEIGHT) continue;
 
-            int style = terrain_style(map[y][x]);
-            DrawHex(sx, sy, style, map[y][x], false, Plaine, false);
+            int style = terrain_style(map->cases[y][x].TypeDeTerrain);
+            DrawHex(sx, sy, style, map->cases[y][x].TypeDeTerrain, false, Plaine, false);
         }
     }
 }
@@ -37,3 +37,4 @@ void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above) {
     int style = terrain_style(t); 
     DrawHex(screen_x, screen_y, style, t, true, t_above, has_above);
 }
+

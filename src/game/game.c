@@ -1,8 +1,34 @@
 #include "game.h"
 #include "map.h"
 #include "deplacement.h"
+#include <string.h>
+
+UnitData UNIT_DATA_DICT[NB_UNIT_TYPES];
+
+void fillUnitData() {
+    // ---- Colon ----
+    UNIT_DATA_DICT[COLON].type = COLON;
+    strcpy(UNIT_DATA_DICT[COLON].name, "Colon");
+    UNIT_DATA_DICT[COLON].cost_prod = 50;
+    UNIT_DATA_DICT[COLON].upkeep_gold = 0;
+    UNIT_DATA_DICT[COLON].max_hp = 10;
+    UNIT_DATA_DICT[COLON].attack = 0;
+    UNIT_DATA_DICT[COLON].defense = 1;
+    UNIT_DATA_DICT[COLON].move_points = 2;
+
+    // ---- Guerrier ----
+    UNIT_DATA_DICT[GUERRIER].type = GUERRIER;
+    strcpy(UNIT_DATA_DICT[GUERRIER].name, "Guerrier");
+    UNIT_DATA_DICT[GUERRIER].cost_prod = 40;
+    UNIT_DATA_DICT[GUERRIER].upkeep_gold = 1;
+    UNIT_DATA_DICT[GUERRIER].max_hp = 15;
+    UNIT_DATA_DICT[GUERRIER].attack = 3;
+    UNIT_DATA_DICT[GUERRIER].defense = 2;
+    UNIT_DATA_DICT[GUERRIER].move_points = 3;
+}
 
 void game_init(Game* game) {
+    fillUnitData();
     game->tour = 1;
     game->status = 0; // en cours
 }

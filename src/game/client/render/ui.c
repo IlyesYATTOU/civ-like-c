@@ -84,7 +84,7 @@ void DrawBottomUi() {
     wnoutrefresh(bottom_ui);
 }
 
-void DrawUnitUI(int x, int y, Game* game) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
+void DrawUnitUI(int x, int y, Map* map) { // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
     if (!DetailUnit) { // Si le niveau de détail est à 0, ne rien afficher.
         return; 
     }
@@ -103,14 +103,32 @@ void DrawUnitUI(int x, int y, Game* game) { // Dessine une interface utilisateur
     werase(unit_win);
     box(unit_win, 0, 0);
     
-    if (game->map[x][y].unit == NULL) {
+    if (map->cases[y][x].unit == NULL) {
         wnoutrefresh(unit_win);
         return;
     }
 
-    mvwprintw(unit_win, 1, box_w/2 - strlen("Unit")/2, "%s", game->map[x][y].unit->name);
+    mvwprintw(unit_win, 1, box_w/2 - strlen(map->cases[y][x].unit->name)/2, "%s", map->cases[y][x].unit->name);
     mvwprintw(unit_win, 2, 1, "X:%d Y:%d", x, y);
 
+    mvwprintw(unit_win, 3, 1, "HP: %d/%d", map->cases[y][x].unit->hp, UNIT_DATA_DICT[map->cases[y][x].unit->type].max_hp);
+
+    int bar_width = 13;
+    int hp = map->cases[y][x].unit->hp;
+    int max_hp = UNIT_DATA_DICT[map->cases[y][x].unit->type].max_hp;
+    int PvActuel = (hp * bar_width) / max_hp;
+
+    for (int i = 0; i < bar_width; i++) {
+        if (i < PvActuel) {
+            wattron(unit_win, COLOR_PAIR(COLOR_GREEN));
+            mvwprintw(unit_win, 4, i + 1, "█");
+            wattroff(unit_win, COLOR_PAIR(COLOR_GREEN));
+        } else {
+            wattron(unit_win, A_DIM);
+            mvwprintw(unit_win, 4, i + 1, "░");
+            wattroff(unit_win, A_DIM);
+        }
+    }
     wnoutrefresh(unit_win);
 }
 
