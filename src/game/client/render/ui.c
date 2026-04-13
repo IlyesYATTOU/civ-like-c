@@ -109,11 +109,11 @@ void DrawUnitUI(int x, int y, Map* map) { // Dessine une interface utilisateur s
     }
 
     mvwprintw(unit_win, 1, box_w/2 - strlen(map->cases[y][x].unit->name)/2, "%s", map->cases[y][x].unit->name);
-    mvwprintw(unit_win, 2, 1, "X:%d Y:%d", x, y);
 
-    mvwprintw(unit_win, 3, 1, "HP: %d/%d", map->cases[y][x].unit->hp, UNIT_DATA_DICT[map->cases[y][x].unit->type].max_hp);
+    mvwprintw(unit_win, 2, 1, "HP: %d/%d", map->cases[y][x].unit->hp, UNIT_DATA_DICT[map->cases[y][x].unit->type].max_hp);
 
     int bar_width = 13;
+    int bar_height = 9;
     int hp = map->cases[y][x].unit->hp;
     int max_hp = UNIT_DATA_DICT[map->cases[y][x].unit->type].max_hp;
     int PvActuel = (hp * bar_width) / max_hp;
@@ -121,14 +121,21 @@ void DrawUnitUI(int x, int y, Map* map) { // Dessine une interface utilisateur s
     for (int i = 0; i < bar_width; i++) {
         if (i < PvActuel) {
             wattron(unit_win, COLOR_PAIR(COLOR_GREEN));
-            mvwprintw(unit_win, 4, i + 1, "█");
+            mvwprintw(unit_win, 3, i + 1, "█");
             wattroff(unit_win, COLOR_PAIR(COLOR_GREEN));
         } else {
             wattron(unit_win, A_DIM);
-            mvwprintw(unit_win, 4, i + 1, "░");
+            mvwprintw(unit_win, 3, i + 1, "░");
             wattroff(unit_win, A_DIM);
         }
     }
+
+    mvwprintw(unit_win, 4, 1, "Att: %d Def: %d", map->cases[y][x].unit->attack, map->cases[y][x].unit->defense); 
+    mvwprintw(unit_win, 5, 1, "MP : %d", map->cases[y][x].unit->move_points);
+
+    mvwprintw(unit_win, bar_height-2, 1, "Se deplacer");
+    mvwprintw(unit_win, bar_height-1, 1, "Attaquer");
+
     wnoutrefresh(unit_win);
 }
 
