@@ -256,7 +256,9 @@ void generate_map(Map *map, int seed) {
         for (int x = 0; x < Largeur; x++) 
         {
             
-            map->TypeDeTerrain[y][x] = select_biome(altitude_array[y][x], temperature_array[y][x], humidite_array[y][x]);
+            map->cases[y][x].TypeDeTerrain = select_biome(altitude_array[y][x], temperature_array[y][x], humidite_array[y][x]);
+            map->cases[y][x].unit = NULL;
+            map->cases[y][x].ville = NULL;
         }
     }
 
@@ -298,7 +300,7 @@ void print_map(Map *map) {
         if (y % 2 == 1) printf(" "); // décalage hex-like
 
         for (int x = 0; x < Largeur; x++) {
-            Terrain t = map->TypeDeTerrain[y][x];
+            Terrain t = map->cases[y][x].TypeDeTerrain;
 
             int color = 0;
 

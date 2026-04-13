@@ -2,9 +2,11 @@
 #define MAP_H
 
 #include <stdlib.h>
+#include "game.h"
 #define Hauteur 40
 #define Largeur 40
 #define PI 3.1415926535
+
 
 
 typedef enum Terrain {
@@ -24,11 +26,15 @@ typedef enum Ressource {
     Chevaux
 } Ressource;
 
+typedef struct Case {
+    Terrain TypeDeTerrain;
+    Ressource Ressources;
+    struct Unit* unit;   // Pointeur vers l'unité présente (NULL si vide)
+    struct Ville* ville; // Pointeur vers la ville présente (NULL si vide)
+} Case;
+
 typedef struct Map {
-    Terrain TypeDeTerrain[Hauteur][Largeur];
-    Ressource Ressources[Hauteur][Largeur];
-    int Unites[Hauteur][Largeur]; //Refère à l'id des unités
-    int Villes[Hauteur][Largeur]; //Réfère à l'id des villes (et camps barbares)
+    Case cases[Hauteur][Largeur];
 } Map;
 
 typedef struct Vecteur 

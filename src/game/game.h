@@ -8,6 +8,7 @@ typedef struct Batiment{
 
 typedef struct Unit{
     int id;
+    char name[32]; // Ajout du nom pour l'affichage
     int hp;
     int attack;
     int defense;
@@ -15,6 +16,7 @@ typedef struct Unit{
 } Unit;
 
 typedef struct Ville{
+    char name[32];
     int food_tour;
     int food_total;
     int population;
@@ -28,13 +30,14 @@ typedef struct Ville{
 } Ville;
 
 typedef struct Game {
-    int tour; //numero du tour
+    int tour;
     int status; //0: en cours, 1: victoire, 2: defaite
     int nb_ville;
     int science_totale;
     int or_total;
     Unit *units;
     Ville *ville;
+
 } Game; 
 
 void game_init(Game* game);

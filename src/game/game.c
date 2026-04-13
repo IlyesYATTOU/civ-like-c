@@ -54,7 +54,7 @@ void update_population(Game *game) {
 
 int is_city_around(Map* map, int x, int y, int rayon)
 {
-    if (map->Villes[x][y] != -1)
+    if (map->cases[x][y].ville != NULL)
     {
         return 1;
     }
@@ -84,7 +84,7 @@ int is_city_around(Map* map, int x, int y, int rayon)
 
 int is_free(Map* map, int x, int y)
 {
-    if (map->TypeDeTerrain[x][y] == Eau)
+    if (map->cases[x][y].TypeDeTerrain == Eau)
     {
         return 0;
     }
@@ -97,9 +97,9 @@ int is_free(Map* map, int x, int y)
 
 int** get_all_free_case(Map* map)
 {
-    int** result = malloc(sizeof(int) * Hauteur * Largeur); // ça va être sale
+    (void)map;
+    int** result = malloc(sizeof(int*) * Hauteur * Largeur); // ça va être sale
     result[0] = malloc(sizeof(int)); // Taille du tableau
-    int indice = 1;
     for (int i = 0; i<Hauteur; i++)
     {
         for (int j = 0; j<Largeur; j++)

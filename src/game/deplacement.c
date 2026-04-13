@@ -34,7 +34,7 @@ int distanceHexa(int x1, int y1, int x2, int y2) {
 
 int DeplacementValide(Map* map, int x, int y) {
     if (x < 0 || x >= Hauteur || y < 0 || y >= Largeur) return 0;
-    if (map->TypeDeTerrain[x][y] == Eau) return 0;
+    if (map->cases[y][x].TypeDeTerrain == Eau) return 0;
     return 1;
 }
 
@@ -101,7 +101,7 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue) {
 
         Noeux* voisin = &Nodes[x][y];
 
-        int tentative_g = noeux->g + CoutTerrain(map->TypeDeTerrain[x][y]);
+        int tentative_g = noeux->g + CoutTerrain(map->cases[x][y].TypeDeTerrain);
 
         if (tentative_g < voisin->g) {
             voisin->g = tentative_g;
@@ -184,7 +184,7 @@ void PrintMapChemin(Map* map) {
             if (Chemin[i][j]) {
                 printf("X ");
             } else {
-                switch (map->TypeDeTerrain[i][j]) {
+                switch (map->cases[i][j].TypeDeTerrain) {
                     case Plaine: printf(". "); break;
                     case Foret: printf("F "); break;
                     case Montagne: printf("M "); break;
