@@ -223,3 +223,28 @@ void print_map(Map *map) {
     }
 }
 
+void destroy_map(Map* map) {
+    struct Ville* freed_cities[Hauteur * Largeur];
+    int freed_city_count = 0;
+
+    for (int y = 0; y < Hauteur; y++) {
+        for (int x = 0; x < Largeur; x++) {
+            struct Ville* city = map->Villes[y][x];
+            int already_freed = 0;
+
+            for (int i = 0; i < freed_city_count; i++) {
+                if (freed_cities[i] == city) {
+                    already_freed = 1;
+                    break;
+                }
+            }
+
+            if (city != NULL && !already_freed) {
+                freed_cities[freed_city_count++] = city;
+                free(city);
+            }
+            free(map->Unites[y][x]);
+        }
+    }
+    free(map);
+}

@@ -5,6 +5,9 @@
 #define Hauteur 10
 #define Largeur 10
 
+struct Unit;
+struct Ville;
+
 
 
 typedef enum Terrain {
@@ -27,8 +30,8 @@ typedef enum Ressource {
 typedef struct Map {
     Terrain TypeDeTerrain[Hauteur][Largeur];
     Ressource Ressources[Hauteur][Largeur];
-    Unit* Unites[Hauteur][Largeur]; //Refère à l'id des unités
-    Ville* Villes[Hauteur][Largeur]; //Réfère à l'id des villes (et camps barbares)
+    struct Unit* Unites[Hauteur][Largeur]; //Refère à l'id des unités
+    struct Ville* Villes[Hauteur][Largeur]; //Réfère à l'id des villes (et camps barbares)
 } Map;
 
 typedef struct Vecteur 
@@ -59,5 +62,7 @@ void print_vector(Vecteur* A);
 
 Vecteur*** generate_random_array(int hauteur, int largeur);
 void destroy_vector_array(Vecteur*** array, int hauteur, int largeur);
+
+void destroy_map(Map* map);
 
 #endif

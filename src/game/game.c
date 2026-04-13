@@ -5,6 +5,11 @@
 void game_init(Game* game) {
     game->tour = 1;
     game->status = 0; // en cours
+    game->nb_ville = 0;
+    game->science_totale = 0;
+    game->or_total = 0;
+    game->units = NULL;
+    game->villes = NULL;
 }
 
 void game_next_turn(Game* game) {

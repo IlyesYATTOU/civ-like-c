@@ -46,6 +46,22 @@ test_technologies: test_technologies.o list.o technologies.o
 	$(CC) $(CFLAGS) test_technologies.o list.o technologies.o $(LDFLAGS) -o test_technologies
 	./test_technologies
 
+test_cities.o: tests/test_cities.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_cities.c -o test_cities.o
+
+test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o
+	$(CC) $(CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o $(LDFLAGS) -o test_cities
+	./test_cities
+
+game.o: src/game/game.c
+	$(CC) $(CFLAGS) -c src/game/game.c -o game.o
+
+cities.o: src/game/cities.c
+	$(CC) $(CFLAGS) -c src/game/cities.c -o cities.o
+
+map.o: src/game/map.c
+	$(CC) $(CFLAGS) -c src/game/map.c -o map.o
+
 technologies.o: src/game/technologies.c
 	$(CC) $(CFLAGS) -c src/game/technologies.c -o technologies.o
 # Compilation des objets

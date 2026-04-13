@@ -25,7 +25,7 @@ int is_unlockable(Tech* tech){
     return(tech->status==1);
 }
 
-Tech* create_root(void){ //sortie: racine de l'arbre des technologies
+Tech* create_root(void){ 
     Tech* tech = malloc(sizeof(Tech));
     tech->cost = 0;
     tech->status = 0; //la racine est débloquée d'office
@@ -37,7 +37,7 @@ Tech* create_root(void){ //sortie: racine de l'arbre des technologies
 }
 
 
-Tech* create_tech(int cost, char* name, char* des, void (*f)(void)){ //sortie: pointeur vers la technologie créée
+Tech* create_tech(int cost, char* name, char* des, void (*f)(void)){
     Tech* tech = malloc(sizeof(Tech));
     if(tech == NULL){
         return NULL;
@@ -58,7 +58,7 @@ Tech* create_tech(int cost, char* name, char* des, void (*f)(void)){ //sortie: p
     return tech;
 }
 
-void print_tech(Tech* tech){ //affiche les informations d'une technologie, ainsi que les noms de ses fils
+void print_tech(Tech* tech){
     printf("Tech: %s\nDescription: %s\nCost: %d\nStatus: %d\n", tech->name, tech->description, tech->cost, tech->status);
     printf("Sons:\n");
     for(List* l = tech->sons; l != NULL; l = l->next){
@@ -72,12 +72,12 @@ void connect_to_root(Tech* tech, Tech* root){
     tech->status = 1; //les technologies connectées à la racine sont débloquées d'office
 }
 
-void add_dependency(Tech* father, Tech* son){ //ajoute une dépendance entre deux technologies, c'est à dire que la technologie 'son' ne peut être débloquée que si la technologie 'father' est débloquée
+void add_dependency(Tech* father, Tech* son){ 
     father->sons = create_list(father->sons, &son, sizeof(Tech*));
     son->status++;
 }
 
-void unlock_tech(Tech* tech){ //débloque une technologie, c'est à dire que son status passe de 1 à 0, et que les technologies qui en dépendent voient leur status décrémenté de 1 (ainsi, une technologie ne peut être débloquée que si toutes les technologies dont elle dépend sont débloquées)
+void unlock_tech(Tech* tech){ 
     if(current_tech != NULL && current_tech != tech && tech->status == 1){
         sci = sci / 2; //si une technologie est déjà sélectionnée, on perd la moitié de la science accumulée
         current_tech = tech;
@@ -100,11 +100,11 @@ void unlock_tech(Tech* tech){ //débloque une technologie, c'est à dire que son
     }
 }
 
-int is_unlocked(Tech* tech){ //sortie: 0 si la technologie est débloquée, 1 sinon
+int is_unlocked(Tech* tech){ 
     return tech->status == 0;
 }
 
-void free_list(List *list){ //libère la mémoire allouée pour une liste chainée de technologies
+void free_list(List *list){ 
     if(NULL==list){
         return;
     }
@@ -114,7 +114,7 @@ void free_list(List *list){ //libère la mémoire allouée pour une liste chain�
     free(list);
 }
 
-void free_tech(Tech* tech){ //libère la mémoire allouée pour une technologie
+void free_tech(Tech* tech){
     if(tech == NULL){
         return;
     }
@@ -125,13 +125,13 @@ void free_tech(Tech* tech){ //libère la mémoire allouée pour une technologie
 }
 
 
-void unlock_current_tech(void){ //débloque la technologie actuellement sélectionnée par le joueur, si elle n'est pas déjà débloquée et que le joueur a assez de science pour la débloquer
+void unlock_current_tech(void){
     if(current_tech != NULL){
         unlock_tech(current_tech);
     }
 }
 
-void free_from_root(Tech* root){//libère la mémoire allouée pour toutes les technologies de l'arbre des technologies, à partir de la racine
+void free_from_root(Tech* root){
     List* visited = NULL;
     List* to_visit = create_list(NULL, &root, sizeof(Tech*));
     while (to_visit != NULL){
@@ -154,6 +154,6 @@ void free_from_root(Tech* root){//libère la mémoire allouée pour toutes les t
 
 }
 
-int tech_victory(void){ //sortie: 1 si le joueur a gagné la partie, c'est à dire que toutes les technologies ont été débloquées, 0 sinon
+int tech_victory(void){
     return to_unlock == 0;
 }
