@@ -1,8 +1,12 @@
 #include "game.h"
+#include "building.h"
 
 void game_init(Game* game) {
     game->tour = 1;
     game->status = 0; // en cours
+    building_table[BUILDING_BIBLI].prerequis = ecriture;
+    building_table[BUILDING_MARCHE].prerequis = commerce;
+    building_table[BUILDING_MURAILLE].prerequis = maconnerie;
 }
 
 void game_next_turn(Game* game) {
@@ -25,23 +29,32 @@ void update_or(Game *game) {
     }
 }
 
+void destroy_ville(Ville *ville) {
+    free(ville->projets);
+    free(ville);
+}
 
 void update_population(Game *game) {
     for (int i=0;i < game->nb_ville;i++) {
         Ville *ville = &game->ville[i];
         ville->food_total += ville->food_tour;
-        int croissance = 5*ville->population;
+        int croissance = 20+10*ville->population;
         int famine = -5*ville->population;
         if (ville->food_total>=croissance) {
-            ville->population++; //A REVOIR
+            ville->population+=(int)((ville->food_tour)*ville->population)/100;
             ville->food_tour=0;
         }
         else if (ville->food_total<=famine) {
             if (ville->population>1) {
-                ville->population--; //A REVOIR
+                ville->population+=(int)((ville->food_tour)*ville->population)/100; //A REVOIR
+            }
+            else {
+                destroy_ville(ville);
+                return;
             }
             ville->food_tour=0;
         }
+        ville->hp = 10*ville->population;
     }
 }
 
