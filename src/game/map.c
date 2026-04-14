@@ -1,4 +1,5 @@
 #include "map.h"
+#include "game.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -241,6 +242,8 @@ void destroy_map(Map* map) {
 
             if (city != NULL && !already_freed) {
                 freed_cities[freed_city_count++] = city;
+                free(city->projet);
+                free(city->batiments);
                 free(city);
             }
             free(map->Unites[y][x]);

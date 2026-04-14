@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <stdbool.h>
 
 #include "../ressources/list.h"
 #include "cities.h"
@@ -8,13 +9,8 @@
 #include "deplacement.h"
 
 static void free_voisins_array(int** array, int nb) {
-    if (array == NULL) {
-        return;
-    }
-
-    for (int i = 0; i < nb; i++) {
-        free(array[i]);
-    }
+    if (array == NULL) return;
+    for (int i = 0; i < nb; i++) free(array[i]);
     free(array);
 }
 
@@ -25,7 +21,6 @@ int** create_voisins_array(int x, int y) {
     }
     int VoisinPaire[6][2] = {{-1,0},{-1,-1},{0,1},{1,0},{0,-1},{1,-1}};
     int VoisinImpaire[6][2] = {{-1,0},{-1,1},{0,1},{1,0},{0,-1},{1,1}};
-
     for (int i = 0; i < 6; i++) {
         if (x % 2 == 0) {
             array[i][0] = x + VoisinPaire[i][0];
@@ -40,12 +35,9 @@ int** create_voisins_array(int x, int y) {
 
 int** create_voisins_array2(int x, int y) {
     int** array = malloc(12 * sizeof(int*));
-    for (int i = 0; i < 12; i++) {
-        array[i] = malloc(2 * sizeof(int));
-    }
+    for (int i = 0; i < 12; i++) array[i] = malloc(2 * sizeof(int));
     int VoisinPaire2[12][2] = {{0,-2},{1,-2},{2,-1},{2,0},{2,1},{1,2},{0,2},{-1,2},{-2,1},{-2,0},{-2,-1},{-1,-2}};
     int VoisinImpaire2[12][2] = {{0,-2},{1,-1},{2,0},{1,1},{0,2},{-1,1},{-2,0},{-1,-1},{0,-2},{1,-2},{2,-1},{1,0}};
-
     for (int i = 0; i < 12; i++) {
         if (x % 2 == 0) {
             array[i][0] = x + VoisinPaire2[i][0];
@@ -59,6 +51,9 @@ int** create_voisins_array2(int x, int y) {
 }
 
 int city_create(Game* game, Map* map, int x, int y) {
+    if (x < 0 || x >= Hauteur || y < 0 || y >= Largeur) {
+        return 0; // La position est hors de la carte
+    }
     if (map->Villes[x][y] != NULL) {
         return 0; // Il y a déjà une ville à cette position
     }
@@ -66,6 +61,13 @@ int city_create(Game* game, Map* map, int x, int y) {
     if (unit == NULL || unit->ally == 0 || unit->type != Colon) {
         return 0; // Il n'y a pas de colon alliée à cette position
     }
+    for(List* l = game->villes; l != NULL; l = l->next) {
+        Ville* city = *(Ville**)l->data;
+        if (distanceHexa(city->x, city->y, x, y) <= 4) {
+            return 0; // Il y a déjà une ville trop proche
+        }
+    }
+
     Ville* new_city = malloc(sizeof(Ville));
     new_city->x = x;
     new_city->y = y;
@@ -79,10 +81,19 @@ int city_create(Game* game, Map* map, int x, int y) {
     new_city->hp = 100; // Valeur d'HP initiale pour une ville
     new_city->defense = 10; // Valeur de défense initiale pour une ville
     new_city->size = 1; // Taille initiale d'une ville
-    new_city->projets = NULL; // Pas de projets au moment de la création
+    new_city->entretien = 0; // Pas d'entretien au moment de la création
+    new_city->projet = NULL; // Pas de projets au moment de la création
+    Batiments* batiments = malloc(sizeof(Batiments));
+    batiments->caserne = false;
+    batiments->grenier = false;
+    batiments->atelier = false;
+    batiments->biblioteque = false;
+    batiments->marche = false;
+    batiments->muraille = false;
+    new_city->batiments = batiments;
     game->villes = create_list(game->villes, &new_city, sizeof(Ville*));
     game->nb_ville++;
-    map->Villes[x][y] = new_city; // Place la ville sur la carte
+    city_add_tile(new_city, x, y, map, game); // Associe la ville à sa propre case
     map->Unites[x][y] = NULL; // Assure qu'il n'y a pas d'unité sur la case de la ville
     return 1; // Succès de la création de la ville
 }
@@ -107,8 +118,9 @@ void city_destroy(Game* game, Map* map, Ville* city) {
     city_remove_multiple_tiles(city,  map, 6, voisins); // Retire les cases entourant la ville de la ville
     city_remove_multiple_tiles(city, map, 12, voisins2); // Retire les cases entourant les cases entourant la ville de la ville
     city_remove_tile(city, city->x, city->y, map); //retire la ville de sa propre case
-    free(city->projets); // Libère la mémoire allouée pour les projets de la ville
-    remove_from_list(game->villes, city, sizeof(Ville*)); // Retire la ville de la liste des villes du jeu
+    free(city->projet); // Libère la mémoire allouée pour les projets de la ville
+    free(city->batiments); // Libère la mémoire allouée pour les bâtiments de la ville
+    game->villes = remove_from_list(game->villes, &city, sizeof(Ville*)); // Retire la ville de la liste des villes du jeu
     free(city); // Libère la mémoire allouée pour la ville elle-même
     free_voisins_array(voisins, 6);
     free_voisins_array(voisins2, 12);
@@ -129,6 +141,7 @@ int city_is_destroyed(Ville* city) {
 
 void city_attack(Game* game, Map* map, Ville* city, int damage) {
     city->hp -= damage;
+    city->is_attacked = true; // Marque la ville comme ayant été attaquée ce tour-ci
     if (city_is_destroyed(city)) {
         city_destroy(game, map, city);
     }
@@ -231,7 +244,6 @@ void city_update_size(Ville* city, Map* map, Game* game) {
     int size = city->size;
     int pop = city->population;
     int** voisins = create_voisins_array(city->x, city->y); //récupère les cases entourant la ville
-
     int** voisins2 = create_voisins_array2(city->x, city->y); //récupère les cases entourant les cases entourant la ville
     if(pop < 10){
         if(size == 2){
@@ -263,12 +275,12 @@ void city_update_size(Ville* city, Map* map, Game* game) {
         city->size = 3;
     }
     free_voisins_array(voisins, 6); // Libère la mémoire allouée pour les voisins
-    free_voisins_array(voisins2, 12); // Libère la mémoire allouée pour les voisins2
+    free_voisins_array(voisins2, 12);
 }
 
 void city_update_all_sizes(Game* game, Map* map) {
     for(List* l = game->villes; l != NULL; l = l->next){
-        Ville* city = (Ville*)l->data;
+        Ville* city = *(Ville**)l->data;
         city_update_size(city, map, game);
     }
 }
@@ -276,23 +288,149 @@ void city_update_all_sizes(Game* game, Map* map) {
 void city_update_population(Game* game, Map* map, Ville* city) {
     city->food_total += city->food_tour - 2*city->population; //la nourriture nécessaire pour nourrir la population est de 2 par habitant
     int croissance = 20 + 10*city->population;
+    if(city->batiments->grenier) croissance /= 1.5; // Un grenier augmente la croissance de la ville
     if(city->food_total >= croissance) {
         city->population++;
         city->food_total = 0;
     }
     else if (city->food_total <= 0) {
-        if (city->population > 1) {
-            city->population--;
-        }
-        else {
-            city_destroy(game, map, city); // La ville est détruite si la population tombe à 0
-        }
+        if (city->population > 1) city->population--;
+        else city_destroy(game, map, city); // La ville est détruite si la population tombe à 0
     }
 }
 
 void city_update_all_populations(Game* game, Map* map) {
     for(List* l = game->villes; l != NULL; l = l->next){
-        Ville* city = (Ville*)l->data;
+        Ville* city = *(Ville**)l->data;
         city_update_population(game, map, city);
+    }
+}
+
+void city_add_project(Ville* city, Projet_type type) {
+    if (city == NULL) return; // La ville n'existe pas
+    int cout;
+    int entretien;
+    switch (type) {
+    case Projet_Colon:
+        cout = 50;
+        entretien = 0;
+        break;
+    case Projet_Guerrier:
+        cout = 70;
+        entretien = 1;
+        break;
+    case Projet_Grenier:
+        if (city->batiments->grenier) return; // La ville a déjà un grenier
+        cout = 30;
+        entretien = 1;
+        break;
+    case Projet_Atelier:
+        if (city->batiments->atelier) return; // La ville a déjà un atelier
+        cout = 40;
+        entretien = 1;
+        break;
+    case Projet_Biblioteque:
+        if (city->batiments->biblioteque) return; // La ville a déjà une bibliothèque
+        cout = 50;
+        entretien = 1;
+        break;
+    case Projet_Marche:
+        if (city->batiments->marche) return; // La ville a déjà un marché
+        cout = 40;
+        entretien = 1;
+        break;
+    case Projet_Caserne:
+        if (city->batiments->caserne) return; // La ville a déjà une caserne
+        cout = 60;
+        entretien = 2;
+        break;
+    case Projet_Muraille:
+        if (city->batiments->muraille) return; // La ville a déjà une muraille
+        cout = 80;
+        entretien = 2;
+        break;
+    default:
+        break;
+    }
+    if (city->projet != NULL) {
+        free(city->projet); // Libère la mémoire allouée pour le projet précédent
+    }
+    city->projet = malloc(sizeof(Projet)); // Alloue de la mémoire pour le nouveau projet
+    city->projet->type = type;
+    city->projet->cout = cout;
+    city->projet->entretien = entretien;
+}
+
+void city_complete_project(Game* game, Map* map, Ville* city) {
+    if (city == NULL || city->projet == NULL) return; // La ville ou le projet n'existe pas
+    if (city->production < city->projet->cout) return; // La ville n'a pas encore produit assez pour compléter le projet
+    city->production -= city->projet->cout; // Déduit le coût du projet de la production de la ville
+    city->or_tour += city->projet->entretien; // Ajoute l'entretien du projet à l'or consommé par la ville chaque tour
+    switch (city->projet->type) {
+    case Projet_Colon:
+
+        // Crée un nouveau colon dans la ville
+        break;
+    case Projet_Guerrier:
+        city->entretien -= 1;
+        // Crée un nouveau guerrier dans la ville
+        break;
+    case Projet_Grenier:
+        city->batiments->grenier = true;
+        break;
+    case Projet_Atelier:
+        city->batiments->atelier = true;
+        break;
+    case Projet_Biblioteque:
+        city->batiments->biblioteque = true;
+        // Augmente la production de science de la ville
+        break;
+    case Projet_Marche:
+        city->batiments->marche = true;
+        // Augmente la production d'or de la ville
+        break;
+    case Projet_Caserne:
+        city->batiments->caserne = true;
+        // Permet de créer des unités militaires dans la ville
+        break;
+    case Projet_Muraille:
+        city->batiments->muraille = true;
+        city->defense *= 2;
+        // Augmente les points de défense de la ville
+        break;
+    default:
+        break;
+    }
+    city->entretien += city->projet->entretien; // Ajoute l'entretien du projet à l'entretien total de la ville
+    free(city->projet); // Libère la mémoire allouée pour le projet une fois qu'il est complété
+    city->projet = NULL; // Réinitialise le projet de la ville
+}
+
+
+void city_update_defense(Ville* city) {
+    if (city == NULL) return; // La ville n'existe pas
+    city->defense = 10*city->population;
+    if (city->batiments->muraille) city->defense *= 2;
+    if (city->hp > city->defense) city->hp = city->defense;
+}
+
+void city_update_all_defenses(Game* game) {
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* city = *(Ville**)l->data;
+        city_update_defense(city);
+    }
+}
+
+void city_update_health(Ville* city) {
+    if (city == NULL) return; // La ville n'existe pas
+    if (city->hp > city->defense) city->hp = city->defense;
+    if (!city->is_attacked) city->hp += city->defense / 2;
+    else city->is_attacked = false;
+}
+
+void city_update_all_healths(Game* game) {
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* city = *(Ville**)l->data;
+        city_update_health(city);
     }
 }

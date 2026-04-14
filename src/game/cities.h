@@ -6,8 +6,8 @@
 /** @brief Crée une nouvelle ville sur la carte
  *  @param game Le jeu
  *  @param map La carte
- *  @param x La position x de la ville
- *  @param y La position y de la ville
+ *  @param x L'abscisse x du centre de la ville
+ *  @param y L'ordonnée y du centre de la ville
  *  @return 1 si la ville a été créée avec succès, 0 sinon
  */
 int city_create(Game* game, Map* map, int x, int y);
@@ -23,8 +23,8 @@ int city_is_older(Ville* city1, Ville* city2, Game* game);
 
 /** @brief Récupère une ville par sa position
  *  @param map La carte
- *  @param x L'abscisse x de la ville
- *  @param y L'ordonnée y de la ville
+ *  @param x L'abscisse x du centre de la tuile
+ *  @param y L'ordonnée y du centre de la tuile
  *  @return Un pointeur vers la ville trouvée, ou NULL si aucune ville n'est présente à cette position
  */
 Ville* city_get_by_position(Map* map, int x, int y);
@@ -119,5 +119,44 @@ void city_update_population(Game* game, Map* map, Ville* city);
  *  @param map La carte
 */
 void city_update_all_sizes(Game* game, Map* map);
+
+/** @brief Met à jour la population de toutes les villes
+ *  @param game Le jeu
+ *  @param map La carte
+ */
+void city_update_all_populations(Game* game, Map* map);
+
+/** @brief Ajoute un projet à une ville
+ *  @param city La ville à laquelle ajouter le projet
+ *  @param type Le type de projet à ajouter
+ */
+void city_add_project(Ville* city, Projet_type type);
+
+/** @brief Termine un projet d'une ville
+ *  @param game Le jeu
+ *  @param map La carte
+ *  @param city La ville dont le projet doit être terminé
+ */
+void city_complete_project(Game* game, Map* map, Ville* city);
+
+/** @brief Met à jour la défense d'une ville en fonction de sa population et de ses bâtiments
+ *  @param city La ville à mettre à jour
+ */
+void city_update_defense(Ville* city);
+
+/** @brief Met à jour la défense de toutes les villes
+ *  @param game Le jeu
+ */
+void city_update_all_defenses(Game* game);
+
+/** @brief Met à jour la santé d'une ville en fonction de sa défense et de son statut d'attaque
+ *  @param city La ville à mettre à jour
+ */
+void city_update_health(Ville* city);
+
+/** @brief Met à jour la santé de toutes les villes
+ *  @param game Le jeu
+ */
+void city_update_all_healths(Game* game);
  
 #endif // CITIES_H
