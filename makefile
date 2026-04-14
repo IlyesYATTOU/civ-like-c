@@ -16,8 +16,8 @@ SRC = src/main.c \
       src/game/client/input.c \
       src/game/client/ncurses_init.c \
       src/game/client/render/camera.c\
-	  src/game/client/gamestate.c
-
+      src/game/client/gamestate.c\
+      src/game/client/render/deplacement.c
 
 GAME_SRC = src/game/game.c \
            src/game/map.c \

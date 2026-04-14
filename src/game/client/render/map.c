@@ -22,7 +22,7 @@ void DrawMap(Map* map) {
             if (sx > MAP_WIDTH || sy > MAP_HEIGHT) continue;
 
             int style = terrain_style(map->cases[y][x].TypeDeTerrain);
-            DrawHex(sx, sy, style, map->cases[y][x].TypeDeTerrain, false, Plaine, false);
+            DrawHex(sx, sy, style, map->cases[y][x].TypeDeTerrain, 0, Plaine, false);
         }
     }
 }
@@ -35,6 +35,6 @@ void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above) {
     if (screen_x > MAP_WIDTH || screen_y > MAP_HEIGHT) return;
 
     int style = terrain_style(t); 
-    DrawHex(screen_x, screen_y, style, t, true, t_above, has_above);
+    DrawHex(screen_x, screen_y, style, t, COLOR_PAIR(COLOR_PAIR_CURSOR), t_above, has_above);
 }
 

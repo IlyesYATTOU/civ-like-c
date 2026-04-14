@@ -125,7 +125,7 @@ void DrawUnitUI(int x, int y, Map* map) {
     int filled = (hp * bar_width) / max_hp;
 
     for (int i = 0; i < bar_width; i++) {
-        if (i < filled) {
+        if (i < filled -1) {
             wattron(unit_win, COLOR_PAIR(COLOR_GREEN));
             mvwprintw(unit_win, 3, i + 1, "█");
             wattroff(unit_win, COLOR_PAIR(COLOR_GREEN));
@@ -151,6 +151,17 @@ void DrawUnitUI(int x, int y, Map* map) {
 
     wnoutrefresh(unit_win);
 }
+
+void DrawMoveOverlay(int x, int y, Map* map) {
+    if (currentState != STATE_MOVE)
+        return;
+    Unit* u = map->cases[y][x].unit;
+    if (u == NULL) return;
+
+    
+}
+
+
 
 void DrawTechTree(Tech* root) {
     (void)root;

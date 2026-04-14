@@ -19,10 +19,11 @@ static inline void draw_str(int sy, int sx, int dx, int dy, const char* str) {
     }
 }
 
-void DrawHex(int sx, int sy, int style, Terrain t, bool is_cursor, Terrain t_above, bool has_above) {
+void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_above, bool has_above) {
     TerrainPatterns p = get_terrain_patterns(t);
 
-    int border_style = is_cursor ? (COLOR_PAIR(COLOR_PAIR_CURSOR) | A_BOLD) : 0;
+    int border_style = border_color ? (border_color | A_BOLD) : 0;
+    bool is_cursor = border_color != 0;
 
     if (HEX_W == 4 && HEX_H == 3) {
 

@@ -32,9 +32,13 @@ int distanceHexa(int x1, int y1, int x2, int y2) {
     return (dx + dy + dz) / 2;
 }
 
-int DeplacementValide(Map* map, int x, int y) {
+int DeplacementValide(Map* map, int x, int y, int xDest, int yDest) {
     if (x < 0 || x >= Hauteur || y < 0 || y >= Largeur) return 0;
     if (map->cases[y][x].TypeDeTerrain == Eau) return 0;
+
+    if (map->cases[y][x].unit != NULL && !(x == xDest && y == yDest)) {
+        return 0;
+    }
     return 1;
 }
 
@@ -88,7 +92,76 @@ Noeux* MinOpenList() {
     return min;
 }
 
-void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue) {
+int GetAccessibleCases(Map* map, int startX, int startY, int PMmax, CaseAccessible* list) {
+    if (!DeplacementValide(map, startX, startY, startX, startY)) return 0;
+
+    int compte = 0;
+    OpenListCompteur = 0;
+
+    for (int i = 0; i < Hauteur; i++) {
+        for (int j = 0; j < Largeur; j++) {
+            Nodes[i][j].x = i;
+            Nodes[i][j].y = j;
+            Nodes[i][j].g = 999999;
+            Nodes[i][j].f = 999999;
+            Nodes[i][j].parent = NULL;
+            ClosedList[i][j] = 0;
+        }
+    }
+
+    Noeux* start = &Nodes[startX][startY];
+    start->g = 0;
+    start->f = 0;
+
+    AjouterOpenList(start);
+
+    while (OpenListCompteur > 0) {
+        Noeux* current = MinOpenList();
+
+        if (ClosedList[current->x][current->y]) continue;
+        ClosedList[current->x][current->y] = 1;
+
+        if (current->x != startX || current->y != startY) {
+            list[compte].x = current->x;
+            list[compte].y = current->y;
+            list[compte].pmRestant = PMmax - current->g;
+            compte++;
+        }
+
+        if ((current->x != startX || current->y != startY) && map->cases[current->y][current->x].unit != NULL) {
+            continue;
+        }
+
+        int voisins[6][2];
+        GetVoisins(current->x, current->y, voisins);
+
+        for (int i = 0; i < 6; i++) {
+            int x = voisins[i][0];
+            int y = voisins[i][1];
+
+            if (!DeplacementValide(map, x, y, x, y)) continue;
+            if (ClosedList[x][y]) continue;
+
+            int cout = CoutTerrain(map->cases[y][x].TypeDeTerrain);
+            int tentative_g = current->g + cout;
+
+            if (tentative_g > PMmax) continue;
+
+            Noeux* voisin = &Nodes[x][y];
+
+            if (tentative_g < voisin->g) {
+                voisin->g = tentative_g;
+                voisin->f = tentative_g; 
+                voisin->parent = current;
+                AjouterOpenList(voisin);
+            }
+        }
+    }
+
+    return compte;
+}
+
+void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax) {
     int voisins[6][2];
     GetVoisins(noeux->x, noeux->y, voisins);
 
@@ -96,12 +169,14 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue) {
         int x = voisins[i][0];
         int y = voisins[i][1];
 
-        if (!DeplacementValide(map, x, y)) continue;
+        if (!DeplacementValide(map, x, y, Xvoulue, Yvoulue)) continue;
         if (ClosedList[x][y]) continue;
 
         Noeux* voisin = &Nodes[x][y];
 
         int tentative_g = noeux->g + CoutTerrain(map->cases[x][y].TypeDeTerrain);
+
+        if (tentative_g > PMmax) continue; // Les PM c'est important !
 
         if (tentative_g < voisin->g) {
             voisin->g = tentative_g;
@@ -114,8 +189,8 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue) {
     }
 }
 
-Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue) {
-    if (!DeplacementValide(map, xStart, yStart) || !DeplacementValide(map, xVoulue, yVoulue)) {
+Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax) {
+    if (!DeplacementValide(map, xStart, yStart, xVoulue, yVoulue) || !DeplacementValide(map, xVoulue, yVoulue, xVoulue, yVoulue)) {
         return NULL;
     }
 
@@ -151,7 +226,7 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue) {
 
         ClosedList[current->x][current->y] = 1;
 
-        ExploVoisins(map, current, xVoulue, yVoulue);
+        ExploVoisins(map, current, xVoulue, yVoulue, PMmax);
     }
 
     return NULL;

@@ -30,10 +30,24 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
 
             case '\n':
             case KEY_ENTER:
+            
                 if (map->cases[*CurseurY][*CurseurX].unit != NULL) {
                     currentState = STATE_UNIT_MENU;
                     UnitMenuSelection = 0;
+                    AdjustHexZoom(1); 
+                    CameraCenter(*CurseurX, *CurseurY);
                 }
+                break;
+
+            case '+':
+            case '=':
+                AdjustHexZoom(1);
+                CameraCenter(*CurseurX, *CurseurY);
+                break;
+            case '-':
+            case '_':
+                AdjustHexZoom(-1);
+                CameraCenter(*CurseurX, *CurseurY);
                 break;
 
             case 'q':

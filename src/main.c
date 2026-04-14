@@ -3,6 +3,7 @@
 
 #include "game/map.h"
 #include "game/client/render.h"
+#include "game/client/render/deplacement.h"
 #include "game/client/input.h"
 #include "game/client/ncurses_init.h"
 #include "game/client/render/camera.h"
@@ -23,6 +24,10 @@ void render_frame(Map *map, int x, int y, Tech* root, Game* game) {
     bool has_above_hex = (y >= 2);
     Terrain t_above = has_above_hex ? map->cases[y - 2][x].TypeDeTerrain : Plaine;
 
+    if (map->cases[y][x].unit != NULL) {
+        HighlightAccessibleCases(map, x, y, map->cases[y][x].unit->move_points);
+    }
+    
     draw_cursor(x, y, map->cases[y][x].TypeDeTerrain, t_above, has_above_hex);
 
     wnoutrefresh(map_win); // Prépare l'affichage de map_win par dessus
