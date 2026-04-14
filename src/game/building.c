@@ -1,5 +1,6 @@
 #include "building.h"
 #include "technologies.h"
+#include <stdio.h>
 
 extern Tech *tech_ecriture;
 extern Tech *tech_commerce;

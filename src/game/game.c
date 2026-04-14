@@ -2,13 +2,16 @@
 #include "map.h"
 #include "deplacement.h"
 #include "building.h"
+#include "technologies.h"
+#include "unit.h"
 
 void game_init(Game* game) {
     game->tour = 1;
     game->status = 0; // en cours
-    building_table[BUILDING_BIBLI].prerequis = ecriture;
-    building_table[BUILDING_MARCHE].prerequis = commerce;
-    building_table[BUILDING_MURAILLE].prerequis = maconnerie;
+    //building_table[BUILDING_BIBLI].prerequis = ecriture;
+    //building_table[BUILDING_MARCHE].prerequis = commerce;
+    //building_table[BUILDING_MURAILLE].prerequis = maconnerie;
+    //unit_table[UNIT_GUERRIER].prerequis = artisanat;
 }
 
 void game_next_turn(Game* game) {
@@ -78,7 +81,6 @@ void update_production_ville(Game *game) {
     }
 }
 
-<<<<<<< HEAD
 int is_city_around(Map* map, int x, int y, int rayon)
 {
     if (map->cases[x][y].ville != NULL)
@@ -137,7 +139,6 @@ int** get_all_free_case(Map* map)
     return result;
 }
 
-=======
 void update_science(Game *game) {
     for (int i=0;i < game->nb_ville;i++) {
         game->science_totale += game->ville[i].science_tour;
@@ -163,4 +164,3 @@ void reset_unit_move(Game *game) {
         game->units[i].points = game->units[i].max_points;
     }
 }
->>>>>>> Gestion_tours
