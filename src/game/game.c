@@ -74,7 +74,7 @@ void update_production_ville(Game *game) {
         proj->production_totale += ville->production_tour;
         int cout = 100; /////A REVOOOIIIIRRRRR
         if (proj ->production_totale >= cout) {
-            construction(game, proj->proj_id);
+            //construction(game, proj->proj_id);
             proj->production_totale=0;
             ville -> current_projet =-1;
         }

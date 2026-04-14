@@ -1,18 +1,6 @@
 #ifndef GAME_H
 #define GAME_H
 
-typedef struct Game {
-    int tour; //numero du tour
-    int status; //0: en cours, 1: victoire, 2: defaite
-    int nb_ville;
-    int science_totale;
-    int or_total;
-    Unit *units;
-    Ville *ville;
-    int nb_unit;
-    int *tech_progress;
-    int current_tech_id;
-} Game; 
 
 typedef struct Projet{
     int proj_id;
@@ -46,14 +34,16 @@ typedef struct Ville{
 } Ville;
 
 typedef struct Game {
-    int tour;
+    int tour; //numero du tour
     int status; //0: en cours, 1: victoire, 2: defaite
     int nb_ville;
     int science_totale;
     int or_total;
     Unit *units;
     Ville *ville;
-
+    int nb_unit;
+    int *tech_progress;
+    int current_tech_id;
 } Game; 
 
 void game_init(Game* game);
