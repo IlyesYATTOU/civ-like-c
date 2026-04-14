@@ -10,6 +10,7 @@ int ClosedList[Hauteur][Largeur];
 int Chemin[Hauteur][Largeur];
 
 
+
 int distanceHexa(int x1, int y1, int x2, int y2) {
     int col1 = y1;
     int row1 = x1;
@@ -239,17 +240,16 @@ void MarquerChemin(Noeux* goal) {
     }
 }
 
-void AfficherChemin(Noeux* noeux) {
-    if (noeux == NULL) {
-        printf("Aucun chemin trouvé.\n");
-        return;
-    }
-    printf("Chemin trouvé :\n");
+
+int ReturnChemin(Noeux* noeux, Point path[]) {// on se rapelle que le chemin donne est a l'envers
+    int count = 0;
     while (noeux != NULL) {
-        printf("(%d, %d) -> ", noeux->x, noeux->y);
+        path[count].x = noeux->x;
+        path[count].y = noeux->y;
         noeux = noeux->parent;
+        count++;
     }
-    printf("Destination atteinte.\n");
+    return count;
 }
 
 void PrintMapChemin(Map* map) {

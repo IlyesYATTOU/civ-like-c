@@ -3,6 +3,10 @@
 
 #include "map.h"
 
+typedef struct {
+    int x, y;
+} Point;
+
 typedef struct Noeux { //Noeud pour A* qui contient les coordonnées, les coûts g, h, f et un pointeur vers le parent
     int x, y;
     int g, h, f;
@@ -39,7 +43,7 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax);
 Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax);
 
 //marquage
-void MarquerChemin(Noeux* goal);
+int ReturnChemin(Noeux* goal, Point path[]); // Remplit le tableau path avec les coordonnées du chemin trouvé, retourne le nombre de points dans le chemin
 void PrintMapChemin(Map* map);
 void AfficherChemin(Noeux* noeux);
 

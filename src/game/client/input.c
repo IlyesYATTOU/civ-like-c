@@ -4,6 +4,7 @@
 #include "render/camera.h"
 #include "render.h"
 #include "gamestate.h"
+#include "../deplacement.h"
 
 int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
 
@@ -34,6 +35,8 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
                 if (map->cases[*CurseurY][*CurseurX].unit != NULL) {
                     currentState = STATE_UNIT_MENU;
                     UnitMenuSelection = 0;
+                    selectedUnitX = *CurseurX;
+                    selectedUnitY = *CurseurY;
                     AdjustHexZoom(1); 
                     CameraCenter(*CurseurX, *CurseurY);
                 }
@@ -81,35 +84,77 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
         }
         break;
 
-    case STATE_MOVE:
+    case STATE_MOVE: {
+        if (selectedUnitX == -1 || selectedUnitY == -1 || map->cases[selectedUnitY][selectedUnitX].unit == NULL) {
+            currentState = STATE_MAP;
+            break;
+        }
+        
+        Unit* selectedUnit = map->cases[selectedUnitY][selectedUnitX].unit;
+        int startX = selectedUnit->x;
+        int startY = selectedUnit->y;
+        
         switch (ch) {
 
             case KEY_LEFT:
                 if (*CurseurX > 0) (*CurseurX)--;
+                DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
                 break;
 
             case KEY_RIGHT:
                 if (*CurseurX < Largeur - 1) (*CurseurX)++;
+                DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
                 break;
 
             case KEY_UP:
                 if (*CurseurY > 0) (*CurseurY)--;
+                DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
                 break;
 
             case KEY_DOWN:
                 if (*CurseurY < Hauteur - 1) (*CurseurY)++;
+                DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
                 break;
 
             case '\n':
+            case '\r':
             case KEY_ENTER:
-                currentState = STATE_MAP;
+                if (DeplacementValide(map, startX, startY, *CurseurX, *CurseurY)) {
+                    CaseAccessible list[Hauteur * Largeur];
+                    int nb = GetAccessibleCases(map, startX, startY, selectedUnit->move_points, list);
+                    int valid = 0;
+                    int pmRestants = 0;
+
+                    for (int i = 0; i < nb; i++) {
+                        if (list[i].x == *CurseurX && list[i].y == *CurseurY) {
+                            valid = 1;
+                            pmRestants = list[i].pmRestant;
+                            break;
+                        }
+                    }
+
+                    if (valid || (startX == *CurseurX && startY == *CurseurY)) {
+                        map->cases[selectedUnitY][selectedUnitX].unit = NULL;
+                        selectedUnit->x = *CurseurX;
+                        selectedUnit->y = *CurseurY;
+                        selectedUnit->move_points = pmRestants;
+                        map->cases[*CurseurY][*CurseurX].unit = selectedUnit;
+                        
+                        selectedUnitX = -1;
+                        selectedUnitY = -1;
+                        currentState = STATE_MAP;
+                    }
+                }
                 break;
 
             case 27:
                 currentState = STATE_UNIT_MENU;
+                *CurseurX = selectedUnitX;
+                *CurseurY = selectedUnitY;
                 break;
         }
         break;
+    }
 
     case STATE_ATTACK:
         switch (ch) {

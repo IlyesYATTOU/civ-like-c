@@ -7,6 +7,7 @@
 #include "game/client/input.h"
 #include "game/client/ncurses_init.h"
 #include "game/client/render/camera.h"
+#include "game/client/gamestate.h"
 #include "game/technologies.h"
 #include "game/game.h"
 
@@ -24,7 +25,11 @@ void render_frame(Map *map, int x, int y, Tech* root, Game* game) {
     bool has_above_hex = (y >= 2);
     Terrain t_above = has_above_hex ? map->cases[y - 2][x].TypeDeTerrain : Plaine;
 
-    if (map->cases[y][x].unit != NULL) {
+    if (currentState == STATE_MOVE || currentState == STATE_UNIT_MENU) {
+        if (selectedUnitY != -1 && selectedUnitX != -1 && map->cases[selectedUnitY][selectedUnitX].unit != NULL) {
+            HighlightAccessibleCases(map, selectedUnitX, selectedUnitY, map->cases[selectedUnitY][selectedUnitX].unit->move_points);
+        }
+    } else if (map->cases[y][x].unit != NULL) {
         HighlightAccessibleCases(map, x, y, map->cases[y][x].unit->move_points);
     }
     
@@ -82,6 +87,8 @@ void placecityunit(Map* map, Game* game) {
                     u->defense = UNIT_DATA_DICT[u->type].defense;
                     u->move_points = UNIT_DATA_DICT[u->type].move_points;
                     u->ally = (rand() % 2 == 0) ? 1 : 0; // Parfois allié, parfois ennemi
+                    u->x = x;
+                    u->y = y;
                     map->cases[y][x].unit = u;
                     cur_unit++;
                 }

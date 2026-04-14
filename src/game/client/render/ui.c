@@ -4,6 +4,7 @@
 #include "../../technologies.h"
 #include "../../game.h"
 #include "../gamestate.h"
+#include "../../deplacement.h"
 
 WINDOW *top_ui = NULL; // Fenêtre pour la zone de l'interface utilisateur en haut de l'écran NULL indique que la fenêtre n'est pas encore créée.
 WINDOW *right_ui = NULL;
@@ -152,13 +153,22 @@ void DrawUnitUI(int x, int y, Map* map) {
     wnoutrefresh(unit_win);
 }
 
-void DrawMoveOverlay(int x, int y, Map* map) {
+void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map) {
     if (currentState != STATE_MOVE)
         return;
     Unit* u = map->cases[y][x].unit;
     if (u == NULL) return;
-
-    
+    Noeux* path = AStar(map, x, y, xvoulu, yvoulu, u->move_points);
+    if (path == NULL) return;
+    Point resultpath[Hauteur*Largeur];
+    int len = ReturnChemin(path, resultpath);
+    for (int i = 0; i < len; i++) {
+        int x = resultpath[i].x;
+        int y = resultpath[i].y;
+        wattron(map_win, COLOR_PAIR(COLOR_PAIR_CURSOR));
+        mvwaddch(map_win, HexaEcranY(y) + HEX_H/2, HexaEcranX(x,y) + HEX_W/2, '-');
+        wattron(map_win, COLOR_PAIR(COLOR_PAIR_CURSOR));
+    }
 }
 
 

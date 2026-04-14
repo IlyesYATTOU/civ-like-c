@@ -34,6 +34,7 @@ typedef struct Unit{
     int defense;
     int ally; // 0 ou 1
     int move_points; // Points de mouvement restants
+    int x, y; // Position sur la carte
 } Unit;
 
 typedef struct Ville{

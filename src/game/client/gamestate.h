@@ -10,5 +10,7 @@ typedef enum {
 
 extern GameState currentState;
 extern int UnitMenuSelection;
+extern int selectedUnitX;
+extern int selectedUnitY;
 
 #endif
