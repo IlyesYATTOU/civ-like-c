@@ -27,7 +27,7 @@ $(NAME): $(OBJ)
 
 # Compilation des tests
 test: $(GAME_OBJ) tests/test_deplacement.c
-	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_deplacement.c $(LDFLAGS) -o $(TEST_NAME)
+	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_map.c $(LDFLAGS) -o $(TEST_NAME)
 
 list.o: src/ressources/list.c
 	$(CC) $(CFLAGS) -c src/ressources/list.c -o list.o

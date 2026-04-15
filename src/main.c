@@ -20,12 +20,12 @@ int main(void) {
     Map *test = malloc(sizeof(Map));
     if (!test) return 1;
 
-    generate_map(test);
+    generate_map(test, 0);
 
 
-    test->TypeDeTerrain[0][1] = Montagne;
-    test->TypeDeTerrain[0][5] = Montagne;
-    test->TypeDeTerrain[1][5] = Montagne;
+    test->cases[0][1].TypeDeTerrain = Montagne;
+    test->cases[0][5].TypeDeTerrain = Montagne;
+    test->cases[1][5].TypeDeTerrain = Montagne;
 
     print_map(test);
     printf("\n\n");
