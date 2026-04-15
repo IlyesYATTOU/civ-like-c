@@ -50,11 +50,28 @@ int** create_voisins_array2(int x, int y) {
     return array;
 }
 
+int** create_voisins_array3(int x, int y) {
+    int** array = malloc(18 * sizeof(int*));
+    for (int i = 0; i < 18; i++) array[i] = malloc(2 * sizeof(int));
+    int VoisinPaire3[18][2] = {{-1,-2},{0,-2},{1,-2},{2,-1},{3,0},{3,1},{3,2},{2,3},{1,3},{0,3},{-1,3},{-2,2},{-3,1},{-3,0},{-3,-1},{-2,-2},{-1,-3},{0,-3},{1,-3}};
+    int VoisinImpaire3[18][2] = {{-1,-2},{0,-2},{1,-1},{2,0},{3,0},{4,0},{4,1},{4,2},{4,3},{3,4},{2,4},{1,4},{0,4},{-1,4},{-2,3},{-3,2},{-4,1},{-4,0},{-4,-1}};
+    for (int i = 0; i < 18; i++) {
+        if (x % 2 == 0) {
+            array[i][0] = x + VoisinPaire3[i][0];
+            array[i][1] = y + VoisinPaire3[i][1];
+        } else {
+            array[i][0] = x + VoisinImpaire3[i][0];
+            array[i][1] = y + VoisinImpaire3[i][1];
+        }
+    }
+    return array;
+}
+
 int city_create(Game* game, Map* map, int x, int y) {
     if (x < 0 || x >= Hauteur || y < 0 || y >= Largeur) {
         return 0; // La position est hors de la carte
     }
-    if (map->Villes[x][y] != NULL) {
+    if (map->Villes[x][y] != NULL || map->TypeDeTerrain[x][y] == Eau) {
         return 0; // Il y a déjà une ville à cette position
     }
     Unit* unit = map->Unites[x][y];
@@ -63,7 +80,7 @@ int city_create(Game* game, Map* map, int x, int y) {
     }
     for(List* l = game->villes; l != NULL; l = l->next) {
         Ville* city = *(Ville**)l->data;
-        if (distanceHexa(city->x, city->y, x, y) <= 4) {
+        if (distanceHexa(city->x, city->y, x, y) < 4) {
             return 0; // Il y a déjà une ville trop proche
         }
     }
@@ -94,7 +111,10 @@ int city_create(Game* game, Map* map, int x, int y) {
     game->villes = create_list(game->villes, &new_city, sizeof(Ville*));
     game->nb_ville++;
     city_add_tile(new_city, x, y, map, game); // Associe la ville à sa propre case
+    int** voisins = create_voisins_array(x, y);
+    city_add_multiple_tiles(new_city, map, 6, voisins, game); // Associe la ville aux cases entourant la ville
     map->Unites[x][y] = NULL; // Assure qu'il n'y a pas d'unité sur la case de la ville
+    free_voisins_array(voisins, 6); // Libère la mémoire allouée pour les voisins
     return 1; // Succès de la création de la ville
 }
 
@@ -115,8 +135,10 @@ void city_destroy(Game* game, Map* map, Ville* city) {
     if (city == NULL) return;
     int** voisins = create_voisins_array(city->x, city->y);
     int** voisins2 = create_voisins_array2(city->x, city->y);
+    int** voisins3 = create_voisins_array3(city->x, city->y);
     city_remove_multiple_tiles(city,  map, 6, voisins); // Retire les cases entourant la ville de la ville
     city_remove_multiple_tiles(city, map, 12, voisins2); // Retire les cases entourant les cases entourant la ville de la ville
+    city_remove_multiple_tiles(city, map, 18, voisins3); // Retire les cases entourant les cases entourant les cases entourant la ville de la ville
     city_remove_tile(city, city->x, city->y, map); //retire la ville de sa propre case
     free(city->projet); // Libère la mémoire allouée pour les projets de la ville
     free(city->batiments); // Libère la mémoire allouée pour les bâtiments de la ville
@@ -124,7 +146,7 @@ void city_destroy(Game* game, Map* map, Ville* city) {
     free(city); // Libère la mémoire allouée pour la ville elle-même
     free_voisins_array(voisins, 6);
     free_voisins_array(voisins2, 12);
-
+    free_voisins_array(voisins3, 18);
 }
 
 int number_of_cities(Game* game) {
@@ -243,38 +265,38 @@ void city_remove_multiple_tiles(Ville* city, Map* map, int nb, int **voisins) {
 void city_update_size(Ville* city, Map* map, Game* game) {
     int size = city->size;
     int pop = city->population;
-    int** voisins = create_voisins_array(city->x, city->y); //récupère les cases entourant la ville
+    int** voisins3 = create_voisins_array3(city->x, city->y); //récupère les cases entourant la ville
     int** voisins2 = create_voisins_array2(city->x, city->y); //récupère les cases entourant les cases entourant la ville
     if(pop < 10){
         if(size == 2){
-            city_remove_multiple_tiles(city, map, 6, voisins); // Retire les cases entourant la ville de la ville       
+            city_remove_multiple_tiles(city, map, 12, voisins2); // Retire les cases entourant la ville de la ville       
         }
         else if (size == 3){
-            city_remove_multiple_tiles(city, map, 6, voisins); // Retire les cases entourant la ville de la ville
+            city_remove_multiple_tiles(city, map, 18, voisins3); // Retire les cases entourant la ville de la ville
             city_remove_multiple_tiles(city, map, 12, voisins2); // Retire les cases entourant les cases entourant la ville de la ville
         }
         city->size = 1;
     }
     else if (pop >= 10 && pop <= 25){
         if (size == 1) {
-            city_add_multiple_tiles(city, map, 6, voisins, game); // Ajoute les cases entourant la ville à la ville
+            city_add_multiple_tiles(city, map, 12, voisins2, game); // Ajoute les cases entourant la ville à la ville
         }
         else if(size == 3){
-            city_remove_multiple_tiles(city, map, 12, voisins2); // Retire les cases entourant les cases entourant la ville de la ville
+            city_remove_multiple_tiles(city, map, 18, voisins3); // Retire les cases entourant les cases entourant la ville de la ville
         }
         city->size = 2;
     }
     else if (pop > 25){
         if(size == 1){
-            city_add_multiple_tiles(city, map, 6, voisins, game); // Ajoute les cases entourant la ville à la ville
+            city_add_multiple_tiles(city, map, 18, voisins3, game); // Ajoute les cases entourant la ville à la ville
             city_add_multiple_tiles(city, map, 12, voisins2, game); // Ajoute les cases entourant les cases entourant la ville à la ville
         }
         else if(size == 2){
-            city_add_multiple_tiles(city, map, 12, voisins2, game); // Ajoute les cases entourant les cases entourant la ville à la ville
+            city_add_multiple_tiles(city, map, 18, voisins3, game); // Ajoute les cases entourant les cases entourant la ville à la ville
         }
         city->size = 3;
     }
-    free_voisins_array(voisins, 6); // Libère la mémoire allouée pour les voisins
+    free_voisins_array(voisins3, 18); // Libère la mémoire allouée pour les voisins
     free_voisins_array(voisins2, 12);
 }
 
@@ -316,6 +338,7 @@ void city_add_project(Ville* city, Projet_type type) {
         entretien = 0;
         break;
     case Projet_Guerrier:
+        if(!city->batiments->caserne) return; // La ville n'a pas de caserne
         cout = 70;
         entretien = 1;
         break;
@@ -368,26 +391,28 @@ void city_complete_project(Game* game, Map* map, Ville* city) {
     city->or_tour += city->projet->entretien; // Ajoute l'entretien du projet à l'or consommé par la ville chaque tour
     switch (city->projet->type) {
     case Projet_Colon:
-
-        // Crée un nouveau colon dans la ville
+        // TODO: Créer un nouveau colon dans la ville
         break;
     case Projet_Guerrier:
+        if (!city->batiments->caserne) return; // La ville n'a pas de caserne
         city->entretien -= 1;
-        // Crée un nouveau guerrier dans la ville
+        // TODO: Créer un nouveau guerrier dans la ville
         break;
     case Projet_Grenier:
         city->batiments->grenier = true;
+        city->food_tour += 3;
         break;
     case Projet_Atelier:
         city->batiments->atelier = true;
+        city->production_tour += 3;
         break;
     case Projet_Biblioteque:
         city->batiments->biblioteque = true;
-        // Augmente la production de science de la ville
+        city->science_tour += 4;
         break;
     case Projet_Marche:
         city->batiments->marche = true;
-        // Augmente la production d'or de la ville
+        city->or_tour +=3;
         break;
     case Projet_Caserne:
         city->batiments->caserne = true;

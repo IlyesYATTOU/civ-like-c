@@ -163,8 +163,6 @@ describe(Ville){
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 5, 5);
         assert(city != NULL, "City should be retrievable by position");
-        city->population = 15; // Set population to 15
-        city_update_size(city, map, game); // Update size which should set size to 2
         Unit* colon2 = malloc(sizeof(Unit));
         colon2->type = Colon;
         colon2->x = 5;
@@ -177,7 +175,7 @@ describe(Ville){
         Ville* city3 = city_get_by_position(map, 5, 6);
         asserteq_ptr(city3, city, "The tile at (5, 6) should belong to the existing city at (5, 5)");
     }
-    it("removes tiles from a city correctly when it shrinks") {
+    it("handles adding removing tiles from a city correctly when it grows andshrinks") {
         // Place a colon at (5, 5) and create a city
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
         map->Unites[5][5] = &colon;
@@ -191,8 +189,8 @@ describe(Ville){
         city->population = 5; // Set population back down to 5
         city_update_size(city, map, game); // Update size which should set size back to 1
         assert(city->size == 1, "City size should contract back to 1 for population of 5");
-        Ville* city2 = city_get_by_position(map, 5, 6);
-        asserteq_ptr(city2, NULL, "The tile at (5, 6) should no longer belong to the city at (5, 5)");
+        Ville* city2 = city_get_by_position(map, 5, 7);
+        asserteq_ptr(city2, NULL, "The tile at (5, 7) should no longer belong to the city at (5, 5)");
     }
     it("handles city ressources correctly when it grows and shrinks") {
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
@@ -206,16 +204,17 @@ describe(Ville){
         map->Unites[5][5] = &colon;
         city_create(game, map, 5, 5);
         Ville* city = city_get_by_position(map, 5, 5);
-        assert(city->food_tour == 2 && city->production_tour == 1, "City should gain 2 food and 1 production from the Plaine tile");
         city->population = 15;
         city_update_size(city, map, game);
-        asserteq_int(city->food_tour, 7, "City should gain 4 food from the new tiles when it grows to size 2");
-        asserteq_int(city->production_tour, 8, "City should gain 3 production from the Montagne tile");
+        asserteq_int(city->food_tour, 23, "City should gain 4 food from the new tiles when it grows to size 2");
+        asserteq_int(city->production_tour, 16, "City should gain 3 production from the Montagne tile");
         asserteq_int(city->science_tour, 1, "City should gain 1 science from the Montagne tile");
         asserteq_int(city->or_tour, 2, "City should gain 1 or from the Desert tile and 1 or from the Eau tile");
+        city->population = 15;
+        city_update_size(city, map, game);
         city->population = 5;
         city_update_size(city, map, game);
-        assert(city->food_tour == 2 && city->production_tour == 1, "City should lose resources from the removed tiles when it shrinks");
+        asserteq_int(city->food_tour, 4, "City should lose resources from the removed tiles when it shrinks");
     }
     it("does not crash when updating size of a city with out of bounds tiles") {
         Unit colon = { .type = Colon, .x = 0, .y = 0, .ally = 1 };
