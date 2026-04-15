@@ -157,6 +157,7 @@ void print_list(List* list){ //affiche les noms des technologies contenues dans 
         printf("%s\n", l->tech->name);
     }
 }
+
 void unlock_current_tech(void){ //débloque la technologie actuellement sélectionnée par le joueur, si elle n'est pas déjà débloquée et que le joueur a assez de science pour la débloquer
     if(current_tech != NULL){
         unlock_tech(current_tech);
@@ -245,4 +246,25 @@ TechNode* FindNode(Tech* t) {
         }
     }
     return NULL;
+}
+
+
+void ComputeDepth(Tech* tech, int depth) { //calcule la profondeur de chaque technologie.
+    if (!tech) {
+        return;
+    }
+    TechNode* node = FindNode(tech);
+    if (node->visited && node->depth >= depth) { //pas exactement une visite, mais plutôt une mise à jour de la profondeur d'une technologie déjà rencontrée, si on a trouvé un chemin plus court pour y accéder
+        node->depth = depth; //on met à jour la profondeur de la technologie
+    } else if (node->visited) {//si la technologie a déjà été visitée et que la profondeur actuelle n'est pas meilleure que celle déjà enregistrée, on ne fait rien
+        return;
+    } else {
+        node->depth = depth;//si la technologie n'a pas encore été visitée, on enregistre sa profondeur
+        node->visited = 1;//on marque la technologie comme visitée
+    }
+    List* s = tech->sons;
+    while (s) {
+        ComputeDepth(s->tech, depth + 1); 
+        s = s->next; //on parcourt les fils de la technologie courante
+    }
 }

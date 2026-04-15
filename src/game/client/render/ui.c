@@ -178,5 +178,6 @@ void DrawTechTree(Tech* root) {
     werase(tech_tree);
     box(tech_tree, 0, 0);
     mvwprintw(tech_tree, 1, 1, "Tech Tree");
+    
     wnoutrefresh(tech_tree);
 }

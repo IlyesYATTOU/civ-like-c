@@ -43,7 +43,7 @@ void render_frame(Map *map, int x, int y, Tech* root, Game* game) {
     DrawRightUi();
     DrawBottomUi();
     DrawUnitUI(x, y, map);
-
+    DrawTechTree(root);
     doupdate(); // Applique le tout en une seule fois
 }
 
