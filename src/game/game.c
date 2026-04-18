@@ -1,30 +1,15 @@
 #include <stdlib.h>
 #include "game.h"
-<<<<<<< HEAD
 #include "cities.h"
-=======
-#include "map.h"
-#include "deplacement.h"
-#include "building.h"
-#include "technologies.h"
-#include "unit.h"
->>>>>>> main
 
 void game_init(Game* game) {
     game->tour = 1;
     game->status = 0; // en cours
-<<<<<<< HEAD
     game->nb_ville = 0;
     game->science_totale = 0;
     game->or_total = 0;
     game->units = NULL;
     game->villes = NULL;
-=======
-    //building_table[BUILDING_BIBLI].prerequis = ecriture;
-    //building_table[BUILDING_MARCHE].prerequis = commerce;
-    //building_table[BUILDING_MURAILLE].prerequis = maconnerie;
-    //unit_table[UNIT_GUERRIER].prerequis = artisanat;
->>>>>>> main
 }
 
 void game_next_turn(Game* game) {
@@ -48,17 +33,15 @@ void update_or(Game *game) {
     }
 }
 
-<<<<<<< HEAD
 void update_science(Game *game) {
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* ville = (Ville*)l->data;
         game->science_totale += ville->science_tour;
     }
-=======
+}
 void destroy_ville(Ville *ville) {
     free(ville->projets);
     free(ville);
->>>>>>> main
 }
 
 void update_population(Game *game) {

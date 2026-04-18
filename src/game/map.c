@@ -322,7 +322,6 @@ void print_map(Map *map) {
         printf("\x1b[0m\n"); // reset après chaque ligne
     }
 }
-<<<<<<< HEAD
 
 void destroy_map(Map* map) {
     struct Ville* freed_cities[Hauteur * Largeur];
@@ -351,5 +350,3 @@ void destroy_map(Map* map) {
     }
     free(map);
 }
-=======
->>>>>>> main

@@ -37,14 +37,7 @@ typedef struct Case {
 } Case;
 
 typedef struct Map {
-<<<<<<< HEAD
-    Terrain TypeDeTerrain[Hauteur][Largeur];
-    Ressource Ressources[Hauteur][Largeur];
-    struct Unit* Unites[Hauteur][Largeur]; //Refère à l'id des unités
-    struct Ville* Villes[Hauteur][Largeur]; //Réfère à l'id des villes (et camps barbares)
-=======
     Case cases[Hauteur][Largeur];
->>>>>>> main
 } Map;
 
 typedef struct Vecteur 

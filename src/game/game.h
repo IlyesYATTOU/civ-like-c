@@ -3,7 +3,6 @@
 #include "../ressources/list.h"
 #include <stdbool.h>
 
-<<<<<<< HEAD
 typedef enum _Type_Batiment {
     Batiment_Gren,
     Batiment_Atelier,
@@ -23,13 +22,6 @@ typedef struct Batiment{
     int cout;
     int entretien;
 }Batiment;
-=======
-
-typedef struct Projet{
-    int proj_id;
-    int production_totale;
-}Projet;
->>>>>>> main
 
 typedef enum _Projet_type {
     Projet_Grenier,
@@ -113,7 +105,6 @@ typedef struct Unit{
     int max_points;
 } Unit;
 
-<<<<<<< HEAD
 /** @brief Représente le jeu lui-même, contenant les informations globales sur l'état du jeu
  * @param tour le numéro du tour actuel
  * @param status le statut du jeu (0 pour en cours, 1 pour victoire, 2 pour défaite)
@@ -132,22 +123,6 @@ typedef struct Game {
     Unit** units;
     List* villes;
 } Game; 
-=======
-typedef struct Ville{
-    char name[32];
-    int food_tour;
-    int food_total;
-    int population;
-    int production_tour;
-    int science_tour;
-    int or_tour;
-    int id;
-    int hp;
-    int defense;
-    Projet *projets;
-    int current_projet;
-} Ville;
->>>>>>> main
 
 typedef struct Game {
     int tour; //numero du tour
