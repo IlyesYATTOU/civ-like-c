@@ -35,15 +35,27 @@ void render_frame(Map *map, int x, int y, Tech* root, Game* game) {
     
     draw_cursor(x, y, map->cases[y][x].TypeDeTerrain, t_above, has_above_hex);
 
-    wnoutrefresh(map_win); // Prépare l'affichage de map_win par dessus
 
-
-    // DrawTechTree(root);
+    DrawTechTree(root);
     DrawTopUi(game);
     DrawRightUi();
     DrawBottomUi();
     DrawUnitUI(x, y, map);
     DrawTechTree(root);
+
+    wnoutrefresh(stdscr);
+
+    wnoutrefresh(map_win);
+
+    wnoutrefresh(tech_tree);
+
+    wnoutrefresh(top_ui);
+    wnoutrefresh(right_ui);
+    wnoutrefresh(bottom_ui);
+
+    wnoutrefresh(unit_win);
+
+
     doupdate(); // Applique le tout en une seule fois
 }
 

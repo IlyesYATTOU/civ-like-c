@@ -45,7 +45,6 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
 
 void DrawBackground() { // Efface la zone de la carte en dessinant des espaces.
     werase(map_win); // werase efface le contenu de la fenêtre spécifiée en remplissant la zone avec des espaces et en réinitialisant les attributs de tous les caractères à leurs valeurs par défaut.
-    wnoutrefresh(map_win); // wnoutrefresh met à jour la fenêtre spécifiée en affichant les modifications apportées depuis le dernier rafraîchissement. Cela rend les changements visibles à l'écran.
 }
 
 void DrawTopUi(Game* game) { // Dessine une interface utilisateur en haut de l'écran. Affiche des informations sur le jeu, le tour actuel, etc.
@@ -66,7 +65,6 @@ void DrawTopUi(Game* game) { // Dessine une interface utilisateur en haut de l'�
     mvwprintw(top_ui, y, x + 9 + 12, "Or: %d", game->or_total);
     wattroff(top_ui, COLOR_PAIR(COLOR_PAIR_DESERT));
     
-    wnoutrefresh(top_ui);
 }   
 
 void DrawRightUi() { // Dessine une interface utilisateur à droite de l'écran. Affiche des informations sur les unités, les ressources, etc.
@@ -76,7 +74,7 @@ void DrawRightUi() { // Dessine une interface utilisateur à droite de l'écran.
     box(right_ui, 0, 0);
 
     wattroff(right_ui, A_DIM);
-    wnoutrefresh(right_ui);
+    
 }
 
 void DrawBottomUi() {
@@ -88,7 +86,7 @@ void DrawBottomUi() {
     else if (currentState == STATE_UNIT_MENU) {
         mvwprintw(bottom_ui, 1, COLS/2 - strlen("Enter : Selectionner / Valider | Echap : Annuler | ↓↕ : Choisir")/2, "Enter : Selectionner / Valider | Echap : Annuler | ↓↕ : Choisir");
     }
-    wnoutrefresh(bottom_ui);
+    
 }
 
 void DrawUnitUI(int x, int y, Map* map) {
@@ -150,7 +148,7 @@ void DrawUnitUI(int x, int y, Map* map) {
     mvwprintw(unit_win, menu_y + 1, 1, "Attaquer");
     wattroff(unit_win, A_REVERSE);
 
-    wnoutrefresh(unit_win);
+    
 }
 
 void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map) {
@@ -171,13 +169,65 @@ void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map) {
     }
 }
 
+void DrawTechLink(WINDOW *win, TechNode *parent) {
+    int x1 = 2 + parent->depth * 28 + strlen(parent->tech->name);
+    int y1 = parent->posY;
+
+    for (List *s = parent->tech->sons; s != NULL; s = s->next) {
+        TechNode *child = FindNode(s->tech);
+
+        int x2 = 2 + child->depth * 28;
+        int y2 = child->posY;
+
+        // ligne horizontale
+        for (int x = x1 + 1; x < x2; x++) {
+            mvwaddch(win, y1, x, ACS_HLINE);
+        }
+
+        // ligne verticale si nécessaire
+        if (y1 != y2) {
+            int minY = y1 < y2 ? y1 : y2;
+            int maxY = y1 < y2 ? y2 : y1;
+
+            for (int y = minY; y <= maxY; y++) {
+                mvwaddch(win, y, x2 - 1, ACS_VLINE);
+            }
+        }
+    }
+}
 
 
 void DrawTechTree(Tech* root) {
-    (void)root;
     werase(tech_tree);
     box(tech_tree, 0, 0);
-    mvwprintw(tech_tree, 1, 1, "Tech Tree");
+    mvwprintw(tech_tree, 1, 1, "TEST TREE");
+
+    // reset visited pour le depth
+    for (int i = 0; i < NodeCount; i++) {
+        nodes[i].visited = 0;
+    }
+
+    ComputeDepth(root, 0);
+
+    // reset visited pour le Y
+    for (int i = 0; i < NodeCount; i++) {
+        nodes[i].visited = 0;
+    }
+
+    ComputeYPos(FindNode(root));
     
-    wnoutrefresh(tech_tree);
+    // dessiner les connexions
+    for (int i = 0; i < NodeCount; i++) {
+        DrawTechLink(tech_tree, &nodes[i]);
+    }
+
+    // afficher les noms
+    for (int i = 0; i < NodeCount; i++) {
+        TechNode *node = &nodes[i];
+        mvwprintw(tech_tree, 1, 1, "Y=%d", node->posY);
+        int x = 2 + node->depth * 22;
+        int y = node->posY;
+
+        mvwprintw(tech_tree, y, x, "%s", node->tech->name);
+    }
 }

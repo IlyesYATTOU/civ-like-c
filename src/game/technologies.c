@@ -3,8 +3,6 @@
 #include <string.h>
 #include "technologies.h"
 
-#define MAX_TECHS 1000
-
 TechNode nodes[MAX_TECHS];
 int NodeCount = 0;
 
@@ -190,29 +188,45 @@ int tech_victory(void){ //sortie: 1 si le joueur a gagné la partie, c'est à di
     return to_unlock == 0;
 }
 
-void default_tech_effect(void) {
-    // Effet par défaut temporaire pour l'affichage
+void default_tech_effect(void){ //effet par défaut d'une technologie, qui ne fait rien
+    return;
 }
 
 
+void InitTech(Tech* t) {
+    nodes[NodeCount].tech = t;
+    nodes[NodeCount].depth = 0;
+    nodes[NodeCount].posY = 0;
+    nodes[NodeCount].visited = 0;
+    NodeCount++;
+}
+
 Tech* init_tech_tree(void) {
     Tech* root = create_root();
+    InitTech(root);
 
     // Technologies de base (liées à la racine)
     Tech* agriculture = create_tech(10, "Agriculture", "Permet de cultiver des champs.", default_tech_effect);
+    InitTech(agriculture);
     Tech* animal_husbandry = create_tech(10, "Elevage", "Permet d'elever des animaux.", default_tech_effect);
+    InitTech(animal_husbandry);
     Tech* mining = create_tech(10, "Exploitation miniere", "Permet d'extraire des ressources.", default_tech_effect);
+    InitTech(mining);
 
     // Technologies de niveau 2
     Tech* masonry = create_tech(20, "Maconnerie", "Permet de construire des murs incassables.", default_tech_effect);
     Tech* bronze_working = create_tech(20, "Travail du bronze", "Permet de forger des armes en bronze.", default_tech_effect);
     Tech* the_wheel = create_tech(20, "La Roue", "Ameliore les deplacements et la logistique.", default_tech_effect);
-
+    InitTech(masonry);
+    InitTech(bronze_working);
+    InitTech(the_wheel);
     // Technologies de niveau 3
     Tech* iron_working = create_tech(40, "Travail du fer", "Permet de forger des armes en fer.", default_tech_effect);
     Tech* mathematics = create_tech(40, "Mathematiques", "Debloque des calculs complexes.", default_tech_effect);
     Tech* construction = create_tech(50, "Construction", "Permet de construire des batiments plus grands.", default_tech_effect);
-
+    InitTech(iron_working);
+    InitTech(mathematics);
+    InitTech(construction);
     // Connexion des technologies de base à la racine
     connect_to_root(agriculture, root);
     connect_to_root(animal_husbandry, root);
@@ -254,6 +268,7 @@ void ComputeDepth(Tech* tech, int depth) { //calcule la profondeur de chaque tec
         return;
     }
     TechNode* node = FindNode(tech);
+    if (node == NULL) {return;}
     if (node->visited && node->depth >= depth) { //pas exactement une visite, mais plutôt une mise à jour de la profondeur d'une technologie déjà rencontrée, si on a trouvé un chemin plus court pour y accéder
         node->depth = depth; //on met à jour la profondeur de la technologie
     } else if (node->visited) {//si la technologie a déjà été visitée et que la profondeur actuelle n'est pas meilleure que celle déjà enregistrée, on ne fait rien
@@ -267,4 +282,41 @@ void ComputeDepth(Tech* tech, int depth) { //calcule la profondeur de chaque tec
         ComputeDepth(s->tech, depth + 1); 
         s = s->next; //on parcourt les fils de la technologie courante
     }
+}
+
+void ComputeYPos(TechNode* technode) {
+    if (technode == NULL) {
+        return;
+    }
+
+    if (technode->visited) {
+        return;
+    }
+
+    technode->visited = 1;
+
+    // si feuille alors positionner à la première position disponible, sinon positionner au milieu de ses fils
+    if (technode->tech->sons == NULL) {
+        static int currentY = 2;
+        technode->posY = currentY;
+        currentY += 5;
+        return;
+    }
+
+    int firstY = -1;
+    int lastY = -1;
+
+    for (List* s = technode->tech->sons; s != NULL; s = s->next) {
+        TechNode* child = FindNode(s->tech);
+
+        ComputeYPos(child);
+
+        if (firstY == -1) {
+            firstY = child->posY;
+        }
+
+        lastY = child->posY;
+    }
+
+    technode->posY = (firstY + lastY) / 2;
 }

@@ -35,6 +35,11 @@ extern int UI_HEIGHT; // Hauteur de la zone de l'interface utilisateur en caract
 extern int UI_BOTTOM_HEIGHT; // Hauteur de la zone de l'interface utilisateur en bas de l'écran en caractères
 extern int DetailUnit; // Niveau de détail pour l'affichage des unités (0 = pas ouvert, 1 = ouvert)
 extern WINDOW* map_win;
+extern WINDOW* unit_win;
+extern WINDOW* top_ui;
+extern WINDOW* right_ui;
+extern WINDOW* bottom_ui;
+extern WINDOW* tech_tree;
 
 void ComputeLayout(); // Calcule les dimensions de la carte et de l'interface utilisateur en fonction de la taille du terminal, et initialise la caméra en conséquence.
 void DrawMap(Map *map); // Dessine la carte à l'écran en fonction de la position de la caméra. Affiche uniquement les hexagones visibles dans la zone de la carte.
@@ -63,6 +68,6 @@ int HexaEcranX(int map_x, int map_y);
 int HexaEcranY(int map_y);
 void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_above, bool has_above);
 void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map);
-
+void DrawTechLink(WINDOW *win, TechNode *parent);
 #endif
 

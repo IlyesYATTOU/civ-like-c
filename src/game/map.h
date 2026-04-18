@@ -27,6 +27,7 @@ typedef enum Ressource {
     Chevaux
 } Ressource;
 
+
 typedef struct Case {
     Terrain TypeDeTerrain;
     Ressource Ressources;
