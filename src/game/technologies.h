@@ -1,44 +1,105 @@
 #ifndef tech_
 #define tech_
-//Définition des structures
-struct _Tech;
-struct _List;
-typedef struct _List List;
+#include "../ressources/list.h"
+
+
+/** @brief Structure représentant une technologie 
+ * @param name : nom de la technologie
+ * @param description : description de la technologie
+ * @param cost : coût en science pour débloquer la technologie
+ * @param status : 0 si la technologie est débloquée, 1 si elle est bloquée mais débloquable, 2 ou plus si elle est bloquée et que des technologies dont elle dépend ne sont pas encore débloquées
+ * @param sons : liste des technologies qui dépendent de cette technologie
+ * @param f : fonction à exécuter lorsque la technologie est débloquée, pour appliquer les effets désirés (peut changer dans la suite du projet)
+*/
 struct _Tech{
-    char *name; //pointeur vers la case mémoire contenant le nom de la technologie
-    char *description; //pointeur vers la case mémoire contenant la description de la technologie
-    int cost; //coût en 'science'
+    char *name; 
+    char *description; 
+    int cost; 
     int status; 
     List* sons;
-    void (*f)(void); //fonction qui s'executera quand la recherche de la technologie sera complété, pour appliquer les effets désirés (peut changer dans la suite du projet). 
+    void (*f)(void); 
 };
 typedef struct _Tech Tech;
-
+#include "game.h"
 //On représente l'arbre des technologies par un graph orienté, lui même représenté par listes d'adjacence.
-struct _List{ //structure de liste chainée
-    Tech* tech; //tête de liste
-    struct _List *next; //Queue de liste
-};
 
 //Déclaration des fonctions
-Tech* create_root(void);
-Tech* create_tech(int cost, char* name, char* des, void (*f)(void));
-List* create_list(List* list, Tech* tech);
-List* delete_elt_list(Tech* elt, List* List);
 
+/** @brief Crée la racine de l'arbre des technologies
+ *  @return Un pointeur vers la racine de l'arbre des technologies
+ */
+Tech* create_root(void);
+
+/** @brief Crée une nouvelle technologie
+ *  @param cost Le coût en science de la technologie
+ *  @param name Le nom de la technologie
+ *  @param des La description de la technologie
+ *  @param f La fonction à exécuter lorsque la technologie est débloquée
+ *  @return Un pointeur vers la technologie créée, ou NULL si une erreur d'allocation s'est produite
+ */
+Tech* create_tech(int cost, char* name, char* des, void (*f)(void));
+
+/** @brief Ajoute une dépendance entre deux technologies
+ *  @param father La technologie dont dépend la seconde technologie
+ *  @param son La technologie qui dépend de la première technologie
+ */
 void add_dependency(Tech* father, Tech* son);
+
+/** @brief Libère la mémoire allouée pour une technologie
+ *  @param tech La technologie à libérer
+ */
 void free_list(List *list);
+
+/** @brief Libère la mémoire allouée pour une technologie
+ *  @param tech La technologie à libérer
+ */
 void free_tech(Tech* tech);
-void unlock_tech(Tech* tech);
-int is_unlocked(Tech* tech);
-int is_unlockable(Tech* tech);
+
+/** @brief Affiche les informations d'une technologie
+ *  @param tech La technologie à afficher
+ */
+void unlock_tech(Tech* tech, Game* game);
+
+/** @brief Affiche les informations d'une technologie
+ *  @param tech La technologie à afficher
+ */
 void print_tech(Tech* tech);
+
+/** @brief Vérifie si une technologie est débloquée
+ *  @param tech La technologie à vérifier
+ *  @return 1 si la technologie est débloquée, 0 sinon
+ */
 void connect_to_root(Tech* tech, Tech* root);
-void unlock_current_tech(void);
+
+/** @brief Débloque la technologie actuellement sélectionnée par le joueur, si elle n'est pas déjà débloquée et que le joueur a assez de science pour la débloquer
+ */
+void unlock_current_tech(Game* game);
+
+/** @brief Libère la mémoire allouée pour toutes les technologies de l'arbre des technologies, à partir de la racine
+ *  @param root La racine de l'arbre des technologies
+ */
 void free_from_root(Tech* root);
+
+/** @brief Vérifie si le joueur a gagné la partie, c'est à dire que toutes les technologies ont été débloquées
+ *  @return 1 si le joueur a gagné la partie, 0 sinon
+ */
 int tech_victory(void);
+
+//getters
+
+/** @brief Vérifie si une technologie est débloquée
+ *  @param tech La technologie à vérifier
+ *  @return 1 si la technologie est débloquée, 0 sinon
+ */
+int is_unlocked(Tech* tech);
+
+/** @brief Vérifie si une technologie est débloquable, c'est à dire que son status est égal à 1, ce qui signifie que toutes les technologies dont elle dépend sont débloquées
+ *  @param tech La technologie à vérifier
+ *  @return 1 si la technologie est débloquable, 0 sinon
+ */
+int is_unlockable(Tech* tech);
 
 extern int sci; //Définition de la valeure de science.
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
-extern Tech* current_tech; //technologie actuellement sélectionnée par le joueur.
+#define current_tech (game->current_tech) //technologie actuellement sélectionnée par le joueur.
 #endif

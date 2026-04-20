@@ -17,6 +17,7 @@ extern int ClosedList[Hauteur][Largeur];
 int distanceHexa(int x1, int y1, int x2, int y2);
 int DeplacementValide(Map* map, int x, int y);
 void GetVoisins(int x, int y, int voisin[6][2]);
+void GetVoisins2(int x, int y, int voisin2[12][2]);
 int CoutTerrain(Terrain terrain);
 
 void AjouterOpenList(Noeux* n);

@@ -53,6 +53,21 @@ void GetVoisins(int x, int y, int voisin[6][2]) {
     }
 }
 
+void GetVoisins2(int x, int y, int voisin2[12][2]) {
+    int VoisinPaire2[12][2] = {{0,-2},{1,-2},{2,-1},{2,0},{2,1},{1,2},{0,2},{-1,2},{-2,1},{-2,0},{-2,-1},{-1,-2}};
+    int VoisinImpaire2[12][2] = {{0,-2},{1,-1},{2,0},{1,1},{0,2},{-1,1},{-2,0},{-1,-1},{0,-2},{1,-2},{2,-1},{1,0}};
+
+    for (int i = 0; i < 12; i++) {
+        if (x % 2 == 0) {
+            voisin2[i][0] = x + VoisinPaire2[i][0];
+            voisin2[i][1] = y + VoisinPaire2[i][1];
+        } else {
+            voisin2[i][0] = x + VoisinImpaire2[i][0];
+            voisin2[i][1] = y + VoisinImpaire2[i][1];
+        }
+    }
+}
+
 int CoutTerrain(Terrain terrain) {
     switch (terrain) {
         case Plaine: return 1;
