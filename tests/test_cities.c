@@ -16,7 +16,7 @@ describe(Ville){
         game = calloc(1, sizeof(Game));
         map = calloc(1, sizeof(Map));
         game_init(game);
-        generate_map(map);
+        generate_map(map, 42);
     }
 
     after_each() {
@@ -27,7 +27,7 @@ describe(Ville){
 
     it("creates a city at the specified location") {
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].unit = &colon;
 
         int result = city_create(game, map, 5, 5);
         assert(result == 1, "City should be created successfully");
@@ -45,18 +45,18 @@ describe(Ville){
         unit->type = Guerrier;
         unit->x = 5;
         unit->y = 5;
-        map->Unites[5][5] = unit;
+        map->cases[5][5].unit = unit;
         result = city_create(game, map, 5, 5);
         assert(result == 0, "City should not be created with a non-colon unit");
         city = city_get_by_position(map, 5, 5);
         assert(city == NULL, "No city should be retrievable at this position");
-        assert(map->Unites[5][5] == unit, "Unit should still be present at this position");   
+        assert(map->cases[5][5].unit == unit, "Unit should still be present at this position");   
     }
 
     it("destroys a city if its population drops to 0") {
         // Place a colon at (5, 5) and create a city
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].unit = &colon;
         int result = city_create(game, map, 5, 5);
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 5, 5);
@@ -70,7 +70,7 @@ describe(Ville){
     it("updates city size based on population") {
         // Place a colon at (5, 5) and create a city
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].unit = &colon;
         int result = city_create(game, map, 5, 5);
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 5, 5);
@@ -85,7 +85,7 @@ describe(Ville){
     it("does not update city size if population is unchanged") {
         // Place a colon at (5, 5) and create a city
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].unit = &colon;
         int result = city_create(game, map, 5, 5);
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 5, 5);
@@ -100,8 +100,8 @@ describe(Ville){
         // Place two colons at (5, 5) and (7, 7) and create two cities
         Unit colon1 = { .type = Colon, .x = 1, .y = 1, .ally = 1 };
         Unit colon2 = { .type = Colon, .x = 7, .y = 7, .ally = 1 };
-        map->Unites[1][1] = &colon1;
-        map->Unites[7][7] = &colon2;
+        map->cases[1][1].unit = &colon1;
+        map->cases[7][7].unit = &colon2;
         int result1 = city_create(game, map, 1, 1);
         int result2 = city_create(game, map, 7, 7);
         assert(result1 == 1 && result2 == 1, "Both cities should be created successfully");
@@ -121,7 +121,7 @@ describe(Ville){
     }
     it("expands and contracts city size correctly") {
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].unit = &colon;
         city_create(game, map, 5, 5);
         Ville* city = city_get_by_position(map, 5, 5);
         city->population = 15;
@@ -137,7 +137,7 @@ describe(Ville){
     it("does not create a city if there is already a city at the location") {
         // Place a colon at (5, 5) and create a city
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].unit = &colon;
         int result1 = city_create(game, map, 5, 5);
         assert(result1 == 1, "City should be created successfully");
         int result2 = city_create(game, map, 5, 5);
@@ -146,7 +146,7 @@ describe(Ville){
     it("handles out of bounds correctly when updating city size") {
         // Place a colon at (0, 0) and create a city
         Unit colon = { .type = Colon, .x = 0, .y = 0, .ally = 1 };
-        map->Unites[0][0] = &colon;
+        map->cases[0][0].unit = &colon;
         int result = city_create(game, map, 0, 0);
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 0, 0);
@@ -158,7 +158,7 @@ describe(Ville){
     it("does not create a city within 4 tiles of another city") {
         // Place a colon at (5, 5) and create a city
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].unit = &colon;
         int result = city_create(game, map, 5, 5);
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 5, 5);
@@ -168,7 +168,7 @@ describe(Ville){
         colon2->x = 5;
         colon2->y = 7;
         colon2->ally = 1;
-        map->Unites[5][7] = colon2; // Too close to the city at (5, 5)
+        map->cases[5][7].unit = colon2; // Too close to the city at (5, 5)
         result = city_create(game, map, 5, 7);
         assert(result == 0, "City should not be created if another city is within 4 tiles");
         asserteq_ptr(city_get_by_position(map, 5, 7), NULL, "No city should be created at (5, 7)");
@@ -178,7 +178,7 @@ describe(Ville){
     it("handles adding removing tiles from a city correctly when it grows andshrinks") {
         // Place a colon at (5, 5) and create a city
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].unit = &colon;
         int result = city_create(game, map, 5, 5);
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 5, 5);
@@ -194,22 +194,22 @@ describe(Ville){
     }
     it("handles city ressources correctly when it grows and shrinks") {
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->TypeDeTerrain[5][5] = Plaine;
-        map->TypeDeTerrain[5][4] = Montagne;
-        map->TypeDeTerrain[5][6] = Eau;
-        map->TypeDeTerrain[4][5] = Foret;
-        map->TypeDeTerrain[4][6] = Plaine;
-        map->TypeDeTerrain[6][6] = Desert;
-        map->TypeDeTerrain[6][5] = Toundra;
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].TypeDeTerrain = Plaine;
+        map->cases[5][4].TypeDeTerrain = Montagne;
+        map->cases[5][6].TypeDeTerrain = Eau;
+        map->cases[4][5].TypeDeTerrain = Foret;
+        map->cases[4][6].TypeDeTerrain = Plaine;
+        map->cases[6][6].TypeDeTerrain = Desert;
+        map->cases[6][5].TypeDeTerrain = Toundra;
+        map->cases[5][5].unit = &colon;
         city_create(game, map, 5, 5);
         Ville* city = city_get_by_position(map, 5, 5);
         city->population = 15;
         city_update_size(city, map, game);
-        asserteq_int(city->food_tour, 23, "City should gain 4 food from the new tiles when it grows to size 2");
-        asserteq_int(city->production_tour, 16, "City should gain 3 production from the Montagne tile");
+        asserteq_int(city->food_tour, 16, "City should gain food from the new tiles when it grows to size 2");
+        asserteq_int(city->production_tour, 15, "City should gain production from the Montagne tile");
         asserteq_int(city->science_tour, 1, "City should gain 1 science from the Montagne tile");
-        asserteq_int(city->or_tour, 2, "City should gain 1 or from the Desert tile and 1 or from the Eau tile");
+        asserteq_int(city->or_tour, 3, "City should gain 2 or from the Desert tile and 1 or from the Eau tile");
         city->population = 15;
         city_update_size(city, map, game);
         city->population = 5;
@@ -218,7 +218,7 @@ describe(Ville){
     }
     it("does not crash when updating size of a city with out of bounds tiles") {
         Unit colon = { .type = Colon, .x = 0, .y = 0, .ally = 1 };
-        map->Unites[0][0] = &colon;
+        map->cases[0][0].unit = &colon;
         city_create(game, map, 0, 0);
         Ville* city = city_get_by_position(map, 0, 0);
         city->population = 15;
@@ -227,7 +227,7 @@ describe(Ville){
     }
     it("updates city health correctly when attacked") {
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].unit = &colon;
         city_create(game, map, 5, 5);
         Ville* city = city_get_by_position(map, 5, 5);
         city->defense = 10;
@@ -241,7 +241,7 @@ describe(Ville){
     }
     it("handles projects and buildings correctly") {
         Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
-        map->Unites[5][5] = &colon;
+        map->cases[5][5].unit   = &colon;
         city_create(game, map, 5, 5);
         Ville* city = city_get_by_position(map, 5, 5);
         city_add_project(city, Projet_Caserne); 

@@ -2,6 +2,7 @@
 #define tech_
 #include "../ressources/list.h"
 
+
 /** @brief Structure représentant une technologie 
  * @param name : nom de la technologie
  * @param description : description de la technologie
@@ -19,7 +20,7 @@ struct _Tech{
     void (*f)(void); 
 };
 typedef struct _Tech Tech;
-
+#include "game.h"
 //On représente l'arbre des technologies par un graph orienté, lui même représenté par listes d'adjacence.
 
 //Déclaration des fonctions
@@ -57,7 +58,7 @@ void free_tech(Tech* tech);
 /** @brief Affiche les informations d'une technologie
  *  @param tech La technologie à afficher
  */
-void unlock_tech(Tech* tech);
+void unlock_tech(Tech* tech, Game* game);
 
 /** @brief Affiche les informations d'une technologie
  *  @param tech La technologie à afficher
@@ -72,7 +73,7 @@ void connect_to_root(Tech* tech, Tech* root);
 
 /** @brief Débloque la technologie actuellement sélectionnée par le joueur, si elle n'est pas déjà débloquée et que le joueur a assez de science pour la débloquer
  */
-void unlock_current_tech(void);
+void unlock_current_tech(Game* game);
 
 /** @brief Libère la mémoire allouée pour toutes les technologies de l'arbre des technologies, à partir de la racine
  *  @param root La racine de l'arbre des technologies
@@ -100,5 +101,5 @@ int is_unlockable(Tech* tech);
 
 extern int sci; //Définition de la valeure de science.
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
-extern Tech* current_tech; //technologie actuellement sélectionnée par le joueur.
+#define current_tech (game->current_tech) //technologie actuellement sélectionnée par le joueur.
 #endif

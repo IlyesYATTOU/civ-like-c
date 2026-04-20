@@ -1,6 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 #include "../ressources/list.h"
+#include "technologies.h"
 #include <stdbool.h>
 
 typedef enum _Type_Batiment {
@@ -120,21 +121,11 @@ typedef struct Game {
     int nb_ville;
     int science_totale;
     int or_total;
-    Unit** units;
-    List* villes;
-} Game; 
-
-typedef struct Game {
-    int tour; //numero du tour
-    int status; //0: en cours, 1: victoire, 2: defaite
-    int nb_ville;
-    int science_totale;
-    int or_total;
     Unit *units;
-    Ville *ville;
+    List* villes;
     int nb_unit;
-    int *tech_progress;
-    int current_tech_id;
+    int *tech_progress; 
+    Tech* current_tech;
 } Game; 
 
 void game_init(Game* game);

@@ -329,7 +329,7 @@ void destroy_map(Map* map) {
 
     for (int y = 0; y < Hauteur; y++) {
         for (int x = 0; x < Largeur; x++) {
-            struct Ville* city = map->Villes[y][x];
+            struct Ville* city = map->cases[y][x].ville;
             int already_freed = 0;
 
             for (int i = 0; i < freed_city_count; i++) {
@@ -345,7 +345,7 @@ void destroy_map(Map* map) {
                 free(city->batiments);
                 free(city);
             }
-            free(map->Unites[y][x]);
+            free(map->cases[y][x].unit);
         }
     }
     free(map);

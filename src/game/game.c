@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include "game.h"
+#include "deplacement.h"
 #include "cities.h"
 
 void game_init(Game* game) {
@@ -40,7 +41,7 @@ void update_science(Game *game) {
     }
 }
 void destroy_ville(Ville *ville) {
-    free(ville->projets);
+    free(ville->projet);
     free(ville);
 }
 
@@ -68,23 +69,23 @@ void update_population(Game *game) {
     }
 }
 
-void update_production_ville(Game *game) {
-    for (int i=0; i<game->nb_ville;i++) {
-        Ville *ville = &game->ville[i];
-        if (ville->current_projet<0) {
-            return;
-        }
-        int id = ville->current_projet;
-        Projet *proj = &ville->projets[id];
-        proj->production_totale += ville->production_tour;
-        int cout = 100; /////A REVOOOIIIIRRRRR
-        if (proj ->production_totale >= cout) {
-            //construction(game, proj->proj_id);
-            proj->production_totale=0;
-            ville -> current_projet =-1;
-        }
-    }
-}
+// void update_production_ville(Game *game) {
+//     for (int i=0; i<game->nb_ville;i++) {
+//         Ville *ville = &game->ville[i];
+//         if (ville->current_projet<0) {
+//             return;
+//         }
+//         int id = ville->current_projet;
+//         Projet *proj = &ville->projets[id];
+//         proj->production_totale += ville->production_tour;
+//         int cout = 100; /////A REVOOOIIIIRRRRR
+//         if (proj ->production_totale >= cout) {
+//             //construction(game, proj->proj_id);
+//             proj->production_totale=0;
+//             ville -> current_projet =-1;
+//         }
+//     }
+// }
 
 int is_city_around(Map* map, int x, int y, int rayon)
 {
@@ -144,25 +145,25 @@ int** get_all_free_case(Map* map)
     return result;
 }
 
-void update_science(Game *game) {
-    for (int i=0;i < game->nb_ville;i++) {
-        game->science_totale += game->ville[i].science_tour;
-    }
-    if (game->current_tech_id<0) {
-        return;
-    }
-    int id = game->current_tech_id;
-    int cout = 100; //A REVOIR!!!!!
-    game->tech_progress[id] += game->science_totale;
-    game->science_totale=0;
-    if (game->tech_progress[id]>=cout) {
-        int surplus = game->tech_progress[id] -cout;
-        ///FONCTION POUR UNLOCK LA TECH???
-        game->science_totale=surplus;
-        game->tech_progress[id]=0;
-        game->current_tech_id=-1;
-    }
-}
+// void update_science(Game *game) {
+//     for (int i=0;i < game->nb_ville;i++) {
+//         game->science_totale += game->ville[i].science_tour;
+//     }
+//     if (game->current_tech_id<0) {
+//         return;
+//     }
+//     int id = game->current_tech_id;
+//     int cout = 100; //A REVOIR!!!!!
+//     game->tech_progress[id] += game->science_totale;
+//     game->science_totale=0;
+//     if (game->tech_progress[id]>=cout) {
+//         int surplus = game->tech_progress[id] -cout;
+//         ///FONCTION POUR UNLOCK LA TECH???
+//         game->science_totale=surplus;
+//         game->tech_progress[id]=0;
+//         game->current_tech_id=-1;
+//     }
+// }
 
 void reset_unit_move(Game *game) {
     for (int i=0;i<game->nb_unit;i++) {

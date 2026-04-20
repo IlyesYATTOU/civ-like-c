@@ -71,10 +71,10 @@ int city_create(Game* game, Map* map, int x, int y) {
     if (x < 0 || x >= Hauteur || y < 0 || y >= Largeur) {
         return 0; // La position est hors de la carte
     }
-    if (map->Villes[x][y] != NULL || map->TypeDeTerrain[x][y] == Eau) {
+    if (map->cases[x][y].ville != NULL || map->cases[x][y].TypeDeTerrain == Eau) {
         return 0; // Il y a déjà une ville à cette position
     }
-    Unit* unit = map->Unites[x][y];
+    Unit* unit = map->cases[x][y].unit;
     if (unit == NULL || unit->ally == 0 || unit->type != Colon) {
         return 0; // Il n'y a pas de colon alliée à cette position
     }
@@ -113,7 +113,7 @@ int city_create(Game* game, Map* map, int x, int y) {
     city_add_tile(new_city, x, y, map, game); // Associe la ville à sa propre case
     int** voisins = create_voisins_array(x, y);
     city_add_multiple_tiles(new_city, map, 6, voisins, game); // Associe la ville aux cases entourant la ville
-    map->Unites[x][y] = NULL; // Assure qu'il n'y a pas d'unité sur la case de la ville
+    map->cases[x][y].unit = NULL; // Assure qu'il n'y a pas d'unité sur la case de la ville
     free_voisins_array(voisins, 6); // Libère la mémoire allouée pour les voisins
     return 1; // Succès de la création de la ville
 }
@@ -127,7 +127,7 @@ int city_is_older(Ville* city1, Ville* city2, Game* game) {
 }
 
 Ville* city_get_by_position(Map* map, int x, int y) {
-    Ville* city = map->Villes[x][y];
+    Ville* city = map->cases[x][y].ville;
     return city;
 }
 
@@ -154,7 +154,7 @@ int number_of_cities(Game* game) {
 }
 
 int city_exists(Map* map, int x, int y) {
-    return map->Villes[x][y] != NULL;
+    return map->cases[x][y].ville != NULL;
 }
 
 int city_is_destroyed(Ville* city) {
@@ -172,7 +172,7 @@ void city_attack(Game* game, Map* map, Ville* city, int damage) {
 void city_add_tile(Ville* city, int x, int y, Map* map, Game* game) {
     if(city == NULL) return; // La ville n'existe pas
     if(x < 0 || x >= Hauteur || y < 0 || y >= Largeur) return; // La position est hors de la carte
-    Ville* current_city = map->Villes[x][y];
+    Ville* current_city = map->cases[x][y].ville;
     if (current_city == city) return; // La case appartient déjà à cette ville
     if (current_city != NULL) {
         if (distanceHexa(city->x, city->y, x, y) < distanceHexa(current_city->x, current_city->y, x, y) || city_is_older(city, current_city, game)) {
@@ -182,8 +182,8 @@ void city_add_tile(Ville* city, int x, int y, Map* map, Game* game) {
             return; // La ville actuelle est plus proche de cette case que la ville que nous essayons d'ajouter
         }
     }
-    map->Villes[x][y] = city; // Associe la ville à la nouvelle case
-    switch (map->TypeDeTerrain[x][y]) {
+    map->cases[x][y].ville = city; // Associe la ville à la nouvelle case
+    switch (map->cases[x][y].TypeDeTerrain) {
     case Plaine:
         city->production_tour += 1;
         city->food_tour += 2;
@@ -223,9 +223,9 @@ void city_add_multiple_tiles(Ville* city, Map* map, int nb, int **voisins, Game*
 void city_remove_tile(Ville* city, int x, int y, Map* map) {
     if (city == NULL) return; // La ville n'existe pas
     if (x < 0 || x >= Hauteur || y < 0 || y >= Largeur) return; // La position est hors de la carte
-    if (map->Villes[x][y] == NULL) return; // Il n'y a pas de ville à cette position
-    map->Villes[x][y] = NULL; // Désassocie la ville et la case
-    switch (map->TypeDeTerrain[x][y]) {
+    if (map->cases[x][y].ville == NULL) return; // Il n'y a pas de ville à cette position
+    map->cases[x][y].ville = NULL; // Désassocie la ville et la case
+    switch (map->cases[x][y].TypeDeTerrain) {
     case Plaine:
         city->production_tour -= 1;
         city->food_tour -= 2;

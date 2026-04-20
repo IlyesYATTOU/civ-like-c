@@ -3,10 +3,10 @@
 #include <string.h>
 #include "technologies.h"
 #include "../ressources/list.h"
+#include "game.h"
 
 int to_unlock = 0; //initialisation du nombre de technologies restantes à débloquer pour atteindre la victoire. Cette valeur est incrémentée à chaque fois qu'une technologie est créée, et décrémentée à chaque fois qu'une technologie est débloquée. Si cette valeur atteint zéro, le joueur gagne la partie.
 int sci = 0;
-Tech* current_tech = NULL;
 
 static char* duplicate_string(const char* source){
     if(source == NULL){
@@ -77,7 +77,7 @@ void add_dependency(Tech* father, Tech* son){
     son->status++;
 }
 
-void unlock_tech(Tech* tech){ 
+void unlock_tech(Tech* tech, Game* game){ 
     if(current_tech != NULL && current_tech != tech && tech->status == 1){
         sci = sci / 2; //si une technologie est déjà sélectionnée, on perd la moitié de la science accumulée
         current_tech = tech;
@@ -125,9 +125,9 @@ void free_tech(Tech* tech){
 }
 
 
-void unlock_current_tech(void){
+void unlock_current_tech(Game* game){
     if(current_tech != NULL){
-        unlock_tech(current_tech);
+        unlock_tech(current_tech, game);
     }
 }
 
