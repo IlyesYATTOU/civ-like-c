@@ -169,16 +169,20 @@ void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map) {
     }
 }
 
-void DrawTechLink(WINDOW *win, TechNode *parent) {
+void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech) {
     int x1 = 2 + parent->depth * 28 + strlen(parent->tech->name);
     int y1 = parent->posY;
 
+    x1 -= cameraxTech;
+    y1 -= camerayTech;
     for (List *s = parent->tech->sons; s != NULL; s = s->next) {
         TechNode *child = FindNode(s->tech);
 
         int x2 = 2 + child->depth * 28;
         int y2 = child->posY;
 
+        x2 -= cameraxTech;
+        y2 -= camerayTech;
         // ligne horizontale
         for (int x = x1 + 1; x < x2; x++) {
             mvwaddch(win, y1, x, ACS_HLINE);
@@ -186,48 +190,36 @@ void DrawTechLink(WINDOW *win, TechNode *parent) {
 
         // ligne verticale si nécessaire
         if (y1 != y2) {
-            int minY = y1 < y2 ? y1 : y2;
+            int minY = y1 < y2 ? y1 : y2; //si else classique mais compact ducoup 
             int maxY = y1 < y2 ? y2 : y1;
 
             for (int y = minY; y <= maxY; y++) {
-                mvwaddch(win, y, x2 - 1, ACS_VLINE);
+                mvwaddch(win, y, x2 - 1, ACS_VLINE); //ligne verticale à une position fixe avant le nom de la technologie enfant
             }
         }
     }
 }
 
-
-void DrawTechTree(Tech* root) {
+void DrawTechTree(int cameraxTech, int camerayTech) {
+    
     werase(tech_tree);
     box(tech_tree, 0, 0);
-    mvwprintw(tech_tree, 1, 1, "TEST TREE");
-
-    // reset visited pour le depth
     for (int i = 0; i < NodeCount; i++) {
-        nodes[i].visited = 0;
+        DrawTechLink(tech_tree, &nodes[i], cameraxTech, camerayTech);
     }
-
-    ComputeDepth(root, 0);
-
-    // reset visited pour le Y
-    for (int i = 0; i < NodeCount; i++) {
-        nodes[i].visited = 0;
-    }
-
-    ComputeYPos(FindNode(root));
     
-    // dessiner les connexions
-    for (int i = 0; i < NodeCount; i++) {
-        DrawTechLink(tech_tree, &nodes[i]);
-    }
-
-    // afficher les noms
     for (int i = 0; i < NodeCount; i++) {
         TechNode *node = &nodes[i];
-        mvwprintw(tech_tree, 1, 1, "Y=%d", node->posY);
-        int x = 2 + node->depth * 22;
-        int y = node->posY;
 
-        mvwprintw(tech_tree, y, x, "%s", node->tech->name);
+        int reelx = 2 + node->depth * 28;
+        int reely = node->posY;
+
+        int x = reelx - cameraxTech;
+        int y = reely - camerayTech;
+
+        if (y > 0 && y < getmaxy(tech_tree) - 1 &&
+            x > 0 && x < getmaxx(tech_tree) - 1) {
+            mvwprintw(tech_tree, y, x, "%s", node->tech->name);
+        }
     }
 }

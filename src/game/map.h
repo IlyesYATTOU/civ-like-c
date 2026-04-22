@@ -35,6 +35,7 @@ typedef struct Case {
     struct Ville* ville; // Pointeur vers la ville présente (NULL si vide)
 } Case;
 
+
 typedef struct Map {
     Case cases[Hauteur][Largeur];
 } Map;

@@ -284,39 +284,31 @@ void ComputeDepth(Tech* tech, int depth) { //calcule la profondeur de chaque tec
     }
 }
 
-void ComputeYPos(TechNode* technode) {
-    if (technode == NULL) {
+
+void ComputeYPos(Tech* tech, int* currentY) {
+    if (!tech) return;
+
+    TechNode* node = FindNode(tech);
+    if (!node) return;
+
+
+    // si feuille
+    if (tech->sons == NULL) {
+        node->posY = (*currentY);
+        (*currentY) += 3;
         return;
     }
 
-    if (technode->visited) {
-        return;
-    }
+    int first = -1;
+    int last = -1;
 
-    technode->visited = 1;
-
-    // si feuille alors positionner à la première position disponible, sinon positionner au milieu de ses fils
-    if (technode->tech->sons == NULL) {
-        static int currentY = 2;
-        technode->posY = currentY;
-        currentY += 5;
-        return;
-    }
-
-    int firstY = -1;
-    int lastY = -1;
-
-    for (List* s = technode->tech->sons; s != NULL; s = s->next) {
+    for (List* s = tech->sons; s; s = s->next) {
         TechNode* child = FindNode(s->tech);
+        ComputeYPos(s->tech, currentY);
 
-        ComputeYPos(child);
-
-        if (firstY == -1) {
-            firstY = child->posY;
-        }
-
-        lastY = child->posY;
+        if (first == -1) first = child->posY;
+        last = child->posY;
     }
 
-    technode->posY = (firstY + lastY) / 2;
+    node->posY = (first + last) / 2;
 }

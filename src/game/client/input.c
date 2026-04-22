@@ -28,6 +28,10 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
             case KEY_DOWN:
                 if (*CurseurY < Hauteur - 1) (*CurseurY)++;
                 break;
+            case 't':
+            case 'T':
+                currentState = STATE_TECH;
+                break;
 
             case '\n':
             case KEY_ENTER:
@@ -185,8 +189,37 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
                 break;
         }
         break;
+        
+    case STATE_TECH:
+    switch (ch) {
+
+        case KEY_LEFT:
+            CameraMouvementTech(-5, 0);
+            break;
+
+        case KEY_RIGHT:
+            CameraMouvementTech(5, 0);
+            break;
+
+        case KEY_UP:
+            CameraMouvementTech(0, -2);
+            break;
+
+        case KEY_DOWN:
+            CameraMouvementTech(0, 2);
+            break;
+
+        case 27: // Echap
+            currentState = STATE_MAP;
+            break;
+    }
+    }
+    
+    if (currentState != STATE_TECH) {
+
+    CameraSuivi(*CurseurX, *CurseurY);  
+    
     }
 
-    CameraSuivi(*CurseurX, *CurseurY);
     return 0;
 }

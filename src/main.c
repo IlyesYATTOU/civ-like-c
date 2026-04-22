@@ -12,54 +12,65 @@
 #include "game/game.h"
 
 
+void render_frame(Map *map, int x, int y, Game* game) {
+    erase();
+    wnoutrefresh(stdscr);
 
-void render_frame(Map *map, int x, int y, Tech* root, Game* game) {
-    (void)root;
-    erase(); // Efface stdscr
-    wnoutrefresh(stdscr); // stdscr (fond de terminal noir classique) en PREMIER
-
-    DrawBackground(); // Efface map_win
-
-    DrawMap(map); // Dessine la carte sur map_win
-
-    bool has_above_hex = (y >= 2);
-    Terrain t_above = has_above_hex ? map->cases[y - 2][x].TypeDeTerrain : Plaine;
-
-    if (currentState == STATE_MOVE || currentState == STATE_UNIT_MENU) {
-        if (selectedUnitY != -1 && selectedUnitX != -1 && map->cases[selectedUnitY][selectedUnitX].unit != NULL) {
-            HighlightAccessibleCases(map, selectedUnitX, selectedUnitY, map->cases[selectedUnitY][selectedUnitX].unit->move_points);
-        }
-    } else if (map->cases[y][x].unit != NULL) {
-        HighlightAccessibleCases(map, x, y, map->cases[y][x].unit->move_points);
-    }
-    
-    draw_cursor(x, y, map->cases[y][x].TypeDeTerrain, t_above, has_above_hex);
-
-
-    DrawTechTree(root);
     DrawTopUi(game);
     DrawRightUi();
     DrawBottomUi();
-    DrawUnitUI(x, y, map);
-    DrawTechTree(root);
 
-    wnoutrefresh(stdscr);
+    if (currentState == STATE_TECH) {
+        DrawTechTree(cameraxTech, camerayTech);
+        wnoutrefresh(tech_tree);
+    } 
+    else {
+        DrawBackground();
+        DrawMap(map);
 
-    wnoutrefresh(map_win);
+        bool has_above_hex = (y >= 2);
+        Terrain t_above = has_above_hex ? map->cases[y - 2][x].TypeDeTerrain : Plaine;
 
-    wnoutrefresh(tech_tree);
+        if (currentState == STATE_MOVE || currentState == STATE_UNIT_MENU) {
+            if (selectedUnitY != -1 && selectedUnitX != -1 &&
+                map->cases[selectedUnitY][selectedUnitX].unit != NULL) {
+                HighlightAccessibleCases(
+                    map,
+                    selectedUnitX,
+                    selectedUnitY,
+                    map->cases[selectedUnitY][selectedUnitX].unit->move_points
+                );
+            }
+        } 
+        else if (map->cases[y][x].unit != NULL) {
+            HighlightAccessibleCases(
+                map,
+                x,
+                y,
+                map->cases[y][x].unit->move_points
+            );
+        }
+
+        draw_cursor(
+            x,
+            y,
+            map->cases[y][x].TypeDeTerrain,
+            t_above,
+            has_above_hex
+        );
+
+        DrawUnitUI(x, y, map);
+
+        wnoutrefresh(map_win);
+        wnoutrefresh(unit_win);
+    }
 
     wnoutrefresh(top_ui);
     wnoutrefresh(right_ui);
     wnoutrefresh(bottom_ui);
 
-    wnoutrefresh(unit_win);
-
-
-    doupdate(); // Applique le tout en une seule fois
+    doupdate();
 }
-
-
 
 void placecityunit(Map* map, Game* game) {
     int max_units = 50;
@@ -135,7 +146,7 @@ int main() {
     init_ncurses();
     ComputeLayout();
     InitUI();
-    Tech* root = init_tech_tree();
+    init_tech_tree();
 
     Map map;
     generate_map(&map, 32);
@@ -167,7 +178,7 @@ int main() {
             break;
         }
 
-        render_frame(&map, x, y, root, &game);
+        render_frame(&map, x, y, &game);
     }
 
     end_ncurses();

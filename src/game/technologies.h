@@ -49,7 +49,7 @@ void unlock_current_tech(void);
 void free_from_root(Tech* root);
 int tech_victory(void);
 Tech* init_tech_tree(void);
-void ComputeYPos(TechNode* technode);
+void ComputeYPos(Tech* tech, int* currentY);
 void ComputeDepth(Tech* tech, int depth);
 TechNode* FindNode(Tech* t);
 
