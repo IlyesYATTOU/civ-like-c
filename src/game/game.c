@@ -126,13 +126,18 @@ int is_free(Map* map, int x, int y)
     else
     {
 
-        return 1; // TODO
+        if (is_city_around(map, x, y, 3) == 1 || map->cases[x][y].unit != NULL)
+        {
+            return 0;
+        }
+
+        return 1;
     }
 }
 
 int** get_all_free_case(Map* map)
 {
-    (void)map;
+    // (void)map; wtf is that
     int** result = malloc(sizeof(int*) * Hauteur * Largeur); // ça va être sale
     result[0] = malloc(sizeof(int)); // Taille du tableau
     for (int i = 0; i<Hauteur; i++)
