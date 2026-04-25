@@ -140,14 +140,35 @@ int** get_all_free_case(Map* map)
     // (void)map; wtf is that
     int** result = malloc(sizeof(int*) * Hauteur * Largeur); // ça va être sale
     result[0] = malloc(sizeof(int)); // Taille du tableau
+    int k = 1;
+
     for (int i = 0; i<Hauteur; i++)
     {
         for (int j = 0; j<Largeur; j++)
         {
-            // TODO
+            if (is_free(map, i, j))
+            {
+                result[k] = malloc(sizeof(int*2));
+                result[k][0] = i;
+                result[k][1] = j;
+                k++;
+            }
+            
         }
     }
-    return result;
+
+    int** result2 = malloc(sizeof(int*) * k+1);
+    result2[0] = k-1;
+    free(result[0]);
+    for (int i = 1; i<=k; i++)
+    {
+        result2[i] = malloc(sizeof(int)*2);
+        result2[i][0] = result[i][0];
+        result2[i][1] = result[i][1];
+        free(result[i]);
+    }
+    free(result);
+    return result2;
 }
 
 // void update_science(Game *game) {
