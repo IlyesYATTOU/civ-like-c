@@ -53,7 +53,7 @@ void DrawBottomUi();// Dessine la zone de l'interface utilisateur en bas de l'é
 void InitUI();
 void AdjustHexZoom(int delta); // Ajuste le zoom des hexagones (+ pour zoomer, - pour dezoomer) puis recalcule le layout.
 void DrawTechTree(int cameraxTech, int camerayTech); // Dessine la fenêtre de l'arbre technologique. Affiche les technologies disponibles, leurs coûts, etc.
-void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech); // Dessine les liens entre les technologies dans l'arbre technologique.
+// void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech); // Dessine les liens entre les technologies dans l'arbre technologique.
 
 typedef struct {
     const char* small_top;

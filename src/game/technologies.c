@@ -204,50 +204,65 @@ Tech* init_tech_tree(void) {
     Tech* root = create_root();
     InitTech(root);
 
-    // Technologies de base (liées à la racine)
-    Tech* agriculture = create_tech(10, "Agriculture", "Permet de cultiver des champs.", default_tech_effect);
+    // Initialisation des technologies
+    Tech* chasse = create_tech(50, "Chasse", "+1 Nourriture sur les tuiles Foret", default_tech_effect);
+    InitTech(chasse);
+    Tech* agriculture = create_tech(60, "Agriculture", "+10% Nourriture dans toutes les villes", default_tech_effect);
     InitTech(agriculture);
-    Tech* animal_husbandry = create_tech(10, "Elevage", "Permet d'elever des animaux.", default_tech_effect);
-    InitTech(animal_husbandry);
-    Tech* mining = create_tech(10, "Exploitation miniere", "Permet d'extraire des ressources.", default_tech_effect);
-    InitTech(mining);
+    Tech* artisanat = create_tech(70, "Artisanat", "Debloque Guerrier, +10% Production", default_tech_effect);
+    InitTech(artisanat);
+    Tech* ecriture = create_tech(80, "Ecriture", "Debloque Bibliotheque, +10% Science", default_tech_effect);
+    InitTech(ecriture);
+    Tech* equitation = create_tech(100, "Equitation", "+1 PM a toutes les unites terrestres", default_tech_effect);
+    InitTech(equitation);
 
-    // Technologies de niveau 2
-    Tech* masonry = create_tech(20, "Maconnerie", "Permet de construire des murs incassables.", default_tech_effect);
-    Tech* bronze_working = create_tech(20, "Travail du bronze", "Permet de forger des armes en bronze.", default_tech_effect);
-    Tech* the_wheel = create_tech(20, "La Roue", "Ameliore les deplacements et la logistique.", default_tech_effect);
-    InitTech(masonry);
-    InitTech(bronze_working);
-    InitTech(the_wheel);
-    // Technologies de niveau 3
-    Tech* iron_working = create_tech(40, "Travail du fer", "Permet de forger des armes en fer.", default_tech_effect);
-    Tech* mathematics = create_tech(40, "Mathematiques", "Debloque des calculs complexes.", default_tech_effect);
-    Tech* construction = create_tech(50, "Construction", "Permet de construire des batiments plus grands.", default_tech_effect);
-    InitTech(iron_working);
-    InitTech(mathematics);
-    InitTech(construction);
-    // Connexion des technologies de base à la racine
+    Tech* irrigation = create_tech(90, "Irrigation", "+20% Nourriture supplementaire", default_tech_effect);
+    InitTech(irrigation);
+    Tech* maconnerie = create_tech(100, "Maconnerie", "Debloque Muraille", default_tech_effect);
+    InitTech(maconnerie);
+    Tech* commerce = create_tech(90, "Commerce", "Debloque Marche, +10% Or", default_tech_effect);
+    InitTech(commerce);
+
+    // Connexions à la racine
+    connect_to_root(chasse, root);
     connect_to_root(agriculture, root);
-    connect_to_root(animal_husbandry, root);
-    connect_to_root(mining, root);
+    connect_to_root(artisanat, root);
+    connect_to_root(ecriture, root);
+    connect_to_root(equitation, root);
 
-    // Ajout des dépendances pour le niveau 2
-    add_dependency(agriculture, masonry);
-    add_dependency(mining, masonry);
+    // Ajout des dépendances
+    add_dependency(agriculture, irrigation);
+    add_dependency(artisanat, maconnerie);
+    add_dependency(artisanat, commerce);
+    add_dependency(ecriture, commerce);
 
-    add_dependency(mining, bronze_working);
+    // Attribution de depth et posY cohérents
+    FindNode(root)->depth = 0;
+    FindNode(root)->posY = 2;
 
-    add_dependency(animal_husbandry, the_wheel);
-    add_dependency(mining, the_wheel);
+    FindNode(chasse)->depth = 1;
+    FindNode(chasse)->posY = 0;
 
-    // Ajout des dépendances pour le niveau 3
-    add_dependency(bronze_working, iron_working);
+    FindNode(agriculture)->depth = 1;
+    FindNode(agriculture)->posY = 1;
 
-    add_dependency(masonry, mathematics);
-    add_dependency(the_wheel, mathematics);
+    FindNode(irrigation)->depth = 2;
+    FindNode(irrigation)->posY = 1;
 
-    add_dependency(masonry, construction);
-    add_dependency(mathematics, construction);
+    FindNode(artisanat)->depth = 1;
+    FindNode(artisanat)->posY = 2;
+
+    FindNode(maconnerie)->depth = 2;
+    FindNode(maconnerie)->posY = 2;
+
+    FindNode(ecriture)->depth = 1;
+    FindNode(ecriture)->posY = 3;
+
+    FindNode(commerce)->depth = 2;
+    FindNode(commerce)->posY = 3;
+
+    FindNode(equitation)->depth = 1;
+    FindNode(equitation)->posY = 4;
 
     return root;
 }
@@ -262,52 +277,56 @@ TechNode* FindNode(Tech* t) {
 }
 
 
-void ComputeDepth(Tech* tech, int depth) { //calcule la profondeur de chaque technologie.
-    if (!tech) {
-        return;
-    }
-    TechNode* node = FindNode(tech);
-    if (node == NULL) {return;}
-    if (node->visited && node->depth >= depth) { //pas exactement une visite, mais plutôt une mise à jour de la profondeur d'une technologie déjà rencontrée, si on a trouvé un chemin plus court pour y accéder
-        node->depth = depth; //on met à jour la profondeur de la technologie
-    } else if (node->visited) {//si la technologie a déjà été visitée et que la profondeur actuelle n'est pas meilleure que celle déjà enregistrée, on ne fait rien
-        return;
-    } else {
-        node->depth = depth;//si la technologie n'a pas encore été visitée, on enregistre sa profondeur
-        node->visited = 1;//on marque la technologie comme visitée
-    }
-    List* s = tech->sons;
-    while (s) {
-        ComputeDepth(s->tech, depth + 1); 
-        s = s->next; //on parcourt les fils de la technologie courante
-    }
-}
 
 
-void ComputeYPos(Tech* tech, int* currentY) {
-    if (!tech) return;
-
-    TechNode* node = FindNode(tech);
-    if (!node) return;
 
 
-    // si feuille
-    if (tech->sons == NULL) {
-        node->posY = (*currentY);
-        (*currentY) += 3;
-        return;
-    }
+// void ComputeDepth(Tech* tech, int depth) { //calcule la profondeur de chaque technologie. Ancien travail
+//     if (!tech) {
+//         return;
+//     }
+//     TechNode* node = FindNode(tech);
+//     if (node == NULL) {return;}
+//     if (node->visited && node->depth >= depth) { //pas exactement une visite, mais plutôt une mise à jour de la profondeur d'une technologie déjà rencontrée, si on a trouvé un chemin plus court pour y accéder
+//         node->depth = depth; //on met à jour la profondeur de la technologie
+//     } else if (node->visited) {//si la technologie a déjà été visitée et que la profondeur actuelle n'est pas meilleure que celle déjà enregistrée, on ne fait rien
+//         return;
+//     } else {
+//         node->depth = depth;//si la technologie n'a pas encore été visitée, on enregistre sa profondeur
+//         node->visited = 1;//on marque la technologie comme visitée
+//     }
+//     List* s = tech->sons;
+//     while (s) {
+//         ComputeDepth(s->tech, depth + 1); 
+//         s = s->next; //on parcourt les fils de la technologie courante
+//     }
+// }
 
-    int first = -1;
-    int last = -1;
 
-    for (List* s = tech->sons; s; s = s->next) {
-        TechNode* child = FindNode(s->tech);
-        ComputeYPos(s->tech, currentY);
+// void ComputeYPos(Tech* tech, int* currentY) {
+//     if (!tech) return;
 
-        if (first == -1) first = child->posY;
-        last = child->posY;
-    }
+//     TechNode* node = FindNode(tech);
+//     if (!node) return;
 
-    node->posY = (first + last) / 2;
-}
+
+//     // si feuille
+//     if (tech->sons == NULL) {
+//         node->posY = (*currentY);
+//         (*currentY) += 3;
+//         return;
+//     }
+
+//     int first = -1;
+//     int last = -1;
+
+//     for (List* s = tech->sons; s; s = s->next) {
+//         TechNode* child = FindNode(s->tech);
+//         ComputeYPos(s->tech, currentY);
+
+//         if (first == -1) first = child->posY;
+//         last = child->posY;
+//     }
+
+//     node->posY = (first + last) / 2;
+// }

@@ -57,7 +57,7 @@ void ComputeLayout() { // Calcule les dimensions de la carte et de l'interface u
     if (UI_HEIGHT < 1) UI_HEIGHT = 1;
     if (UI_BOTTOM_HEIGHT < 1) UI_BOTTOM_HEIGHT = 1;
 
-    MAP_WIDTH = COLS - UI_WIDTH;
+    MAP_WIDTH = COLS;
     MAP_HEIGHT = LINES - UI_HEIGHT - UI_BOTTOM_HEIGHT;
     if (MAP_WIDTH < HEX_MIN_W) MAP_WIDTH = HEX_MIN_W;
     if (MAP_HEIGHT < HEX_MIN_H) MAP_HEIGHT = HEX_MIN_H;

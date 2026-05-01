@@ -17,7 +17,6 @@ void render_frame(Map *map, int x, int y, Game* game) {
     wnoutrefresh(stdscr);
 
     DrawTopUi(game);
-    DrawRightUi();
     DrawBottomUi();
 
     if (currentState == STATE_TECH) {
