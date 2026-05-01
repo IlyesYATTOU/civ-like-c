@@ -32,11 +32,7 @@ int terrain_style(Terrain t) {
 }
 
 // Symboles pour chaque type de terrain (Modifiable)
-<<<<<<< HEAD
-#define SYM_PLAINE   "ﺳ"
-=======
 #define SYM_PLAINE   "𝁨"
->>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081
 #define SYM_FORET    "𝈉"
 #define SYM_MONTAGNE "⛰"
 #define SYM_EAU      "𝁋"
@@ -47,21 +43,12 @@ int terrain_style(Terrain t) {
 TerrainPatterns get_terrain_patterns(Terrain t) {
     switch (t) {
         case Plaine:   return (TerrainPatterns){
-<<<<<<< HEAD
-            "ﺳﺳ",
-            "ﺳﺳ",
-            " ﺳﺳﺳ",
-            "ﺳﺳﺳ   ",
-            "  ﺳﺳ  ",
-            "ﺳﺳﺳﺳ"
-=======
             "𝁨𝁨",
             "𝁨𝁨",
             " 𝁨𝁨𝁨",
             "𝁨𝁨𝁨   ",
             "  𝁨𝁨  ",
             "𝁨𝁨𝁨𝁨"
->>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081
         };
         case Foret:    return (TerrainPatterns){ 
             "𝈉 ",
@@ -91,11 +78,7 @@ TerrainPatterns get_terrain_patterns(Terrain t) {
             "☀︎ ",
             "𓂃ꕚ",
             "☀𓂃 𓂃",
-<<<<<<< HEAD
-            "⛱𓂃𓂀𓂃ꕚꕚꕚ",
-=======
             "⛱𓂃𓂀𓂃ꕚꕚ",
->>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081
             "𓂃⋆𓂀𓂃⛱",
             "⛱ꕚꕚ𓂀"
          };

@@ -12,10 +12,6 @@ struct _Tech{
     List* sons;
     void (*f)(void); //fonction qui s'executera quand la recherche de la technologie sera complété, pour appliquer les effets désirés (peut changer dans la suite du projet). 
 };
-<<<<<<< HEAD
-typedef struct _Tech Tech;
-
-=======
 
 typedef struct _Tech Tech;
 
@@ -29,7 +25,6 @@ typedef struct _TechNode {
 
 
 
->>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081
 //On représente l'arbre des technologies par un graph orienté, lui même représenté par listes d'adjacence.
 struct _List{ //structure de liste chainée
     Tech* tech; //tête de liste
@@ -53,9 +48,6 @@ void connect_to_root(Tech* tech, Tech* root);
 void unlock_current_tech(void);
 void free_from_root(Tech* root);
 int tech_victory(void);
-<<<<<<< HEAD
-
-=======
 Tech* init_tech_tree(void);
 void ComputeYPos(Tech* tech, int* currentY);
 void ComputeDepth(Tech* tech, int depth);
@@ -65,7 +57,6 @@ TechNode* FindNode(Tech* t);
 #define MAX_TECHS 1000
 extern TechNode nodes[MAX_TECHS]; //tableau de tous les noeuds de l'arbre des technologies, pour pouvoir y accéder facilement lors du calcul de la profondeur et de la position en Y de chaque technologie.
 extern int NodeCount; //nombre de noeuds dans l'arbre des technologie
->>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081
 extern int sci; //Définition de la valeure de science.
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
 extern Tech* current_tech; //technologie actuellement sélectionnée par le joueur.

@@ -3,12 +3,9 @@
 #include <string.h>
 #include "technologies.h"
 
-<<<<<<< HEAD
-=======
 TechNode nodes[MAX_TECHS];
 int NodeCount = 0;
 
->>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081
 int to_unlock = 0; //initialisation du nombre de technologies restantes à débloquer pour atteindre la victoire. Cette valeur est incrémentée à chaque fois qu'une technologie est créée, et décrémentée à chaque fois qu'une technologie est débloquée. Si cette valeur atteint zéro, le joueur gagne la partie.
 int sci = 0;
 Tech* current_tech = NULL;
@@ -158,10 +155,6 @@ void print_list(List* list){ //affiche les noms des technologies contenues dans 
         printf("%s\n", l->tech->name);
     }
 }
-<<<<<<< HEAD
-=======
-
->>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081
 void unlock_current_tech(void){ //débloque la technologie actuellement sélectionnée par le joueur, si elle n'est pas déjà débloquée et que le joueur a assez de science pour la débloquer
     if(current_tech != NULL){
         unlock_tech(current_tech);
@@ -193,8 +186,6 @@ void free_from_root(Tech* root){//libère la mémoire allouée pour toutes les t
 int tech_victory(void){ //sortie: 1 si le joueur a gagné la partie, c'est à dire que toutes les technologies ont été débloquées, 0 sinon
     return to_unlock == 0;
 }
-<<<<<<< HEAD
-=======
 
 void default_tech_effect(void){ //effet par défaut d'une technologie, qui ne fait rien
     return;
@@ -320,4 +311,3 @@ void ComputeYPos(Tech* tech, int* currentY) {
 
     node->posY = (first + last) / 2;
 }
->>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081

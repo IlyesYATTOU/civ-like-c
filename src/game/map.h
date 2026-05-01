@@ -2,15 +2,10 @@
 #define MAP_H
 
 #include <stdlib.h>
-<<<<<<< HEAD
-#define Hauteur 50
-#define Largeur 50
-=======
 #include "game.h"
 #define Hauteur 40
 #define Largeur 40
 #define PI 3.1415926535
->>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081
 
 
 
