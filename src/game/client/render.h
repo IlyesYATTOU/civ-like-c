@@ -52,7 +52,7 @@ void DrawTopUi(Game* game); // Dessine la zone de l'interface utilisateur en hau
 void DrawBottomUi();// Dessine la zone de l'interface utilisateur en bas de l'écran, en remplissant l'espace avec des espaces et en dessinant une bordure horizontale. Utile pour afficher des messages, des options, etc.
 void InitUI();
 void AdjustHexZoom(int delta); // Ajuste le zoom des hexagones (+ pour zoomer, - pour dezoomer) puis recalcule le layout.
-void DrawTechTree(int cameraxTech, int camerayTech); // Dessine la fenêtre de l'arbre technologique. Affiche les technologies disponibles, leurs coûts, etc.
+void DrawTechTree(int cameraxTech, int camerayTech, Tech* current_tech); // Dessine la fenêtre de l'arbre technologique. Affiche les technologies disponibles, leurs coûts, etc.
 // void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech); // Dessine les liens entre les technologies dans l'arbre technologique.
 
 typedef struct {

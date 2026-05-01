@@ -109,7 +109,7 @@ void DrawUnitUI(int x, int y, Map* map) {
     int filled = (hp * bar_width) / max_hp;
 
     for (int i = 0; i < bar_width; i++) {
-        if (i < filled -1) {
+        if (i < filled) {
             wattron(unit_win, COLOR_PAIR(COLOR_GREEN));
             mvwprintw(unit_win, 3, i + 1, "█");
             wattroff(unit_win, COLOR_PAIR(COLOR_GREEN));
@@ -173,6 +173,7 @@ void DrawTechBox(TechNode* tech, int x, int y) { // Dessine une boîte pour une 
     wattron(tech_tree, A_DIM);
 }
 
+
 void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech) { // Dessine les liens entre une technologie parent et ses enfants dans l'arbre technologique, en tenant compte de la position de la caméra pour le décalage.
     int x1 = 2 + parent->depth * 32 + 24; 
     int y1 = 2 + parent->posY * 6; // Milieu Y de la boite parent
@@ -223,30 +224,84 @@ void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTec
     }
 }
 
-void DrawTechTree(int cameraxTech, int camerayTech) { // Dessine la fenêtre de l'arbre technologique. Affiche les technologies disponibles, leurs coûts, etc.
+void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX) { // Dessine les informations détaillées d'une technologie sélectionnée dans la même fenêtre que l'arbre technologique, à une position fixe à droite de la partie réservée à l'affichage de l'arbre.
+    if (!selected) return;
+
+    int x = startX + 2;
+    int y = 2;
+
+    mvwprintw(win, y++, x, "Nom: %s", selected->tech->name);
+    mvwprintw(win, y++, x, "Cout: %d", selected->tech->cost);
+
+    y++;
+    mvwprintw(win, y++, x, "Description:");
+
+    mvwprintw(win, y++, x, "%s", selected->tech->description);
+
+    y++;
+    if (selected->tech->status == 0)
+        mvwprintw(win, y, x, "Statut: Bloquee");
+    else if (selected->tech->status == 1)
+        mvwprintw(win, y, x, "Statut: Disponible");
+    else
+        mvwprintw(win, y, x, "Statut: Recherchee");
+}
+
+
+void highlightCurrentBox(TechNode* node, int cameraxTech, int camerayTech) { // Met en surbrillance la boîte d'une technologie sélectionnée dans l'arbre technologique, en utilisant un style différent pour la différencier des autres boîtes.
+    if (!node) return;
+
+    int reelx = node->depth * 32 + 2; 
+    int reely = node->posY * 6 + 2; 
+
+    int x = reelx - cameraxTech;
+    int y = reely - camerayTech;
+
+    wattron(tech_tree, A_REVERSE);
+    mvwprintw(tech_tree, y - 1, x, "+----------------------+");
+    mvwprintw(tech_tree, y, x, "|                      |");
+    mvwprintw(tech_tree, y + 1, x, "+----------------------+");
+    
+    int offset = 12 - strlen(node->tech->name) / 2;
+    mvwprintw(tech_tree, y, x + offset, "%s", node->tech->name);
+    wattroff(tech_tree, A_REVERSE);
+}
+
+
+void DrawTechTree(int cameraxTech, int camerayTech, Tech* current_tech) { // Dessine la fenêtre de l'arbre technologique. Affiche les technologies disponibles, leurs coûts, etc.
     werase(tech_tree);
     box(tech_tree, 0, 0);
 
-    for (int i = 0; i < NodeCount; i++) {
+    int width = getmaxx(tech_tree);
+    int separationInfo = width * 0.7;
+
+    for (int y = 1; y < getmaxy(tech_tree) - 1; y++) {
+        mvwaddch(tech_tree, y, separationInfo, ACS_VLINE);
+    }
+
+    for (int i = 0; i < NodeCount; i++) { // Dessine les liens entre les technologies avant de dessiner les boîtes, pour que les lignes soient en dessous des boîtes
+        if (cameraxTech >= separationInfo) continue;
         DrawTechLink(tech_tree, &nodes[i], cameraxTech, camerayTech);
     }
     
-    for (int i = 0; i < NodeCount; i++) {
+    for (int i = 0; i < NodeCount; i++) { // Dessine les boîtes pour chaque technologie
         TechNode *node = &nodes[i];
 
         int reelx = node->depth * 32 + 2; //32 est l'espacement horizontal entre les boîtes, 2 est la marge gauche de la fenêtre
-        int reely = node->posY * 6 + 2; 
+        int reely = node->posY * 6 + 2; //6 est l'espacement vertical entre les boîtes, 2 est la marge haute de la fenêtre 
 
         int x = reelx - cameraxTech;
         int y = reely - camerayTech;
 
         if (y > 0 && y < getmaxy(tech_tree) - 1 &&
-            x > 0 && x < getmaxx(tech_tree) - 24) {
-            DrawTechBox(node, x, y);
+            x > 0 && x < separationInfo - 20) { //20 est la largeur approximative d'une boîte, on s'assure que la boîte est entièrement visible dans la partie gauche de la fenêtre réservée à l'affichage de l'arbre technologique
+            DrawTechBox(node, x, y); 
         }
+
     }
+    highlightCurrentBox(FindNode(current_tech), cameraxTech, camerayTech); // Met en surbrillance la boîte de la technologie actuellement sélectionnée par le joueur
+    DrawTechInfoInSameWin(tech_tree, FindNode(current_tech), separationInfo); // Affiche les informations de la technologie sélectionnée dans la partie droite de la fenêtre, à partir de la position separationInfo qui sépare la partie affichant l'arbre de la partie affichant les informations détaillées
 }
-    
 
 
 // void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech) { OLD VERSION

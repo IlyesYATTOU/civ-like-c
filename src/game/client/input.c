@@ -5,6 +5,9 @@
 #include "render.h"
 #include "gamestate.h"
 #include "../deplacement.h"
+#include "../technologies.h"
+#include "../game.h"
+#include <string.h>
 
 int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
 
@@ -190,28 +193,69 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
         }
         break;
         
-    case STATE_TECH:
-    switch (ch) {
+    case STATE_TECH: {
+        static int current_node_idx = 1; // On commence à 1 pour éviter de sélectionner la technologie racine qui n'est pas censée être sélectionnable
+        if (NodeCount > 1 && (current_tech == nodes[0].tech || current_tech == NULL)) {
+            current_tech = nodes[current_node_idx].tech;
+            TechNode* node = FindNode(current_tech);
+            if (node != NULL) {
+                CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2);
+            }
+        }     
+        switch (ch) {
 
-        case KEY_LEFT:
-            CameraMouvementTech(-5, 0);
-            break;
+            case KEY_LEFT:
+            case KEY_UP:
+                if (NodeCount > 1) {
+                    current_node_idx--;
+                    if (current_node_idx < 1) current_node_idx = NodeCount - 1;
+                    current_tech = nodes[current_node_idx].tech;
+                    TechNode* node = FindNode(current_tech);
+                    if (node != NULL) {
+                        CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2);
+                    }
+                }
+                break;
 
-        case KEY_RIGHT:
-            CameraMouvementTech(5, 0);
-            break;
+            case KEY_RIGHT:
+            case KEY_DOWN:
+                if (NodeCount > 1) {
+                    current_node_idx++;
+                    if (current_node_idx >= NodeCount) current_node_idx = 1;
+                    current_tech = nodes[current_node_idx].tech;
+                    TechNode* node = FindNode(current_tech);
+                    if (node != NULL) {
+                        CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2);
+                    }
+                }
+                break;
 
-        case KEY_UP:
-            CameraMouvementTech(0, -2);
-            break;
+            case '\n':
+            case '\r':
+            case KEY_ENTER:
+                if (current_tech != NULL) {
+                    unlock_tech(current_tech);
+                }
+                else {
+                    mvwprintw(bottom_ui, 1,(getmaxx(bottom_ui) - strlen("Pas assez de ressources pour debloquer cette technologie !")) / 2, "Pas assez de ressources pour debloquer cette technologie !");
+                    currentState = STATE_MAP;
+                }
+                break;
 
-        case KEY_DOWN:
-            CameraMouvementTech(0, 2);
-            break;
-
-        case 27: // Echap
-            currentState = STATE_MAP;
-            break;
+            case 27: // Echap
+                currentState = STATE_MAP;
+                break;
+        }
+        
+        if (current_tech != NULL) {
+            for (int i = 1; i < NodeCount; i++) {
+                if (nodes[i].tech == current_tech) {
+                    current_node_idx = i;
+                    break;
+                }
+            }
+        }
+        break;
     }
     }
     
