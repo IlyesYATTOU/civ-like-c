@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #include <ncurses.h>
 #include "input.h"
 #include "../map.h"
@@ -104,3 +105,230 @@ int handle_input(int ch, int *CurseurX, int *CurseurY) { //Handlei input du clav
     CameraSuivi(*CurseurX, *CurseurY);
     return 0;
 }
+=======
+#include <ncurses.h>
+#include "input.h"
+#include "../map.h"
+#include "render/camera.h"
+#include "render.h"
+#include "gamestate.h"
+#include "../deplacement.h"
+
+int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
+
+    switch (currentState) {
+
+    case STATE_MAP:
+        switch (ch) {
+
+            case KEY_LEFT:
+                if (*CurseurX > 0) (*CurseurX)--;
+                break;
+
+            case KEY_RIGHT:
+                if (*CurseurX < Largeur - 1) (*CurseurX)++;
+                break;
+
+            case KEY_UP:
+                if (*CurseurY > 0) (*CurseurY)--;
+                break;
+
+            case KEY_DOWN:
+                if (*CurseurY < Hauteur - 1) (*CurseurY)++;
+                break;
+            case 't':
+            case 'T':
+                currentState = STATE_TECH;
+                break;
+
+            case '\n':
+            case KEY_ENTER:
+            
+                if (map->cases[*CurseurY][*CurseurX].unit != NULL) {
+                    currentState = STATE_UNIT_MENU;
+                    UnitMenuSelection = 0;
+                    selectedUnitX = *CurseurX;
+                    selectedUnitY = *CurseurY;
+                    AdjustHexZoom(1); 
+                    CameraCenter(*CurseurX, *CurseurY);
+                }
+                break;
+
+            case '+':
+            case '=':
+                AdjustHexZoom(1);
+                CameraCenter(*CurseurX, *CurseurY);
+                break;
+            case '-':
+            case '_':
+                AdjustHexZoom(-1);
+                CameraCenter(*CurseurX, *CurseurY);
+                break;
+
+            case 'q':
+            case 'Q':
+                return 1;
+        }
+        break;
+
+    case STATE_UNIT_MENU:
+        switch (ch) {
+
+            case KEY_UP:
+                UnitMenuSelection--;
+                if (UnitMenuSelection < 0) UnitMenuSelection = 0;
+                break;
+
+            case KEY_DOWN:
+                UnitMenuSelection++;
+                if (UnitMenuSelection > 1) UnitMenuSelection = 1;
+                break;
+
+            case 27:
+                currentState = STATE_MAP;
+                break;
+
+            case '\n':
+            case KEY_ENTER:
+                if (UnitMenuSelection == 0) currentState = STATE_MOVE;
+                if (UnitMenuSelection == 1) currentState = STATE_ATTACK;
+                break;
+        }
+        break;
+
+    case STATE_MOVE: {
+        if (selectedUnitX == -1 || selectedUnitY == -1 || map->cases[selectedUnitY][selectedUnitX].unit == NULL) {
+            currentState = STATE_MAP;
+            break;
+        }
+        
+        Unit* selectedUnit = map->cases[selectedUnitY][selectedUnitX].unit;
+        int startX = selectedUnit->x;
+        int startY = selectedUnit->y;
+        
+        switch (ch) {
+
+            case KEY_LEFT:
+                if (*CurseurX > 0) (*CurseurX)--;
+                DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
+                break;
+
+            case KEY_RIGHT:
+                if (*CurseurX < Largeur - 1) (*CurseurX)++;
+                DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
+                break;
+
+            case KEY_UP:
+                if (*CurseurY > 0) (*CurseurY)--;
+                DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
+                break;
+
+            case KEY_DOWN:
+                if (*CurseurY < Hauteur - 1) (*CurseurY)++;
+                DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
+                break;
+
+            case '\n':
+            case '\r':
+            case KEY_ENTER:
+                if (DeplacementValide(map, startX, startY, *CurseurX, *CurseurY)) {
+                    CaseAccessible list[Hauteur * Largeur];
+                    int nb = GetAccessibleCases(map, startX, startY, selectedUnit->move_points, list);
+                    int valid = 0;
+                    int pmRestants = 0;
+
+                    for (int i = 0; i < nb; i++) {
+                        if (list[i].x == *CurseurX && list[i].y == *CurseurY) {
+                            valid = 1;
+                            pmRestants = list[i].pmRestant;
+                            break;
+                        }
+                    }
+
+                    if (valid || (startX == *CurseurX && startY == *CurseurY)) {
+                        map->cases[selectedUnitY][selectedUnitX].unit = NULL;
+                        selectedUnit->x = *CurseurX;
+                        selectedUnit->y = *CurseurY;
+                        selectedUnit->move_points = pmRestants;
+                        map->cases[*CurseurY][*CurseurX].unit = selectedUnit;
+                        
+                        selectedUnitX = -1;
+                        selectedUnitY = -1;
+                        currentState = STATE_MAP;
+                    }
+                }
+                break;
+
+            case 27:
+                currentState = STATE_UNIT_MENU;
+                *CurseurX = selectedUnitX;
+                *CurseurY = selectedUnitY;
+                break;
+        }
+        break;
+    }
+
+    case STATE_ATTACK:
+        switch (ch) {
+
+            case KEY_LEFT:
+                if (*CurseurX > 0) (*CurseurX)--;
+                break;
+
+            case KEY_RIGHT:
+                if (*CurseurX < Largeur - 1) (*CurseurX)++;
+                break;
+
+            case KEY_UP:
+                if (*CurseurY > 0) (*CurseurY)--;
+                break;
+
+            case KEY_DOWN:
+                if (*CurseurY < Hauteur - 1) (*CurseurY)++;
+                break;
+
+            case '\n':
+            case KEY_ENTER:
+                currentState = STATE_MAP;
+                break;
+
+            case 27:
+                currentState = STATE_UNIT_MENU;
+                break;
+        }
+        break;
+        
+    case STATE_TECH:
+    switch (ch) {
+
+        case KEY_LEFT:
+            CameraMouvementTech(-5, 0);
+            break;
+
+        case KEY_RIGHT:
+            CameraMouvementTech(5, 0);
+            break;
+
+        case KEY_UP:
+            CameraMouvementTech(0, -2);
+            break;
+
+        case KEY_DOWN:
+            CameraMouvementTech(0, 2);
+            break;
+
+        case 27: // Echap
+            currentState = STATE_MAP;
+            break;
+    }
+    }
+    
+    if (currentState != STATE_TECH) {
+
+    CameraSuivi(*CurseurX, *CurseurY);  
+    
+    }
+
+    return 0;
+}
+>>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081
