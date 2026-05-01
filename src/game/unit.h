@@ -17,3 +17,4 @@ typedef struct {
 } UnitDef;
 
 extern UnitDef unit_table[UNIT_COUNT];
+int unit_create(UnitType type, int x, int y,  Map* map, Game* game);

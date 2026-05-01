@@ -7,6 +7,7 @@
 #include "map.h"
 #include "game.h"
 #include "deplacement.h"
+#include "unit.h"
 
 static void free_voisins_array(int** array, int nb) {
     if (array == NULL) return;
@@ -391,12 +392,12 @@ void city_complete_project(Game* game, Map* map, Ville* city) {
     city->or_tour += city->projet->entretien; // Ajoute l'entretien du projet à l'or consommé par la ville chaque tour
     switch (city->projet->type) {
     case Projet_Colon:
-        // TODO: Créer un nouveau colon dans la ville
+        unit_create(UNIT_COLON, city->x, city->y, map, game);
         break;
     case Projet_Guerrier:
         if (!city->batiments->caserne) return; // La ville n'a pas de caserne
         city->entretien -= 1;
-        // TODO: Créer un nouveau guerrier dans la ville
+        unit_create(UNIT_GUERRIER, city->x, city->y, map, game);
         break;
     case Projet_Grenier:
         city->batiments->grenier = true;
