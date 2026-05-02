@@ -120,7 +120,7 @@ typedef struct Game {
     int nb_ville;
     int science_totale;
     int or_total;
-    Unit *units;
+    List* units;
     List* villes;
     int nb_unit;
     int *tech_progress; 
