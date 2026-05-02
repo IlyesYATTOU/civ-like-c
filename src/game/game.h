@@ -92,6 +92,11 @@ typedef struct Ville{
 } Ville;
 
 
+typedef struct Camp{
+    int x;
+    int y;
+} Camp;
+
 typedef struct Unit{
     Type_unit type;
     int x; // Position x de l'unité sur la carte
@@ -126,6 +131,7 @@ typedef struct Game {
     int nb_unit;
     int *tech_progress; 
     Tech* current_tech;
+    int nb_camp_rase; // Nombre de camps barbares rasés;
 } Game; 
 
 void game_init(Game* game);

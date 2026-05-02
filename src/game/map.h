@@ -34,6 +34,7 @@ typedef struct Case {
     Ressource Ressources;
     struct Unit* unit;   // Pointeur vers l'unité présente (NULL si vide)
     struct Ville* ville; // Pointeur vers la ville présente (NULL si vide)
+    struct Camp* camp; //Pointeur vers le camp barbare (NULL si vide)
 } Case;
 
 typedef struct Map {

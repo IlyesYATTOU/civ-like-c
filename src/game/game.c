@@ -148,7 +148,7 @@ int** get_all_free_case(Map* map)
         {
             if (is_free(map, i, j))
             {
-                result[k] = malloc(sizeof(int*2));
+                result[k] = malloc(2*sizeof(int));
                 result[k][0] = i;
                 result[k][1] = j;
                 k++;
