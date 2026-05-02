@@ -126,7 +126,7 @@ int is_free(Map* map, int x, int y)
     else
     {
 
-        if (is_city_around(map, x, y, 3) == 1 || map->cases[x][y].unit != NULL)
+        if (is_city_around(map, x, y, 3) == 1 || map->cases[x][y].unit != NULL || map->cases[x][y].camp != NULL)
         {
             return 0;
         }
