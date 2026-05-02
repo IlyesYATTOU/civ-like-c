@@ -171,6 +171,10 @@ int** get_all_free_case(Map* map)
     return result2;
 }
 
+int* get_random_free_case(Map* map)
+{
+    int** all_free_cases
+}
 void create_camp(int x, int y, Map* map)
 {
     Camp* camp = malloc(sizeof(Camp));
@@ -183,6 +187,17 @@ void destroy_camp(int x, int y, Map* map)
 {
     free(map->cases[x][y].camp);
 }
+
+void tour_barbares(Map* map)
+{
+    (void)map;
+}
+
+void create_barbare(Camp* camp)
+{
+    (void)camp; //TO DO
+}
+
 
 // void update_science(Game *game) {
 //     for (int i=0;i < game->nb_ville;i++) {
