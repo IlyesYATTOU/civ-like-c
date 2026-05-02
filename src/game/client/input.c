@@ -193,20 +193,20 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
         }
         break;
         
-    case STATE_TECH: {
+    case STATE_TECH: { // Gestion de la navigation dans le menu des technologies
         static int current_node_idx = 1; // On commence à 1 pour éviter de sélectionner la technologie racine qui n'est pas censée être sélectionnable
         if (NodeCount > 1 && (current_tech == nodes[0].tech || current_tech == NULL)) {
             current_tech = nodes[current_node_idx].tech;
             TechNode* node = FindNode(current_tech);
             if (node != NULL) {
-                CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2);
+                CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2); 
             }
         }     
         switch (ch) {
 
             case KEY_LEFT:
             case KEY_UP:
-                if (NodeCount > 1) {
+                if (NodeCount > 1) { //on centre sur la techno précédente
                     current_node_idx--;
                     if (current_node_idx < 1) current_node_idx = NodeCount - 1;
                     current_tech = nodes[current_node_idx].tech;
@@ -219,7 +219,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
 
             case KEY_RIGHT:
             case KEY_DOWN:
-                if (NodeCount > 1) {
+                if (NodeCount > 1) {  //on centre sur la techno suivante 
                     current_node_idx++;
                     if (current_node_idx >= NodeCount) current_node_idx = 1;
                     current_tech = nodes[current_node_idx].tech;
@@ -236,8 +236,9 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
                 if (current_tech != NULL) {
                     unlock_tech(current_tech);
                 }
-                else {
-                    mvwprintw(bottom_ui, 1,(getmaxx(bottom_ui) - strlen("Pas assez de ressources pour debloquer cette technologie !")) / 2, "Pas assez de ressources pour debloquer cette technologie !");
+                else { // Si la technologie est NULL, c'est qu'elle n'est pas débloquable (ressources insuffisantes ou prérequis non remplis)
+                    mvwprintw(bottom_ui, 1,1, "Pas assez de ressources pour debloquer cette technologie !");
+                    
                     currentState = STATE_MAP;
                 }
                 break;
@@ -247,7 +248,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
                 break;
         }
         
-        if (current_tech != NULL) {
+        if (current_tech != NULL) { // Si la technologie courante est valide, on s'assure que l'index du noeud courant est correct (utile si la technologie a été débloquée et que le pointeur a changé)
             for (int i = 1; i < NodeCount; i++) {
                 if (nodes[i].tech == current_tech) {
                     current_node_idx = i;
@@ -259,10 +260,8 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
     }
     }
     
-    if (currentState != STATE_TECH) {
-
-    CameraSuivi(*CurseurX, *CurseurY);  
-    
+    if (currentState != STATE_TECH) { 
+    CameraSuivi(*CurseurX, *CurseurY); // On recentre la caméra sur le curseur après chaque mouvement, sauf si on est dans le menu des technologies où la caméra est centrée sur la technologie sélectionnée
     }
 
     return 0;
