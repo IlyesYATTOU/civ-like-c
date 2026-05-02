@@ -23,7 +23,7 @@ static char* duplicate_string(const char* source){
     return copy;
 }
 
-int is_unlockable(Tech* tech){
+int is_unlockable(Tech* tech){ //renvoie 1 si debloquable
     return(tech->status==1);
 }
 

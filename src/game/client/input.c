@@ -234,11 +234,11 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map) {
             case '\r':
             case KEY_ENTER:
                 if (current_tech != NULL) {
-                    unlock_tech(current_tech);
+                    if (ConfirmMenu(tech_tree, "Voulez-vous debloquer cette technologie ?")) {
+                        unlock_tech(current_tech);
+                    }
                 }
                 else { // Si la technologie est NULL, c'est qu'elle n'est pas débloquable (ressources insuffisantes ou prérequis non remplis)
-                    mvwprintw(bottom_ui, 1,1, "Pas assez de ressources pour debloquer cette technologie !");
-                    
                     currentState = STATE_MAP;
                 }
                 break;

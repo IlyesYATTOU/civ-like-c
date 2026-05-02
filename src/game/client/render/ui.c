@@ -259,7 +259,8 @@ void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX) { // Des
     else if (selected->tech->status == 1)
         mvwprintw(win, y, x, "Statut: Disponible");
     else {
-        mvwprintw(win, y, x, "Statut: Recherchee");
+        mvwprintw(win, y, x, "Statut: Indisponible");
+        mvwprintw(win, y + 1, x, "Debloquez les pre-requis pour la rendre disponible.");
     }
         wattrset(tech_tree, A_NORMAL);
 }
@@ -278,7 +279,7 @@ void highlightCurrentBox(TechNode* node, int camX, int camY) {
         }
     }
 
-    // redraw text par dessus
+    
     int len = strlen(node->tech->name);
     int tx = x + (TECH_BOX_W - len) / 2;
     mvwprintw(tech_tree, y + 2, tx, "%s", node->tech->name);
@@ -317,6 +318,26 @@ void DrawTechTree(int camX, int camY, Tech* current) {
     highlightCurrentBox(FindNode(current), camX, camY); /// Met en surbrillance la technologie actuellement sélectionnée
     DrawTechInfoInSameWin(tech_tree, FindNode(current), split); // Affiche les informations détaillées de la technologie sélectionnée dans la partie droite de la fenêtre
 }
+
+int ConfirmMenu(WINDOW* win, const char* message) { // Affiche un message de confirmation dans une fenêtre modale et attend que l'utilisateur appuie sur une touche pour continuer.
+    int width = strlen(message) + 10;
+    int height = 5;
+    int startX = (getmaxx(win) - width) / 2;
+    int startY = (getmaxy(win) - height) / 2;
+
+    WINDOW* confirmWin = newwin(height, width, startY, startX);
+    box(confirmWin, 0, 0);
+    mvwprintw(confirmWin, 2, 2, "%s", message);
+    mvwprintw(confirmWin, 3, 2, "Appuyez sur O pour confirmer, N pour annuler.");
+    wrefresh(confirmWin);
+    wgetch(confirmWin); // Attendre une touche
+    if (wgetch(confirmWin) == 'O' || wgetch(confirmWin) == 'o') {
+        delwin(confirmWin); // Fermer la fenêtre de confirmation
+        return 1; // Confirmé
+    }
+    delwin(confirmWin); // Fermer la fenêtre de confirmation
+    return 0; // Annulé
+    }
 
 
 // void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech) { OLD VERSION

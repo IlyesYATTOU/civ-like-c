@@ -54,6 +54,8 @@ void InitUI();
 void AdjustHexZoom(int delta); // Ajuste le zoom des hexagones (+ pour zoomer, - pour dezoomer) puis recalcule le layout.
 void DrawTechTree(int cameraxTech, int camerayTech, Tech* current_tech); // Dessine la fenêtre de l'arbre technologique. Affiche les technologies disponibles, leurs coûts, etc.
 // void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech); // Dessine les liens entre les technologies dans l'arbre technologique.
+void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX); // Dessine les informations détaillées d'une technologie sélectionnée dans la même fenêtre que l'arbre technologique, à une position fixe à droite de la partie réservée à l'affichage de l'arbre.
+int ConfirmMenu(WINDOW* win, const char* message); // Affiche un message de confirmation dans une fenêtre modale et attend que l'utilisateur appuie sur une touche pour continuer. Retourne 1 si confirmé, 0 sinon.
 
 typedef struct {
     const char* small_top;
