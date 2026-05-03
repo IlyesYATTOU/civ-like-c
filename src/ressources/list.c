@@ -37,6 +37,24 @@ List* remove_from_list(List* list, void *data, int data_size){
     return list;
 }
 
+List* remove_from_list_by_index(List* list, int index){
+    if (index < 0) return list;
+    if(list == NULL) return NULL;
+    if(index == 0){
+        List* next = list->next;
+        free(list->data);
+        free(list);
+        return remove_from_list_by_index(next, 0);
+    }
+    list->next = remove_from_list_by_index(list->next, index - 1);
+    return list;
+}
+
+int list_size(List* list){
+    if(list == NULL) return 0;
+    return 1 + list_size(list->next);
+}
+
 void *get_from_list(List* list, int index){
     if(list == NULL) return NULL;
     if(index == 0) return list->data;

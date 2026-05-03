@@ -462,3 +462,56 @@ void city_update_all_healths(Game* game) {
         city_update_health(city);
     }
 }
+
+int entretien_cities(Game* game) {
+    int total_entretien = 0;
+    for (List* l = game->villes; l != NULL; l = l->next) {
+        Ville* city = *(Ville**)l->data;
+        total_entretien += city->entretien;
+    }
+    return total_entretien;
+}
+
+int tour_sans_prod = 0;
+
+void update_gold(Game* game) {
+    int total_or = 0;
+    for (List* l = game->villes; l != NULL; l = l->next) {
+        Ville* city = *(Ville**)l->data;
+        total_or += city->or_tour;
+    }
+    game->or_total += total_or - entretien_cities(game) - entretient_units(game);
+    if (game->or_total <= 0) {
+        game->or_total = 0;
+        int unit_count = get_list_size(game->units);
+        if (unit_count > 0) {
+            Unit* sacrifice = get_from_list_index(game->units, rand() % unit_count, sizeof(Unit*));
+            unit_destroy(sacrifice, NULL, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
+        }
+    }
+    if (tour_sans_prod >= 5) {
+        game->status = 2; // Défaite si le joueur n'a plus de production pendant 5 tours consécutifs
+    }
+}
+
+void half_production(Game* game) {
+    for (List* l = game->villes; l != NULL; l = l->next) {
+        Ville* city = *(Ville**)l->data;
+        city->production_tour /= 2; // Réduit de moitié la production de chaque ville
+    }
+}
+
+int cities_no_production(Game* game) {
+    for (List* l = game->villes; l != NULL; l = l->next) {
+        Ville* city = *(Ville**)l->data;
+        if (city->production > 0) {
+            tour_sans_prod = 0;
+            return 0; // Il y a au moins une ville avec de la production
+        }
+    }
+    tour_sans_prod++;
+    if (tour_sans_prod >= 5) {
+        game->status = 2; // Défaite si le joueur n'a plus de production pendant 5 tours consécutifs
+    }
+    return 1; // Aucune ville n'a de production
+}
