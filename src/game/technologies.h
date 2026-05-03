@@ -101,6 +101,5 @@ int is_unlocked(Tech* tech);
  */
 int is_unlockable(Tech* tech);
 
-extern int sci; //Définition de la valeure de science.
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
 #endif

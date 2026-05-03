@@ -6,7 +6,7 @@
 #include "game.h"
 
 int to_unlock = 0; //initialisation du nombre de technologies restantes à débloquer pour atteindre la victoire. Cette valeur est incrémentée à chaque fois qu'une technologie est créée, et décrémentée à chaque fois qu'une technologie est débloquée. Si cette valeur atteint zéro, le joueur gagne la partie.
-int sci = 0;
+#define sci = game->science_totale; //macro pour accéder à la science totale du jeu, utilisée dans les fonctions d'unlock de technologies pour vérifier si le joueur a assez de science pour débloquer une technologie et pour appliquer la pénalité de perdre la moitié de la science accumulée lorsqu'on sélectionne une technologie à débloquer alors qu'une autre est déjà sélectionnée
 
 static char* duplicate_string(const char* source){
     if(source == NULL){
@@ -79,11 +79,11 @@ void add_dependency(Tech* father, Tech* son){
 
 void unlock_tech(Tech* tech, Game* game){ 
     if(game->current_tech != NULL && game->current_tech != tech && tech->status == 1){
-        sci = sci / 2; //si une technologie est déjà sélectionnée, on perd la moitié de la science accumulée
+        game->science_totale = game->science_totale / 2; //si une technologie est déjà sélectionnée, on perd la moitié de la science accumulée
         game->current_tech = tech;
     }
-    if(tech->cost <= sci && tech->status == 1){
-        sci = 0;
+    if(tech->cost <= game->science_totale && tech->status == 1){
+        game->science_totale = 0;
         tech->status = 0;
         if (tech->f != NULL) {
             tech->f();
