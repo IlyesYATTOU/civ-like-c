@@ -97,13 +97,12 @@ typedef struct Unit{
     int x; // Position x de l'unité sur la carte
     int y; // Position y de l'unité sur la carte
     int id;
-    char name[32]; // Ajout du nom pour l'affichage
     int hp;
     int attack;
     int defense;
     int ally; // 0 ou 1
-    int points;
-    int max_points;
+    int pm;
+    int pm_max;
 } Unit;
 
 /** @brief Représente le jeu lui-même, contenant les informations globales sur l'état du jeu
@@ -121,7 +120,7 @@ typedef struct Game {
     int nb_ville;
     int science_totale;
     int or_total;
-    Unit *units;
+    List* units;
     List* villes;
     int nb_unit;
     int *tech_progress; 

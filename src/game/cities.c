@@ -7,6 +7,7 @@
 #include "map.h"
 #include "game.h"
 #include "deplacement.h"
+#include "unit.h"
 
 static void free_voisins_array(int** array, int nb) {
     if (array == NULL) return;
@@ -53,8 +54,8 @@ int** create_voisins_array2(int x, int y) {
 int** create_voisins_array3(int x, int y) {
     int** array = malloc(18 * sizeof(int*));
     for (int i = 0; i < 18; i++) array[i] = malloc(2 * sizeof(int));
-    int VoisinPaire3[18][2] = {{-1,-2},{0,-2},{1,-2},{2,-1},{3,0},{3,1},{3,2},{2,3},{1,3},{0,3},{-1,3},{-2,2},{-3,1},{-3,0},{-3,-1},{-2,-2},{-1,-3},{0,-3},{1,-3}};
-    int VoisinImpaire3[18][2] = {{-1,-2},{0,-2},{1,-1},{2,0},{3,0},{4,0},{4,1},{4,2},{4,3},{3,4},{2,4},{1,4},{0,4},{-1,4},{-2,3},{-3,2},{-4,1},{-4,0},{-4,-1}};
+    int VoisinPaire3[18][2] = {{0,-3},{1,-3},{2,-2},{3,-1},{3,0},{3,1},{2,2},{1,2},{0,3},{-1,2},{-2,2},{-3,1},{-3,0},{-3,-1},{-2,-2},{-1,-3},{3,-2},{-3,-2}};
+    int VoisinImpaire3[18][2] = {{0,-3},{1,-2},{2,-2},{3,-1},{3,0},{3,1},{3,2},{2,2},{1,3},{0,3},{-1,3},{-2,2},{-3,2},{-3,1},{-3,0},{3,-1},{-2,-2},{-1,-2}};
     for (int i = 0; i < 18; i++) {
         if (x % 2 == 0) {
             array[i][0] = x + VoisinPaire3[i][0];
@@ -391,12 +392,14 @@ void city_complete_project(Game* game, Map* map, Ville* city) {
     city->or_tour += city->projet->entretien; // Ajoute l'entretien du projet à l'or consommé par la ville chaque tour
     switch (city->projet->type) {
     case Projet_Colon:
-        // TODO: Créer un nouveau colon dans la ville
+        int result_c = unit_create(UNIT_COLON, city->x, city->y, map, game);
+        if (!result_c) return; // La création de l'unité a échoué
         break;
     case Projet_Guerrier:
         if (!city->batiments->caserne) return; // La ville n'a pas de caserne
+        int result_g = unit_create(UNIT_GUERRIER, city->x, city->y, map, game);
+        if (!result_g) return; // La création de l'unité a échoué
         city->entretien -= 1;
-        // TODO: Créer un nouveau guerrier dans la ville
         break;
     case Projet_Grenier:
         city->batiments->grenier = true;

@@ -13,14 +13,14 @@ describe(Tech){
     before_each() {
         game = calloc(1, sizeof(Game));
         to_unlock = 0;
-        sci = 0;
-        current_tech = NULL;
+        game->science_totale= 0;
+        game->current_tech = NULL;
     }
 
     after_each() {
         to_unlock = 0;
-        sci = 0;
-        current_tech = NULL;
+        game->science_totale= 0;
+        game->current_tech = NULL;
         free(game);
     }
 
@@ -65,25 +65,25 @@ describe(Tech){
         free_tech(NULL); // Should not crash
     }
     it("handles unlocking technologies correctly") {
-        sci = 0;
+        game->science_totale= 0;
         Tech* tech1 = create_tech(15,"Tech1","Description de Tech1",NULL);
         Tech* tech2 = create_tech(20,"Tech2","Description de Tech2",NULL);
         unlock_tech(tech1, game);
         assert(tech1->status == 1, "Tech1 should not have been unlocked");
-        asserteq_ptr(tech1, current_tech, "Tech1 should be the currently researched tech");
-        sci=10;
+        asserteq_ptr(tech1, game->current_tech, "Tech1 should be the currently researched tech");
+        game->science_totale=10;
         unlock_tech(tech2, game);
-        assert(sci == 5, "The science ressource should have been halved");
+        assert(game->science_totale == 5, "The science ressource should have been halved");
         assert(tech1->status == 1, "Tech1 should not have been unlocked");
         assert(tech2->status == 1, "Tech2 should not have been unlocked");
-        asserteq_ptr(tech2, current_tech, "Tech2 should be the currently researched tech");
-        sci = 20;
+        asserteq_ptr(tech2, game->current_tech, "Tech2 should be the currently researched tech");
+        game->science_totale = 20;
         unlock_current_tech(game);
         assert(is_unlocked(tech2), "tech2 should have been unlocked");
-        asserteq_ptr(NULL, current_tech, "There should be no currently researched tech");
+        asserteq_ptr(NULL, game->current_tech, "There should be no currently researched tech");
         free_tech(tech1);
         free_tech(tech2);
-        current_tech = NULL;
+        game-> current_tech = NULL;
     }
     it("handles Tech dependencies correctly") {
         Tech* tech1 = create_tech(15,"Tech1","Description de Tech1",NULL);
@@ -95,15 +95,15 @@ describe(Tech){
         asserteq_ptr(*(Tech**)tech1->sons->data, tech3, "Tech3 should be a son of Tech1");
         asserteq_ptr(*(Tech**)tech2->sons->data, tech3, "Tech3 should be a son of Tech2");
         asserteq_int(tech2->status, 1, "Tech2 shouldn't have its status incremented");
-        sci = 15;
+        game->science_totale = 15;
         unlock_tech(tech1, game);
         assert(tech1->status == 0, "Tech1 should be unlocked");
         assert(tech3->status == 2, "Tech2 should have its status decremented but still be locked");
-        sci = 20;
+        game->science_totale = 20;
         unlock_tech(tech2, game);
         assert(tech2->status == 0, "Tech2 should be unlocked");
         assert(tech3->status == 1, "Tech3 should be unlockable");
-        sci = 20;
+        game->science_totale = 20;
         unlock_tech(tech3, game);
         assert(tech3->status == 0, "Tech3 should be unlocked");
         free_tech(tech1);
@@ -129,6 +129,25 @@ describe(Tech){
         add_dependency(tech2,tech3);
         free_from_root(root); //doesn't crash
     }
+    it("Makes the basic technologies unlockable and unlocks them properly") {
+        Tech* root = create_root();
+        Tech* tech1 = create_tech(15,"Tech1","Description de Tech1",NULL);
+        Tech* tech2 = create_tech(20,"Tech2","Description de Tech2",NULL);
+        connect_to_root(tech1,root);
+        connect_to_root(tech2,root);
+        assert(is_unlockable(tech1), "Tech1 should be unlockable (it is connected to the root of the tree, and will be among the first unlockable technologies)");
+        assert(is_unlockable(tech2), "Tech2 should be unlockable (it is connected to the root of the tree, and will be among the first unlockable technologies)");
+        game->science_totale = 20;
+        unlock_tech(tech1, game);
+        assert(is_unlocked(tech1), "Tech1 should be unlocked");
+        game->science_totale = 20;
+        unlock_tech(tech2, game);
+        assert(is_unlocked(tech2), "Tech2 should be unlocked");
+        free_tech(root);
+        free_tech(tech1);
+        free_tech(tech2);
+    }
+
 }
 
 snow_main();

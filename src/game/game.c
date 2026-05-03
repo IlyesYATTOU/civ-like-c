@@ -165,8 +165,8 @@ int** get_all_free_case(Map* map)
 //     }
 // }
 
-void reset_unit_move(Game *game) {
-    for (int i=0;i<game->nb_unit;i++) {
-        game->units[i].points = game->units[i].max_points;
-    }
-}
+//void reset_unit_move(Game *game) {
+//    for (int i=0;i<game->nb_unit;i++) {
+//        game->units[i].points = game->units[i].max_points;
+//    }
+//}

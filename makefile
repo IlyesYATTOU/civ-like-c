@@ -49,9 +49,20 @@ test_technologies: test_technologies.o list.o technologies.o
 test_cities.o: tests/test_cities.c
 	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_cities.c -o test_cities.o
 
-test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o
-	$(CC) $(CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o $(LDFLAGS) -o test_cities
+
+test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o
+	$(CC) $(CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_cities
 	./test_cities
+
+test_unit.o: tests/test_unit.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_unit.c -o test_unit.o
+
+test_unit: test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o
+	$(CC) $(CFLAGS) test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_unit
+	./test_unit
+
+unit.o: src/game/unit.c
+	$(CC) $(CFLAGS) -c src/game/unit.c -o unit.o
 
 game.o: src/game/game.c
 	$(CC) $(CFLAGS) -c src/game/game.c -o game.o
