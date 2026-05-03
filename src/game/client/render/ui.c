@@ -18,7 +18,14 @@ WINDOW *map_win = NULL;
 WINDOW *unit_win = NULL;
 WINDOW *tech_tree = NULL;
 
+char bottom_msg[512] = "";
+int bottom_msg_timer = 0;
 
+void SetBottomMessage(const char* msg, int timer_duration) {
+    strncpy(bottom_msg, msg, sizeof(bottom_msg) - 1);
+    bottom_msg[sizeof(bottom_msg) - 1] = '\0';
+    bottom_msg_timer = timer_duration;
+}
 
 void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les fenêtres existent déjà, elles sont détruites avant d'être recréées avec les nouvelles dimensions calculées dans ComputeLayout().
     if (top_ui) delwin(top_ui); // delwin detruit une fenetre et free 
@@ -72,13 +79,30 @@ void DrawTopUi(Game* game) { // Dessine une interface utilisateur en haut de l'�
 void DrawBottomUi() {
     werase(bottom_ui);
     box(bottom_ui, 0, 0);
-    if (currentState == STATE_MAP) {
-        mvwprintw(bottom_ui, 1, COLS/2 - strlen("Utilisez les fleches pour deplacer le curseur. T pour l'arbre technologique. +/- pour zoomer/dezoomer.")/2, "Utilisez les fleches pour deplacer le curseur. T pour l'arbre technologique. +/- pour zoomer/dezoomer.");
+
+    if (bottom_msg_timer > 0) {
+        mvwprintw(bottom_ui, 1, 2, "%s", bottom_msg);
+        bottom_msg_timer--;
+    } 
+    else {
+        if (currentState == STATE_MAP) {
+            mvwprintw(bottom_ui, 1,
+                COLS/2 - strlen("Fleches: Deplacer | T: Arbre tech | Espace: Fin du tour")/2,
+                "Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour");
+        }
+        else if (currentState == STATE_UNIT_MENU) {
+            mvwprintw(bottom_ui, 1,
+                COLS/2 - strlen("Enter : Selectionner | Echap : Annuler")/2,
+                "Enter : Selectionner | Echap : Annuler");
+        }
+        else if (currentState == STATE_TECH) {
+            mvwprintw(bottom_ui, 1,
+                COLS/2 - strlen("Enter : debloquer | Echap : retour")/2,
+                "Enter : debloquer | Echap : retour");
+        }
     }
-    else if (currentState == STATE_UNIT_MENU) {
-        mvwprintw(bottom_ui, 1, COLS/2 - strlen("Enter : Selectionner / Valider | Echap : Annuler | ↓↕ : Choisir")/2, "Enter : Selectionner / Valider | Echap : Annuler | ↓↕ : Choisir");
-    }
-    
+
+    wrefresh(bottom_ui);
 }
 
 void DrawUnitUI(int x, int y, Map* map) {
@@ -311,6 +335,15 @@ void DrawTechTree(int camX, int camY, Tech* current) {
 
         if (x > 0 && x < split - TECH_BOX_W &&
             y > 0 && y < getmaxy(tech_tree) - TECH_BOX_H) {
+                if (is_unlocked(n->tech)) {
+                    wattron(tech_tree, COLOR_PAIR(COLOR_GREEN) | A_BOLD);
+                } 
+                else if (is_unlockable(n->tech)) {
+                    wattron(tech_tree, COLOR_PAIR(COLOR_YELLOW));
+                } 
+                else {
+                    wattron(tech_tree, COLOR_PAIR(COLOR_RED) | A_DIM);
+                }
             DrawTechBox(n, x, y);
         }
     }
@@ -319,7 +352,7 @@ void DrawTechTree(int camX, int camY, Tech* current) {
     DrawTechInfoInSameWin(tech_tree, FindNode(current), split); // Affiche les informations détaillées de la technologie sélectionnée dans la partie droite de la fenêtre
 }
 
-int ConfirmMenu(WINDOW* win, const char* message) { // Affiche un message de confirmation dans une fenêtre modale et attend que l'utilisateur appuie sur une touche pour continuer.
+int ConfirmMenu(WINDOW* win, const char* message) {
     int width = strlen(message) + 10;
     int height = 5;
     int startX = (getmaxx(win) - width) / 2;
@@ -327,17 +360,21 @@ int ConfirmMenu(WINDOW* win, const char* message) { // Affiche un message de con
 
     WINDOW* confirmWin = newwin(height, width, startY, startX);
     box(confirmWin, 0, 0);
-    mvwprintw(confirmWin, 2, 2, "%s", message);
-    mvwprintw(confirmWin, 3, 2, "Appuyez sur O pour confirmer, N pour annuler.");
+
+    mvwprintw(confirmWin, 1, 2, "%s", message);
+    mvwprintw(confirmWin, 2, 2, "O: confirmer | N: annuler");
+
     wrefresh(confirmWin);
-    wgetch(confirmWin); // Attendre une touche
-    if (wgetch(confirmWin) == 'O' || wgetch(confirmWin) == 'o') {
-        delwin(confirmWin); // Fermer la fenêtre de confirmation
-        return 1; // Confirmé
+
+    int ch = wgetch(confirmWin); // Utiliser qu'un seul wgetch
+
+    delwin(confirmWin);
+
+    if (ch == 'O' || ch == 'o') {
+        return 1;
     }
-    delwin(confirmWin); // Fermer la fenêtre de confirmation
-    return 0; // Annulé
-    }
+    return 0;
+}
 
 
 // void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech) { OLD VERSION

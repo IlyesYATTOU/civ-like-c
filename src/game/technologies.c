@@ -2,12 +2,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include "technologies.h"
+#include "game.h"
 
 TechNode nodes[MAX_TECHS];
 int NodeCount = 0;
 
 int to_unlock = 0; //initialisation du nombre de technologies restantes à débloquer pour atteindre la victoire. Cette valeur est incrémentée à chaque fois qu'une technologie est créée, et décrémentée à chaque fois qu'une technologie est débloquée. Si cette valeur atteint zéro, le joueur gagne la partie.
-int sci = 0;
+int sci = 0; //initialisation de la valeur de science accumulée par le joueur, qui est utilisée pour débloquer les technologies. Cette valeur est mise à jour dans le menu des technologies, et réinitialisée à zéro à chaque fois qu'une technologie est débloquée.
 Tech* current_tech = NULL;
 
 static char* duplicate_string(const char* source){

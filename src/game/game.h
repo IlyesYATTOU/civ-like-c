@@ -55,6 +55,7 @@ typedef struct Game {
     int tour;
     int status; //0: en cours, 1: victoire, 2: defaite
     int nb_ville;
+    int nb_units;
     int science_totale;
     int or_total;
     Unit *units;

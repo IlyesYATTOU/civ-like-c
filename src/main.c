@@ -135,6 +135,7 @@ void placecityunit(Map* map, Game* game) {
     
     // Si on n'a pas tout rempli (au cas où), on ajuste le compteur global
     game->nb_ville = cur_ville;
+    game->nb_units = cur_unit;
 }
 
 int main() {
@@ -146,6 +147,8 @@ int main() {
     ComputeLayout();
     InitUI();
     init_tech_tree();
+
+    game.science_totale = 100; // Pour tester le menu des technologies, on donne une grosse quantité de science dès le départ
 
     Map map;
     generate_map(&map, 32);
@@ -172,7 +175,7 @@ int main() {
             continue;
         }
 
-        if (handle_input(ch, &x, &y, &map)) {
+        if (handle_input(ch, &x, &y, &map, &game)) {
             //render_frame(&map, x, y, root);
             break;
         }

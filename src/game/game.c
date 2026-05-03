@@ -40,6 +40,11 @@ void game_next_turn(Game* game) {
     update_or(game);
     update_science(game);
     update_population(game);
+    
+    // Restaure les points de mouvement pour toutes les unités
+    for (int i = 0; i < game->nb_units; i++) {
+        game->units[i].move_points = UNIT_DATA_DICT[game->units[i].type].move_points;
+    }
     }
 }
 
