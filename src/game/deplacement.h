@@ -29,6 +29,7 @@ int GetAccessibleCases(Map* map, int startX, int startY, int PMmax, CaseAccessib
 int distanceHexa(int x1, int y1, int x2, int y2);
 int DeplacementValide(Map* map, int x, int y, int xDest, int yDest);
 void GetVoisins(int x, int y, int voisin[6][2]);
+void GetVoisins2(int x, int y, int voisin2[12][2]);
 int CoutTerrain(Terrain terrain);
 
 void AjouterOpenList(Noeux* n);

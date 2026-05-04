@@ -37,11 +37,61 @@ $(NAME): $(OBJ)
 test: $(GAME_OBJ) tests/test_deplacement.c
 	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_deplacement.c $(LDFLAGS) -o $(TEST_NAME)
 
+<<<<<<< HEAD
+=======
+list.o: src/ressources/list.c
+	$(CC) $(CFLAGS) -c src/ressources/list.c -o list.o
+
+test_lists.o: tests/test_lists.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_lists.c -o test_lists.o
+
+test_lists: test_lists.o list.o
+	$(CC) $(CFLAGS) test_lists.o list.o $(LDFLAGS) -o test_lists
+	./test_lists
+
+test_technologies.o: tests/test_technologies.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_technologies.c -o test_technologies.o
+
+test_technologies: test_technologies.o list.o technologies.o
+	$(CC) $(CFLAGS) test_technologies.o list.o technologies.o $(LDFLAGS) -o test_technologies
+	./test_technologies
+
+test_cities.o: tests/test_cities.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_cities.c -o test_cities.o
+
+
+test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o
+	$(CC) $(CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_cities
+	./test_cities
+
+test_unit.o: tests/test_unit.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_unit.c -o test_unit.o
+
+test_unit: test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o
+	$(CC) $(CFLAGS) test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_unit
+	./test_unit
+
+unit.o: src/game/unit.c
+	$(CC) $(CFLAGS) -c src/game/unit.c -o unit.o
+
+game.o: src/game/game.c
+	$(CC) $(CFLAGS) -c src/game/game.c -o game.o
+
+cities.o: src/game/cities.c
+	$(CC) $(CFLAGS) -c src/game/cities.c -o cities.o
+
+map.o: src/game/map.c
+	$(CC) $(CFLAGS) -c src/game/map.c -o map.o
+
+technologies.o: src/game/technologies.c
+	$(CC) $(CFLAGS) -c src/game/technologies.c -o technologies.o
+# Compilation des objets
+>>>>>>> main
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) $(GAME_OBJ)
+	rm -f $(OBJ) $(GAME_OBJ) *.o test_*
 
 fclean: clean
 	rm -f $(NAME) $(TEST_NAME)

@@ -7,6 +7,9 @@
 #define Largeur 40
 #define PI 3.1415926535
 
+struct Unit;
+struct Ville;
+
 
 
 typedef enum Terrain {
@@ -74,5 +77,7 @@ void print_vector(Vecteur* A);
 Vecteur*** generate_random_array(int hauteur, int largeur);
 void destroy_vector_array(Vecteur*** array, int hauteur, int largeur);
 void destroy_double_array(double** array, int hauteur);
+
+void destroy_map(Map* map);
 
 #endif

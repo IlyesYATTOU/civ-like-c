@@ -1,7 +1,8 @@
+#include <stdlib.h>
 #include "game.h"
-#include "map.h"
 #include "deplacement.h"
 #include <string.h>
+#include "cities.h"
 
 UnitData UNIT_DATA_DICT[NB_UNIT_TYPES];
 
@@ -27,10 +28,16 @@ void fillUnitData() {
     UNIT_DATA_DICT[GUERRIER].move_points = 3;
 }
 
+
 void game_init(Game* game) {
     fillUnitData();
     game->tour = 1;
     game->status = 0; // en cours
+    game->nb_ville = 0;
+    game->science_totale = 0;
+    game->or_total = 0;
+    game->units = NULL;
+    game->villes = NULL;
 }
 
 void game_next_turn(Game* game) {
@@ -53,35 +60,64 @@ void game_end(Game* game) {
 }
 
 void update_or(Game *game) {
-    for (int i=0; i < game->nb_ville;i++) {
-        game->or_total += game->ville[i].or_tour;
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* ville = (Ville*)l->data;
+        game->or_total += ville->or_tour;
     }
 }
 
 void update_science(Game *game) {
-    for (int i=0;i < game->nb_ville;i++) {
-        game->science_totale += game->ville[i].science_tour;
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* ville = (Ville*)l->data;
+        game->science_totale += ville->science_tour;
     }
+}
+void destroy_ville(Ville *ville) {
+    free(ville->projet);
+    free(ville);
 }
 
 void update_population(Game *game) {
-    for (int i=0;i < game->nb_ville;i++) {
-        Ville *ville = &game->ville[i];
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* ville = (Ville*)l->data;
         ville->food_total += ville->food_tour;
-        int croissance = 5*ville->population;
+        int croissance = 20+10*ville->population;
         int famine = -5*ville->population;
         if (ville->food_total>=croissance) {
-            ville->population++; //A REVOIR
+            ville->population+=(int)((ville->food_tour)*ville->population)/100;
             ville->food_tour=0;
         }
         else if (ville->food_total<=famine) {
             if (ville->population>1) {
-                ville->population--; //A REVOIR
-                ville->food_tour=0;
+                ville->population+=(int)((ville->food_tour)*ville->population)/100; //A REVOIR
             }
+            else {
+                destroy_ville(ville);
+                return;
+            }
+            ville->food_tour=0;
         }
+        ville->hp = 10*ville->population;
     }
 }
+
+// void update_production_ville(Game *game) {
+//     for (int i=0; i<game->nb_ville;i++) {
+//         Ville *ville = &game->ville[i];
+//         if (ville->current_projet<0) {
+//             return;
+//         }
+//         int id = ville->current_projet;
+//         Projet *proj = &ville->projets[id];
+//         proj->production_totale += ville->production_tour;
+//         int cout = 100; /////A REVOOOIIIIRRRRR
+//         if (proj ->production_totale >= cout) {
+//             //construction(game, proj->proj_id);
+//             proj->production_totale=0;
+//             ville -> current_projet =-1;
+//         }
+//     }
+// }
 
 int is_city_around(Map* map, int x, int y, int rayon)
 {
@@ -141,3 +177,28 @@ int** get_all_free_case(Map* map)
     return result;
 }
 
+// void update_science(Game *game) {
+//     for (int i=0;i < game->nb_ville;i++) {
+//         game->science_totale += game->ville[i].science_tour;
+//     }
+//     if (game->current_tech_id<0) {
+//         return;
+//     }
+//     int id = game->current_tech_id;
+//     int cout = 100; //A REVOIR!!!!!
+//     game->tech_progress[id] += game->science_totale;
+//     game->science_totale=0;
+//     if (game->tech_progress[id]>=cout) {
+//         int surplus = game->tech_progress[id] -cout;
+//         ///FONCTION POUR UNLOCK LA TECH???
+//         game->science_totale=surplus;
+//         game->tech_progress[id]=0;
+//         game->current_tech_id=-1;
+//     }
+// }
+
+//void reset_unit_move(Game *game) {
+//    for (int i=0;i<game->nb_unit;i++) {
+//        game->units[i].points = game->units[i].max_points;
+//    }
+//}
