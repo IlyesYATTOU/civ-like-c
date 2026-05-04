@@ -54,4 +54,17 @@ void *get_from_list(List* list, int index);
  */
 int get_list_size(List* list);
 
+/** @brief Supprime une donnée à partir d'un index
+ *  @param list La liste à modifier
+ *  @param index L'index de la donnée à supprimer
+ *  @return Un pointeur vers la liste modifiée
+ */
+List* remove_from_list_by_index(List* list, int index);
+
+/** @brief Récupère la taille d'une liste chaînée
+ *  @param list La liste à mesurer
+ *  @return La taille de la liste
+ */
+int list_size(List* list);
+
 #endif // LIST_H

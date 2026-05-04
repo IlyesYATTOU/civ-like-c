@@ -158,5 +158,13 @@ void city_update_health(Ville* city);
  *  @param game Le jeu
  */
 void city_update_all_healths(Game* game);
- 
+
+int entretien_cities(Game* game);
+
+void update_gold(Game* game);
+
+void half_production(Game* game);
+
+int cities_no_production(Game* game);
+
 #endif // CITIES_H

@@ -22,3 +22,4 @@ typedef struct {
 extern UnitDef unit_table[UNIT_COUNT];
 int unit_create(UnitType type, int x, int y,  Map* map, Game* game);
 void free_unit(Unit *unit, Map* map, Game* game);
+int entretient_units(Game* game);

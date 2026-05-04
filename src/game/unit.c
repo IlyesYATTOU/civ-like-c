@@ -61,3 +61,12 @@ void free_unit(Unit *unit, Map* map, Game* game) {
     free(unit);
 }
 
+int entretient_units(Game* game) {
+    int total_entretien = 0;
+    for (List* l = game->units; l != NULL; l = l->next) {
+        Unit* unit = *(Unit**)l->data;
+        total_entretien += unit_table[unit->type].entretien;
+    }
+    return total_entretien;
+}
+
