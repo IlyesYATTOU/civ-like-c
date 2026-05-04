@@ -76,7 +76,7 @@ int city_create(Game* game, Map* map, int x, int y) {
         return 0; // Il y a déjà une ville à cette position
     }
     Unit* unit = map->cases[x][y].unit;
-    if (unit == NULL || unit->ally == 0 || unit->type != Colon) {
+    if (unit == NULL || unit->ally == 0 || unit->type != COLON) {
         return 0; // Il n'y a pas de colon alliée à cette position
     }
     for(List* l = game->villes; l != NULL; l = l->next) {
@@ -323,9 +323,11 @@ void city_update_population(Game* game, Map* map, Ville* city) {
 }
 
 void city_update_all_populations(Game* game, Map* map) {
-    for(List* l = game->villes; l != NULL; l = l->next){
+    for(List* l = game->villes; l != NULL; ){
+        List* next = l->next;
         Ville* city = *(Ville**)l->data;
         city_update_population(game, map, city);
+        l = next;
     }
 }
 
@@ -392,12 +394,12 @@ void city_complete_project(Game* game, Map* map, Ville* city) {
     city->or_tour += city->projet->entretien; // Ajoute l'entretien du projet à l'or consommé par la ville chaque tour
     switch (city->projet->type) {
     case Projet_Colon:
-        int result_c = unit_create(UNIT_COLON, city->x, city->y, map, game);
+        int result_c = unit_create(COLON, city->x, city->y, map, game);
         if (!result_c) return; // La création de l'unité a échoué
         break;
     case Projet_Guerrier:
         if (!city->batiments->caserne) return; // La ville n'a pas de caserne
-        int result_g = unit_create(UNIT_GUERRIER, city->x, city->y, map, game);
+        int result_g = unit_create(GUERRIER, city->x, city->y, map, game);
         if (!result_g) return; // La création de l'unité a échoué
         city->entretien -= 1;
         break;

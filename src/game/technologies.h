@@ -31,6 +31,8 @@ typedef struct _TechNode {
     int drawn;
 } TechNode;
 
+TechNode* FindNode(Tech* t);
+
 
 //On représente l'arbre des technologies par un graph orienté, lui même représenté par listes d'adjacence.
 
@@ -49,6 +51,11 @@ Tech* create_root(void);
  *  @return Un pointeur vers la technologie créée, ou NULL si une erreur d'allocation s'est produite
  */
 Tech* create_tech(int cost, char* name, char* des, void (*f)(void));
+
+/** @brief Initialise l'arbre complet des technologies
+ *  @return La racine de l'arbre des technologies
+ */
+Tech* init_tech_tree(void);
 
 /** @brief Ajoute une dépendance entre deux technologies
  *  @param father La technologie dont dépend la seconde technologie
@@ -116,7 +123,6 @@ extern int to_unlock; //nombre de technologies restantes à débloquer pour atte
 #define MAX_TECHS 1000
 extern TechNode nodes[MAX_TECHS]; //tableau de tous les noeuds de l'arbre des technologies, pour pouvoir y accéder facilement lors du calcul de la profondeur et de la position en Y de chaque technologie.
 extern int NodeCount; //nombre de noeuds dans l'arbre des technologie
-extern int sci; //Définition de la valeure de science.
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
 extern Tech* current_tech; //technologie actuellement sélectionnée par le joueur.
 

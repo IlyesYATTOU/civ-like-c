@@ -15,7 +15,8 @@ void fillUnitData() {
     UNIT_DATA_DICT[COLON].max_hp = 10;
     UNIT_DATA_DICT[COLON].attack = 0;
     UNIT_DATA_DICT[COLON].defense = 1;
-    UNIT_DATA_DICT[COLON].move_points = 2;
+    UNIT_DATA_DICT[COLON].pm = 2;
+    UNIT_DATA_DICT[COLON].pm_max = 2;
 
     // ---- Guerrier ----
     UNIT_DATA_DICT[GUERRIER].type = GUERRIER;
@@ -25,7 +26,8 @@ void fillUnitData() {
     UNIT_DATA_DICT[GUERRIER].max_hp = 15;
     UNIT_DATA_DICT[GUERRIER].attack = 3;
     UNIT_DATA_DICT[GUERRIER].defense = 2;
-    UNIT_DATA_DICT[GUERRIER].move_points = 3;
+    UNIT_DATA_DICT[GUERRIER].pm = 3;
+    UNIT_DATA_DICT[GUERRIER].pm_max = 3;
 }
 
 
@@ -34,10 +36,14 @@ void game_init(Game* game) {
     game->tour = 1;
     game->status = 0; // en cours
     game->nb_ville = 0;
+    game->nb_units = 0;
     game->science_totale = 0;
     game->or_total = 0;
     game->units = NULL;
     game->villes = NULL;
+    game->nb_unit = 0;
+    game->tech_progress = NULL;
+    game->current_tech = NULL;
 }
 
 void game_next_turn(Game* game) {
@@ -49,8 +55,9 @@ void game_next_turn(Game* game) {
     update_population(game);
     
     // Restaure les points de mouvement pour toutes les unités
-    for (int i = 0; i < game->nb_units; i++) {
-        game->units[i].move_points = UNIT_DATA_DICT[game->units[i].type].move_points;
+    for (List* l = game->units; l != NULL; l = l->next) {
+        Unit* unit = *(Unit**)l->data;
+        unit->pm = UNIT_DATA_DICT[unit->type].pm_max;
     }
     }
 }

@@ -10,6 +10,8 @@
 #include "game/client/gamestate.h"
 #include "game/technologies.h"
 #include "game/game.h"
+#include "game/cities.h"
+#include "game/unit.h"
 
 
 void render_frame(Map *map, int x, int y, Game* game) {
@@ -34,7 +36,7 @@ void render_frame(Map *map, int x, int y, Game* game) {
                     map,
                     selectedUnitX,
                     selectedUnitY,
-                    map->cases[selectedUnitY][selectedUnitX].unit->move_points
+                    map->cases[selectedUnitY][selectedUnitX].unit->pm
                 );
             }
         } 
@@ -43,7 +45,7 @@ void render_frame(Map *map, int x, int y, Game* game) {
                 map,
                 x,
                 y,
-                map->cases[y][x].unit->move_points
+                map->cases[y][x].unit->pm
             );
         }
 
@@ -68,71 +70,47 @@ void render_frame(Map *map, int x, int y, Game* game) {
     doupdate();
 }
 
-void placecityunit(Map* map, Game* game) {
-    int max_units = 50;
-    int max_villes = 50;
-    
-    game->units = malloc(sizeof(Unit) * max_units);
-    game->ville = malloc(sizeof(Ville) * max_villes);
-    game->nb_ville = max_villes;
-
-    int cur_unit = 0;
-    int cur_ville = 0;
-    
-    int center_x = Largeur / 2;
-    int center_y = Hauteur / 2;
-
-    // On parcourt la carte et on en place au hasard (plus de probabilité au centre)
+static int find_spawn_tile(Map* map, int* out_x, int* out_y) {
     for (int y = 0; y < Hauteur; y++) {
         for (int x = 0; x < Largeur; x++) {
-            // Placement possible sur les cases franchissables (pas d'eau ou de montagne)
-            if (map->cases[y][x].TypeDeTerrain != Eau && map->cases[y][x].TypeDeTerrain != Montagne && map->cases[y][x].unit == NULL && map->cases[y][x].ville == NULL) {
-                
-                int dist_x = abs(x - center_x);
-                int dist_y = abs(y - center_y);
-                int dist = dist_x + dist_y;
-                
-                // Très forte probabilité de placer autour du centre (dist < 8)
-                int prob_unit = (dist < 8) ? 3 : 30;
-                int prob_ville = (dist < 8) ? 4 : 40;
+            if (map->cases[y][x].TypeDeTerrain != Eau) {
+                *out_x = x;
+                *out_y = y;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
-                if (cur_unit < max_units && rand() % prob_unit == 0) {
-                    Unit* u = &game->units[cur_unit];
-                    u->id = cur_unit;
-                    u->type = (rand() % 4 == 0) ? COLON : GUERRIER; // 1 chance sur 4 d'avoir un Colon
-                    snprintf(u->name, 32, "%s %d", UNIT_DATA_DICT[u->type].name, cur_unit);
-                    u->hp = UNIT_DATA_DICT[u->type].max_hp;
-                    u->attack = UNIT_DATA_DICT[u->type].attack;
-                    u->defense = UNIT_DATA_DICT[u->type].defense;
-                    u->move_points = UNIT_DATA_DICT[u->type].move_points;
-                    u->ally = (rand() % 2 == 0) ? 1 : 0; // Parfois allié, parfois ennemi
-                    u->x = x;
-                    u->y = y;
-                    map->cases[y][x].unit = u;
-                    cur_unit++;
-                }
-                else if (cur_ville < max_villes && rand() % prob_ville == 0) {
-                    Ville* v = &game->ville[cur_ville];
-                    v->id = cur_ville;
-                    snprintf(v->name, 32, "Ville %d", cur_ville);
-                    v->hp = 200;
-                    v->defense = 15;
-                    v->population = 1 + rand() % 5;
-                    v->food_total = 0;
-                    v->food_tour = 2;
-                    v->production_tour = 2;
-                    v->science_tour = 1;
-                    v->or_tour = 5;
-                    map->cases[y][x].ville = v;
-                    cur_ville++;
+static void setup_initial_state(Map* map, Game* game) {
+    int city_x = 0;
+    int city_y = 0;
+
+    if (find_spawn_tile(map, &city_x, &city_y)) {
+        if (unit_create(COLON, city_x, city_y, map, game)) {
+            Unit* colon = map->cases[city_y][city_x].unit;
+            if (colon != NULL) {
+                if (city_create(game, map, city_y, city_x)) {
+                    free_unit(colon, map, game);
+                } else {
+                    free_unit(colon, map, game);
                 }
             }
         }
     }
-    
-    // Si on n'a pas tout rempli (au cas où), on ajuste le compteur global
-    game->nb_ville = cur_ville;
-    game->nb_units = cur_unit;
+
+    for (int y = 0; y < Hauteur; y++) {
+        for (int x = 0; x < Largeur; x++) {
+            if (x == city_x && y == city_y) {
+                continue;
+            }
+            if (map->cases[y][x].TypeDeTerrain != Eau) {
+                unit_create(GUERRIER, x, y, map, game);
+                return;
+            }
+        }
+    }
 }
 
 int main() {
@@ -145,12 +123,9 @@ int main() {
     InitUI();
     init_tech_tree();
 
-    game.science_totale = 100; // Pour tester le menu des technologies, on donne une grosse quantité de science dès le départ
-
     Map map;
     generate_map(&map, 32);
-
-    placecityunit(&map, &game);
+    setup_initial_state(&map, &game);
 
     int x = Largeur / 2;
     int y = Hauteur / 2;

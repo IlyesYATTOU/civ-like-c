@@ -63,7 +63,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case ' ':
             case 'n':
             case 'N':
-                game_next_turn(game);
+                game_next_turn(game, map);
                 SetBottomMessage("Tour suivant !", 20);
                 break;
 
@@ -135,7 +135,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case KEY_ENTER:
                 if (DeplacementValide(map, startX, startY, *CurseurX, *CurseurY)) {
                     CaseAccessible list[Hauteur * Largeur];
-                    int nb = GetAccessibleCases(map, startX, startY, selectedUnit->move_points, list);
+                    int nb = GetAccessibleCases(map, startX, startY, selectedUnit->pm, list);
                     int valid = 0;
                     int pmRestants = 0;
 
@@ -151,7 +151,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                         map->cases[selectedUnitY][selectedUnitX].unit = NULL;
                         selectedUnit->x = *CurseurX;
                         selectedUnit->y = *CurseurY;
-                        selectedUnit->move_points = pmRestants;
+                        selectedUnit->pm = pmRestants;
                         map->cases[*CurseurY][*CurseurX].unit = selectedUnit;
                         
                         selectedUnitX = -1;
@@ -240,49 +240,36 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case '\n':
             case '\r':
             case KEY_ENTER:
-                if (current_tech != NULL) {
-                if (ConfirmMenu(tech_tree, "Voulez-vous debloquer cette technologie ?")) {
-
+                if (current_tech != NULL && ConfirmMenu(tech_tree, "Voulez-vous debloquer cette technologie ?")) {
                     werase(bottom_ui);
                     box(bottom_ui, 0, 0);
 
-                    if (current_tech == NULL) {
-                        mvwprintw(bottom_ui, 1, 2, "[DEBUG] current_tech = NULL");
+                    mvwprintw(bottom_ui, 1, 2, "[DEBUG] Tech: %s", current_tech->name);
+                    mvwprintw(bottom_ui, 2, 2, "Cost: %d | Sci: %d", current_tech->cost, game->science_totale);
+                    mvwprintw(bottom_ui, 3, 2, "Status: %d (0=done,1=ok,>1=locked)", current_tech->status);
+
+                    if (current_tech->status > 1) {
+                        mvwprintw(bottom_ui, 4, 2, "-> BLOQUEE (prerequis manquants)");
+                    } else if (current_tech->status == 0) {
+                        mvwprintw(bottom_ui, 4, 2, "-> DEJA DEBLOQUEE");
+                    } else if (current_tech->cost > game->science_totale) {
+                        mvwprintw(bottom_ui, 4, 2, "-> PAS ASSEZ DE SCIENCE");
                     } else {
-                        mvwprintw(bottom_ui, 1, 2, "[DEBUG] Tech: %s", current_tech->name);
-                        mvwprintw(bottom_ui, 2, 2, "Cost: %d | Sci: %d", current_tech->cost, sci);
-                        mvwprintw(bottom_ui, 3, 2, "Status: %d (0=done,1=ok,>1=locked)", current_tech->status);
-
-                        if (current_tech->status > 1) {
-                            mvwprintw(bottom_ui, 4, 2, "-> BLOQUEE (prerequis manquants)");
-                        } 
-                        else if (current_tech->status == 0) {
-                            mvwprintw(bottom_ui, 4, 2, "-> DEJA DEBLOQUEE");
-                        } 
-                        else if (current_tech->cost > sci) {
-                            mvwprintw(bottom_ui, 4, 2, "-> PAS ASSEZ DE SCIENCE");
-                        } 
-                        else {
-                            mvwprintw(bottom_ui, 4, 2, "-> OK DEBLOQUABLE");
-                        }
-
-                        // tentative d'unlock
-                        if (current_tech->status == 1 && current_tech->cost <= sci) {
-                            unlock_tech(current_tech);
-                            mvwprintw(bottom_ui, 6, 2, "[DEBUG] UNLOCK EFFECTUE");
-                        } else {
-                            mvwprintw(bottom_ui, 6, 2, "[DEBUG] UNLOCK REFUSE");
-                        }
-
-                        mvwprintw(bottom_ui, 7, 2, "ptr: %p", current_tech);
+                        mvwprintw(bottom_ui, 4, 2, "-> OK DEBLOQUABLE");
                     }
 
-                    wrefresh(bottom_ui);
+                    if (current_tech->status == 1 && current_tech->cost <= game->science_totale) {
+                        unlock_current_tech(game);
+                        mvwprintw(bottom_ui, 6, 2, "[DEBUG] UNLOCK EFFECTUE");
+                    } else {
+                        mvwprintw(bottom_ui, 6, 2, "[DEBUG] UNLOCK REFUSE");
+                    }
 
-                    wgetch(bottom_ui); // 🔥 pause pour voir le debug
+                    mvwprintw(bottom_ui, 7, 2, "ptr: %p", current_tech);
+                    wrefresh(bottom_ui);
+                    wgetch(bottom_ui);
                 }
                 break;
-                }
             case 27: // Echap
                 currentState = STATE_MAP;
                 break;

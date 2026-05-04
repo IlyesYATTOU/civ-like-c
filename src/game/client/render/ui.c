@@ -152,7 +152,7 @@ void DrawUnitUI(int x, int y, Map* map) {
     }
 
     mvwprintw(unit_win, 4, 1, "Att: %d Def: %d", u->attack, u->defense);
-    mvwprintw(unit_win, 5, 1, "MP : %d", u->move_points);
+    mvwprintw(unit_win, 5, 1, "MP : %d", u->pm);
 
     int menu_y = box_h - 3;
 
@@ -172,7 +172,7 @@ void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map) {
         return;
     Unit* u = map->cases[y][x].unit;
     if (u == NULL) return;
-    Noeux* path = AStar(map, x, y, xvoulu, yvoulu, u->move_points);
+    Noeux* path = AStar(map, x, y, xvoulu, yvoulu, u->pm);
     if (path == NULL) return;
     Point resultpath[Hauteur*Largeur];
     int len = ReturnChemin(path, resultpath);
@@ -233,7 +233,8 @@ void DrawTechLink(WINDOW *win, TechNode *parent, int camX, int camY) {
     y1 -= camY;
 
     for (List *s = parent->tech->sons; s; s = s->next) {
-        TechNode *child = FindNode(s->tech);
+        Tech *childTech = *(Tech**)s->data;
+        TechNode *child = FindNode(childTech);
 
         int x2 = child->depth * TECH_SPACING_X;
         int y2 = child->posY * TECH_SPACING_Y + TECH_BOX_H / 2;
@@ -348,8 +349,9 @@ void DrawTechTree(int camX, int camY, Tech* current) {
         }
     }
 
-    highlightCurrentBox(FindNode(current), camX, camY); /// Met en surbrillance la technologie actuellement sélectionnée
-    DrawTechInfoInSameWin(tech_tree, FindNode(current), split); // Affiche les informations détaillées de la technologie sélectionnée dans la partie droite de la fenêtre
+    TechNode *currentNode = FindNode(current);
+    highlightCurrentBox(currentNode, camX, camY); /// Met en surbrillance la technologie actuellement sélectionnée
+    DrawTechInfoInSameWin(tech_tree, currentNode, split); // Affiche les informations détaillées de la technologie sélectionnée dans la partie droite de la fenêtre
 }
 
 int ConfirmMenu(WINDOW* win, const char* message) {

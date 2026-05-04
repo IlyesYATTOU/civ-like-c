@@ -11,7 +11,6 @@ int NodeCount = 0;
 
 
 int to_unlock = 0; //initialisation du nombre de technologies restantes à débloquer pour atteindre la victoire. Cette valeur est incrémentée à chaque fois qu'une technologie est créée, et décrémentée à chaque fois qu'une technologie est débloquée. Si cette valeur atteint zéro, le joueur gagne la partie.
-#define sci = game->science_totale; //macro pour accéder à la science totale du jeu, utilisée dans les fonctions d'unlock de technologies pour vérifier si le joueur a assez de science pour débloquer une technologie et pour appliquer la pénalité de perdre la moitié de la science accumulée lorsqu'on sélectionne une technologie à débloquer alors qu'une autre est déjà sélectionnée
 Tech* current_tech = NULL;
 
 
@@ -180,6 +179,8 @@ void InitTech(Tech* t) {
     NodeCount++;
 }
 
+TechNode* FindNode(Tech* t);
+
 Tech* init_tech_tree(void) {
     Tech* root = create_root();
     InitTech(root);
@@ -254,6 +255,7 @@ TechNode* FindNode(Tech* t) {
         }
     }
     return NULL;
+}
 
 
 

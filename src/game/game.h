@@ -4,6 +4,8 @@
 #include "technologies.h"
 #include <stdbool.h>
 
+typedef struct Map Map;
+
 typedef enum UnitType {
     COLON,
     GUERRIER,
@@ -18,7 +20,8 @@ typedef struct UnitData {
     int max_hp;
     int attack;
     int defense;
-    int move_points;
+    int pm;
+    int pm_max;
 } UnitData;
 
 extern UnitData UNIT_DATA_DICT[NB_UNIT_TYPES];
@@ -43,17 +46,6 @@ typedef struct Batiment{
     int entretien;
 }Batiment;
 
-typedef struct Unit{
-    int id;
-    UnitType type;
-    char name[32];
-    int hp;
-    int attack;
-    int defense;
-    int ally; // 0 ou 1
-    int move_points; // Points de mouvement restants
-    int x, y; // Position sur la carte
-} Unit;
 typedef enum _Projet_type {
     Projet_Grenier,
     Projet_Atelier,
@@ -72,10 +64,6 @@ typedef struct Projet {
     int entretien;
 } Projet;
 
-typedef enum _Type_unit {
-    Colon,
-    Guerrier
-} Type_unit;
 
 typedef struct _Batiments {
     bool caserne;
@@ -123,10 +111,11 @@ typedef struct Ville{
 
 
 typedef struct Unit{
-    Type_unit type;
+    UnitType type;
     int x; // Position x de l'unité sur la carte
     int y; // Position y de l'unité sur la carte
     int id;
+    char name[32];
     int hp;
     int attack;
     int defense;
@@ -160,7 +149,7 @@ typedef struct Game {
 
 void game_init(Game* game);
 void fillUnitData();
-void game_next_turn(Game* game);
+void game_next_turn(Game* game, Map* map);
 void game_end(Game* game);
 void update_or(Game *game);
 void update_population(Game *game);

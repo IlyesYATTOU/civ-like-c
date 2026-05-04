@@ -1,13 +1,16 @@
-CC = clang
+CC = cc
 
 CFLAGS = -Wall -Wextra -Werror -std=c99 -fsanitize=address -I./src
-LDFLAGS = -fsanitize=address -lncursesw
+LDFLAGS = -fsanitize=address -lncursesw -ltinfo -lm
 
 SRC = src/main.c \
       src/game/game.c \
+	src/game/cities.c \
+	src/game/unit.c \
       src/game/map.c \
       src/game/deplacement.c \
       src/game/technologies.c \
+	src/ressources/list.c \
       src/game/client/render/layout.c \
 	src/game/client/render/terrain.c \
 	src/game/client/render/hex.c \
@@ -37,8 +40,6 @@ $(NAME): $(OBJ)
 test: $(GAME_OBJ) tests/test_deplacement.c
 	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_deplacement.c $(LDFLAGS) -o $(TEST_NAME)
 
-<<<<<<< HEAD
-=======
 list.o: src/ressources/list.c
 	$(CC) $(CFLAGS) -c src/ressources/list.c -o list.o
 
@@ -86,7 +87,6 @@ map.o: src/game/map.c
 technologies.o: src/game/technologies.c
 	$(CC) $(CFLAGS) -c src/game/technologies.c -o technologies.o
 # Compilation des objets
->>>>>>> main
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
