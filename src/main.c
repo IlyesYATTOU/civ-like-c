@@ -13,9 +13,6 @@
 
 
 void render_frame(Map *map, int x, int y, Game* game) {
-    erase();
-    wnoutrefresh(stdscr);
-
     DrawTopUi(game);
     DrawBottomUi();
 

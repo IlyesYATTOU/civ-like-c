@@ -79,7 +79,9 @@ void add_dependency(Tech* father, Tech* son){ //ajoute une dépendance entre deu
     son->status++;
 }
 
-void unlock_tech(Tech* tech, int science){ //débloque une technologie, c'est à dire que son status passe de 1 à 0, et que les technologies qui en dépendent voient leur status décrémenté de 1 (ainsi, une technologie ne peut être débloquée que si toutes les technologies dont elle dépend sont débloquées)
+
+
+void unlock_tech(Tech* tech){ //débloque une technologie, c'est à dire que son status passe de 1 à 0, et que les technologies qui en dépendent voient leur status décrémenté de 1 (ainsi, une technologie ne peut être débloquée que si toutes les technologies dont elle dépend sont débloquées)
     if(current_tech != NULL && current_tech != tech && tech->status == 1){
         sci = sci / 2; //si une technologie est déjà sélectionnée, on perd la moitié de la science accumulée
         current_tech = tech;
