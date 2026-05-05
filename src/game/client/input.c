@@ -39,12 +39,15 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case '\n':
             case KEY_ENTER:
             
-                if (map->cases[*CurseurY][*CurseurX].unit != NULL) {
+                if (map->cases[*CurseurY][*CurseurX].unit != NULL || map->cases[*CurseurY][*CurseurX].ville != NULL) {
                     currentState = STATE_UNIT_MENU;
                     UnitMenuSelection = 0;
                     selectedUnitX = *CurseurX;
                     selectedUnitY = *CurseurY;
-                    AdjustHexZoom(1); 
+                    
+                    while (HEX_W <= 4) {
+                        AdjustHexZoom(1);
+                    }
                     CameraCenter(*CurseurX, *CurseurY);
                 }
                 break;
@@ -108,25 +111,56 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
         int startX = selectedUnit->x;
         int startY = selectedUnit->y;
         
+        CaseAccessible list[Hauteur * Largeur];
+        int nb_accessibles = GetAccessibleCases(map, startX, startY, selectedUnit->pm, list);
+        
         switch (ch) {
 
             case KEY_LEFT:
-                if (*CurseurX > 0) (*CurseurX)--;
+                if (*CurseurX > 0) {
+                    int nextX = *CurseurX - 1;
+                    int nextY = *CurseurY;
+                    int allow = 0;
+                    for (int i=0; i<nb_accessibles; i++) { if(list[i].x == nextX && list[i].y == nextY) allow = 1;}
+                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
+                    if(allow) (*CurseurX)--;
+                }
                 DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
                 break;
 
             case KEY_RIGHT:
-                if (*CurseurX < Largeur - 1) (*CurseurX)++;
+                if (*CurseurX < Largeur - 1) {
+                    int nextX = *CurseurX + 1;
+                    int nextY = *CurseurY;
+                    int allow = 0;
+                    for (int i=0; i<nb_accessibles; i++) { if(list[i].x == nextX && list[i].y == nextY) allow = 1;}
+                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
+                    if(allow) (*CurseurX)++;
+                }
                 DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
                 break;
 
             case KEY_UP:
-                if (*CurseurY > 0) (*CurseurY)--;
+                if (*CurseurY > 0) {
+                    int nextX = *CurseurX;
+                    int nextY = *CurseurY - 1;
+                    int allow = 0;
+                    for (int i=0; i<nb_accessibles; i++) { if(list[i].x == nextX && list[i].y == nextY) allow = 1;}
+                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
+                    if(allow) (*CurseurY)--;
+                }
                 DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
                 break;
 
             case KEY_DOWN:
-                if (*CurseurY < Hauteur - 1) (*CurseurY)++;
+                if (*CurseurY < Hauteur - 1) {
+                    int nextX = *CurseurX;
+                    int nextY = *CurseurY + 1;
+                    int allow = 0;
+                    for (int i=0; i<nb_accessibles; i++) { if(list[i].x == nextX && list[i].y == nextY) allow = 1;}
+                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
+                    if(allow) (*CurseurY)++;
+                }
                 DrawMoveOverlay(startX, startY, *CurseurX, *CurseurY, map);
                 break;
 
@@ -170,36 +204,78 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
         break;
     }
 
-    case STATE_ATTACK:
+    case STATE_ATTACK: {
+        int startX = selectedUnitX;
+        int startY = selectedUnitY;
+        
+        // Liste des cases adjacentes
+        int ds[6][2] = {
+            {-1, 0}, {1, 0}, {0, -1}, {0, 1},
+            { (startY % 2 == 0) ? -1 : 1, -1 },
+            { (startY % 2 == 0) ? -1 : 1, 1 }
+        };
+        
         switch (ch) {
 
             case KEY_LEFT:
-                if (*CurseurX > 0) (*CurseurX)--;
+                if (*CurseurX > 0) {
+                    int nextX = *CurseurX - 1;
+                    int nextY = *CurseurY;
+                    int allow = 0;
+                    for (int i=0; i<6; i++) { if((startX + ds[i][0]) == nextX && (startY + ds[i][1]) == nextY) allow = 1;}
+                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
+                    if(allow) (*CurseurX)--;
+                }
                 break;
 
             case KEY_RIGHT:
-                if (*CurseurX < Largeur - 1) (*CurseurX)++;
+                if (*CurseurX < Largeur - 1) {
+                    int nextX = *CurseurX + 1;
+                    int nextY = *CurseurY;
+                    int allow = 0;
+                    for (int i=0; i<6; i++) { if((startX + ds[i][0]) == nextX && (startY + ds[i][1]) == nextY) allow = 1;}
+                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
+                    if(allow) (*CurseurX)++;
+                }
                 break;
 
             case KEY_UP:
-                if (*CurseurY > 0) (*CurseurY)--;
+                if (*CurseurY > 0) {
+                    int nextX = *CurseurX;
+                    int nextY = *CurseurY - 1;
+                    int allow = 0;
+                    for (int i=0; i<6; i++) { if((startX + ds[i][0]) == nextX && (startY + ds[i][1]) == nextY) allow = 1;}
+                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
+                    if(allow) (*CurseurY)--;
+                }
                 break;
 
             case KEY_DOWN:
-                if (*CurseurY < Hauteur - 1) (*CurseurY)++;
+                if (*CurseurY < Hauteur - 1) {
+                    int nextX = *CurseurX;
+                    int nextY = *CurseurY + 1;
+                    int allow = 0;
+                    for (int i=0; i<6; i++) { if((startX + ds[i][0]) == nextX && (startY + ds[i][1]) == nextY) allow = 1;}
+                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
+                    if(allow) (*CurseurY)++;
+                }
                 break;
 
             case '\n':
             case KEY_ENTER:
+                // Logique d'attaque à faire ici
                 currentState = STATE_MAP;
                 break;
 
             case 27:
                 currentState = STATE_UNIT_MENU;
+                *CurseurX = selectedUnitX;
+                *CurseurY = selectedUnitY;
                 break;
         }
         break;
-        
+    }
+
     case STATE_TECH: { // Gestion de la navigation dans le menu des technologies
         static int current_node_idx = 1; // On commence à 1 pour éviter de sélectionner la technologie racine qui n'est pas censée être sélectionnable
         if (NodeCount > 1 && (current_tech == nodes[0].tech || current_tech == NULL)) {

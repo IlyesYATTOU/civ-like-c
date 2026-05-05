@@ -29,26 +29,10 @@ void render_frame(Map *map, int x, int y, Game* game) {
         bool has_above_hex = (y >= 2);
         Terrain t_above = has_above_hex ? map->cases[y - 2][x].TypeDeTerrain : Plaine;
 
-        if (currentState == STATE_MOVE || currentState == STATE_UNIT_MENU) {
-            if (selectedUnitY != -1 && selectedUnitX != -1 &&
-                map->cases[selectedUnitY][selectedUnitX].unit != NULL) {
-                HighlightAccessibleCases(
-                    map,
-                    selectedUnitX,
-                    selectedUnitY,
-                    map->cases[selectedUnitY][selectedUnitX].unit->pm
-                );
-            }
-        } 
-        else if (map->cases[y][x].unit != NULL) {
-            HighlightAccessibleCases(
-                map,
-                x,
-                y,
-                map->cases[y][x].unit->pm
-            );
+        if (currentState == STATE_MOVE) {
+            DrawMoveOverlay(x, y, x, y, map);
         }
-
+        
         draw_cursor(
             x,
             y,
@@ -132,7 +116,30 @@ int main() {
     int x = Largeur / 2;
     int y = Hauteur / 2;
 
+    // --- SHOWCASE DE LA VILLE AVANCEE ---
     city_create(&game, &map, y, x);
+    Ville* v_showcase = map.cases[y][x].ville;
+    if (v_showcase != NULL) {
+        v_showcase->population = 8;
+        v_showcase->science_tour = 120;
+        v_showcase->production_tour = 80;
+        v_showcase->or_tour = 50;
+        v_showcase->batiments->biblioteque = true;
+        v_showcase->batiments->atelier = true;
+        v_showcase->batiments->grenier = true;
+        v_showcase->batiments->caserne = true;
+        v_showcase->batiments->muraille = true;
+        v_showcase->batiments->marche = true;
+
+        
+        // Ajouts de technologies gratuites pour le joueur
+        game.science_totale = 500;
+    }
+
+    // On pose quelques unités autour pour l'exemple
+    if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);
+    if (x - 1 >= 0) unit_create(COLON, x - 1, y, &map, &game);
+    // -------------------------------------
     
     CameraCenter(x, y);
 

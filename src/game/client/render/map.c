@@ -25,18 +25,31 @@ void DrawMap(Map* map) {
             int style = terrain_style(map->cases[y][x].TypeDeTerrain);
             DrawHex(sx, sy, style, map->cases[y][x].TypeDeTerrain, 0, Plaine, false);
 
-            if (map->cases[y][x].unit) {
-                Unit* u = map->cases[y][x].unit;
-                int color = (u->ally == 1) ? COLOR_BLUE : COLOR_RED;
-                wattron(map_win, COLOR_PAIR(color) | A_BOLD);
-                mvwaddch(map_win, sy + HEX_H/2 + 1 ,sx + HEX_W/2, 'U'); //place le symbole de l'unité au centre de l'hexagone -1
-                wattroff(map_win, COLOR_PAIR(color) | A_BOLD);
-            }
+            if (HEX_W == 4) { // Mode dezoom
+               
+                if (map->cases[y][x].ville != NULL) {
+                    mvwaddstr(map_win, sy + 2, sx + 1, "🏰"); // Ville au centre en bas
+                }
+                if (map->cases[y][x].unit != NULL) {
+                    mvwaddstr(map_win, sy + 1, sx + 1, "🧑"); // Unité au dessus
+                }
+            } else {// Mode zoom - Affichage fixe
+                
+                if (map->cases[y][x].ville != NULL) {
+                    Ville* v = map->cases[y][x].ville;
+                    mvwaddstr(map_win, sy + 3, sx + 3, "🏰"); // Ville au centre en bas
+                    
+                    if (v->batiments->grenier)     { mvwaddstr(map_win, sy + 1, sx + 2, "🌾"); }
+                    if (v->batiments->atelier)     { mvwaddstr(map_win, sy + 1, sx + 4, "⚒"); }
+                    if (v->batiments->biblioteque) { mvwaddstr(map_win, sy + 2, sx + 1, "📖"); }
+                    if (v->batiments->marche)      { mvwaddstr(map_win, sy + 2, sx + 5, "⚖"); }
+                    if (v->batiments->caserne)     { mvwaddstr(map_win, sy + 3, sx + 1, "⚔"); }
+                    if (v->batiments->muraille)    { mvwaddstr(map_win, sy + 3, sx + 5, "🧱"); }
+                }
 
-            if (map->cases[y][x].ville != NULL) {
-                wattron(map_win, COLOR_PAIR(COLOR_YELLOW) | A_BOLD);
-                mvwaddch(map_win, sy + HEX_H/2, sx + HEX_W/2, 'V'); //place le synbole de la ville au centre de l'hexagone 
-                wattroff(map_win, COLOR_PAIR(COLOR_YELLOW) | A_BOLD);
+                if (map->cases[y][x].unit != NULL) {
+                    mvwaddstr(map_win, sy + 2, sx + 3, "🧑"); // Unité juste au dessus du point central
+                }
             }
         } 
     }

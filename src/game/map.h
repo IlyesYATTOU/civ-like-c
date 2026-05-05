@@ -3,8 +3,8 @@
 
 #include <stdlib.h>
 #include "game.h"
-#define Hauteur 40
-#define Largeur 40
+#define Hauteur 10
+#define Largeur 10
 #define PI 3.1415926535
 
 struct Unit;

@@ -105,6 +105,5 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         wattroff(map_win, A_UNDERLINE);
         wattroff(map_win, style);
     }
-
     }
 
