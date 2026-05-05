@@ -7,7 +7,7 @@
 #include "../src/game/technologies.h"
 #include "../src/game/unit.h"
 #include <signal.h>
-#include "../snow/snow.h"
+#include <snow.h>
 #include "../src/game/game.h"
 #include "../src/game/map.h"
 

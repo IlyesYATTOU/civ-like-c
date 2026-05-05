@@ -3,7 +3,7 @@
 #include "../src/game/game.h"
 #include "../src/game/deplacement.h"
 #include <signal.h>
-#include "../snow/snow.h"
+#include <snow.h>
 
 #include <stdlib.h>
 #include <stdio.h>
