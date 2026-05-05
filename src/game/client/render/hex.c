@@ -1,6 +1,7 @@
 #include <ncurses.h>
 #include "../render.h"
 #include "camera.h"
+
 int HexaEcranX(int map_x, int map_y) {
     int offset = (map_y % 2) ? (HEX_COL_STEP / 2) : 0;
     return (map_x - camera_x) * HEX_COL_STEP + offset;

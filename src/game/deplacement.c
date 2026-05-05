@@ -101,8 +101,8 @@ int GetAccessibleCases(Map* map, int startX, int startY, int PMmax, CaseAccessib
 
     for (int i = 0; i < Hauteur; i++) {
         for (int j = 0; j < Largeur; j++) {
-            Nodes[i][j].x = i;
-            Nodes[i][j].y = j;
+            Nodes[i][j].x = j;
+            Nodes[i][j].y = i;
             Nodes[i][j].g = 999999;
             Nodes[i][j].f = 999999;
             Nodes[i][j].parent = NULL;

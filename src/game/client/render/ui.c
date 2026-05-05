@@ -379,6 +379,10 @@ int ConfirmMenu(WINDOW* win, const char* message) {
 }
 
 
+
+
+
+
 // void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech) { OLD VERSION
 //     int x1 = 2 + parent->depth * 28 + strlen(parent->tech->name);
 //     int y1 = parent->posY;

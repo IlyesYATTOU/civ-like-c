@@ -8,7 +8,7 @@ typedef enum {
     TERRAIN_COUNT
 } TerrainType;
 
-typedef struct { 
+typedef struct { //on peut acceder en faisant terrain_table[terrain_type].bonus_food par exemple
     int bonus_food;
     int bonus_production;
     int bonus_or;

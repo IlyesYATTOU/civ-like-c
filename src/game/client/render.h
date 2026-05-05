@@ -12,6 +12,7 @@
 #define COLOR_PAIR_DESERT   5
 #define COLOR_PAIR_TOUNDRA  6
 #define COLOR_PAIR_CURSOR   7
+#define COLOR_PAIR_CITY_OUTLINE 9
 
 #define HEX_MIN_W 4
 #define HEX_MIN_H 3
@@ -46,6 +47,7 @@ void ComputeLayout(); // Calcule les dimensions de la carte et de l'interface ut
 void DrawMap(Map *map); // Dessine la carte à l'écran en fonction de la position de la caméra. Affiche uniquement les hexagones visibles dans la zone de la carte.
 void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above); // Dessine un curseur à la position (x, y) sur la carte, en redessinant la case sélectionnée en surbrillance.
 void DrawBackground(); // Efface la zone de la carte en dessinant des espaces. Utile pour éviter les artefacts visuels lors du déplacement de la caméra.
+void DrawCityOutline(Map* map); // Dessine un contour coloré autour des tuiles appartenant à une ville visible.
 void DrawUnitUI(int x, int y, Map* map); // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
 void DrawRightUi(); // Dessine la zone de l'interface utilisateur à droite de la carte, en remplissant l'espace avec des espaces et en dessinant une bordure verticale. Utile pour afficher des informations sur les unités, les villes, etc.
 void DrawTopUi(Game* game); // Dessine la zone de l'interface utilisateur en haut de l'écran, en remplissant l'espace avec des espaces et en dessinant une bordure horizontale. Utile pour afficher des informations sur le joueur, les ressources, etc.
