@@ -19,6 +19,12 @@ void destroy_list(List* list){
     free(list);
 }
 
+void free_list(List* list){
+    if(list == NULL) return;
+    free_list(list->next);
+    free(list);
+}
+
 int list_contains(List* list, void* data, int data_size){
     if(list == NULL) return 0;
     if(memcmp(list->data, data, data_size) == 0) return 1;
@@ -64,4 +70,40 @@ void *get_from_list(List* list, int index){
 int get_list_size(List* list){
     if(list == NULL) return 0;
     return 1 + get_list_size(list->next);
+}
+
+List* list_copy(List* list){
+    if(list == NULL) return NULL;
+    List* copy = malloc(sizeof(List));
+    copy->data = list->data; // Shallow copy of data pointer
+    copy->next = list_copy(list->next); // Recursive copy of the rest of the list
+    return copy;
+}
+
+List* list_copy_revove_index(List* list, int index){
+    if(list == NULL) return NULL;
+    if(index == 0){
+        List* next = list->next;
+        free(list->data);
+        free(list);
+        return list_copy_revove_index(next, 0);
+    }
+    List* copy = malloc(sizeof(List));
+    copy->data = list->data; // Shallow copy of data pointer
+    copy->next = list_copy_revove_index(list->next, index - 1); // Recursive copy of the rest of the list
+    return copy;
+}
+
+List* list_copy_remove_data(List* list, void* data, int data_size){
+    if(list == NULL) return NULL;
+    if(memcmp(list->data, data, data_size) == 0){
+        List* next = list->next;
+        free(list->data);
+        free(list);
+        return list_copy_remove_data(next, data, data_size);
+    }
+    List* copy = malloc(sizeof(List));
+    copy->data = list->data; // Shallow copy of data pointer
+    copy->next = list_copy_remove_data(list->next, data, data_size); // Recursive copy of the rest of the list
+    return copy;
 }

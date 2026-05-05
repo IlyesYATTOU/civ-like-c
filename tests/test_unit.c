@@ -16,6 +16,7 @@ describe(Unit){
     Map* map;
     before_each() {
         game = calloc(1, sizeof(Game));
+        game->units = NULL;
         map = calloc(1, sizeof(Map));
         generate_map(map, 42);
     }
@@ -46,6 +47,31 @@ describe(Unit){
         free_unit(unit, map, game);
         assert(map->cases[y][x].unit == NULL, "The unit should have been removed from the map");
     }
+
+    it("handles the deletion of a unit correctly") {
+        unit_create(UNIT_GUERRIER, 4, 5, map, game);
+        unit_create(UNIT_GUERRIER, 6, 7, map, game);
+        Unit* unit = map->cases[5][4].unit;
+        assert(unit != NULL, "A unit should have been created on the map");
+        free_unit(unit, map, game);
+        assert(map->cases[5][4].unit == NULL, "The unit should have been removed from the map");
+        asserteq_int(list_contains(game->units, &unit, sizeof(Unit*)), 0, "The unit should have been removed from the game's unit list");
+        asserteq_int(list_contains(game->units, &map->cases[7][6].unit, sizeof(Unit*)), 1, "The unit should not have been removed from the game's unit list");
+    }
+
+    it("handles maintenance cost calculation correctly") {
+        unit_create(UNIT_COLON, 1, 1, map, game);
+        unit_create(UNIT_GUERRIER, 2, 2, map, game);
+        int entretien = entretient_units(game);
+        assert(entretien == 1, "The total entretien cost should be 1 (0 for Colon and 1 for Guerrier)");
+            free_unit(map->cases[1][1].unit, map, game);
+            entretien = entretient_units(game);
+        assert(entretien == 1, "The total entretien cost should still be 1 after removing the Colon unit (only the Guerrier remains)");
+            free_unit(map->cases[2][2].unit, map, game);
+            entretien = entretient_units(game);
+        assert(entretien == 0, "The total entretien cost should be 0 after removing all units");
+    }
+
 }
 
 snow_main();
