@@ -127,10 +127,13 @@ int main() {
     generate_map(&map, 32);
     setup_initial_state(&map, &game);
 
+
+
     int x = Largeur / 2;
     int y = Hauteur / 2;
 
-
+    city_create(&game, &map, y, x);
+    
     CameraCenter(x, y);
 
     timeout(50);

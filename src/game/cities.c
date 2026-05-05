@@ -487,8 +487,10 @@ void update_gold(Game* game) {
         game->or_total = 0;
         int unit_count = get_list_size(game->units);
         if (unit_count > 0) {
-            Unit* sacrifice = get_from_list_index(game->units, rand() % unit_count, sizeof(Unit*));
-            unit_destroy(sacrifice, NULL, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
+            Unit* sacrifice = get_from_list(game->units, rand() % unit_count);
+            if (sacrifice) {
+                free_unit(sacrifice, NULL, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
+            }
         }
     }
     if (tour_sans_prod >= 5) {

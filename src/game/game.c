@@ -68,14 +68,14 @@ void game_end(Game* game) {
 
 void update_or(Game *game) {
     for(List* l = game->villes; l != NULL; l = l->next){
-        Ville* ville = (Ville*)l->data;
+        Ville* ville = *(Ville**)l->data;
         game->or_total += ville->or_tour;
     }
 }
 
 void update_science(Game *game) {
     for(List* l = game->villes; l != NULL; l = l->next){
-        Ville* ville = (Ville*)l->data;
+        Ville* ville = *(Ville**)l->data;
         game->science_totale += ville->science_tour;
     }
 }
@@ -86,7 +86,7 @@ void destroy_ville(Ville *ville) {
 
 void update_population(Game *game) {
     for(List* l = game->villes; l != NULL; l = l->next){
-        Ville* ville = (Ville*)l->data;
+        Ville* ville = *(Ville**)l->data;
         ville->food_total += ville->food_tour;
         int croissance = 20+10*ville->population;
         int famine = -5*ville->population;
