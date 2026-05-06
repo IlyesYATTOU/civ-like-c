@@ -73,6 +73,27 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case 'q':
             case 'Q':
                 return 1;
+
+            case 'V':
+            case 'v':
+                if (map->cases[*CurseurY][*CurseurX].ville != NULL) {
+                    //Ville* v = map->cases[*CurseurY][*CurseurX].ville;
+                    currentState = STATE_CITY_MENU;
+                    while (HEX_W <= 4) {
+                        AdjustHexZoom(1);
+                        
+                    }
+                    CameraCenter(*CurseurX, *CurseurY);
+                }
+                break;
+        }
+        break;
+
+    case STATE_CITY_MENU:
+        switch (ch) {
+            case 27:
+                currentState = STATE_MAP;
+                break;
         }
         break;
 

@@ -17,6 +17,7 @@ WINDOW *bottom_ui = NULL;
 WINDOW *map_win = NULL;
 WINDOW *unit_win = NULL;
 WINDOW *tech_tree = NULL;
+WINDOW *city_win = NULL;
 
 char bottom_msg[512] = "";
 int bottom_msg_timer = 0;
@@ -34,7 +35,8 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
     if (map_win) delwin(map_win);
     if (unit_win) delwin(unit_win);
     if (tech_tree) delwin(tech_tree);
-
+    if (city_win) delwin(city_win);
+    
     top_ui = newwin(UI_HEIGHT, COLS, 0, 0); // newwin cree une fenetre avec comme parametres la hauteur, la largeur, la position y et la position x de la fenetre
 
 
@@ -42,7 +44,8 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
 
     map_win = newwin(MAP_HEIGHT, MAP_WIDTH, UI_HEIGHT, 0);
 
-    unit_win = newwin(10, 15, 0, 0); //Initalise 
+    unit_win = newwin(10, 15, 0, 0); //Initalise la fenêtre de l'unité  
+    city_win = newwin(MAP_HEIGHT, MAP_WIDTH/2, UI_HEIGHT, MAP_WIDTH/2); // Initialise la fenêtre de la ville
 
     int TechHeight = 0.80*LINES;
     int TechWidth = COLS;
@@ -129,7 +132,7 @@ void DrawUnitUI(int x, int y, Map* map) {
     werase(unit_win);
     box(unit_win, 0, 0);
 
-    mvwprintw(unit_win, 1, box_w/2 - strlen(u->name)/2, "%s", u->name);
+    mvwprintw(unit_win, 1, box_w/2 - strlen(u->name), "%s", u->name);
 
     int max_hp = UNIT_DATA_DICT[u->type].max_hp;
     int hp = u->hp;
@@ -139,19 +142,19 @@ void DrawUnitUI(int x, int y, Map* map) {
     int bar_width = box_w - 2;
     int filled = (hp * bar_width) / max_hp;
 
-    for (int i = 0; i < bar_width; i++) {
+    for (int i = 0; i < bar_width - 3; i++) {
         if (i < filled) {
             wattron(unit_win, COLOR_PAIR(COLOR_GREEN));
             mvwprintw(unit_win, 3, i + 1, "█");
             wattroff(unit_win, COLOR_PAIR(COLOR_GREEN));
         } else {
             wattron(unit_win, A_DIM);
-            mvwprintw(unit_win, 3, i + 1, "░");
+            mvwprintw(unit_win, 3, i +1 , "░");
             wattroff(unit_win, A_DIM);
         }
     }
 
-    mvwprintw(unit_win, 4, 1, "Att: %d Def: %d", u->attack, u->defense);
+    mvwprintw(unit_win, 4, 1, "Atk:%d Def:%d", u->attack, u->defense);
     mvwprintw(unit_win, 5, 1, "MP : %d", u->pm);
 
     int menu_y = box_h - 3;
@@ -166,6 +169,38 @@ void DrawUnitUI(int x, int y, Map* map) {
 
     
 }
+
+
+void DrawCityUi(int x, int y, Map* map) {
+        if (currentState != STATE_UNIT_MENU)
+            return;
+    
+        if (map->cases[y][x].ville == NULL)
+            return;
+    
+        Ville* v = map->cases[y][x].ville;
+    
+        int screen_x = HexaEcranX(x, y);
+        int screen_y = HexaEcranY(y);
+        int CityW = MAP_WIDTH/2;
+        int CityL = MAP_HEIGHT;
+
+        int render_x = (screen_x + CityW > MAP_WIDTH) ? screen_x - CityW : screen_x + 1;
+        int render_y = (screen_y - CityL < UI_HEIGHT) ? screen_y + 1 : screen_y - CityL;
+
+        mvwin(city_win, render_y, render_x);
+        werase(city_win);
+        box(city_win, 0, 0);
+        
+        mvwprintw(city_win, 1, CityW/2 - strlen("Ville")/2, "Ville");
+        mvwprintw(city_win, 2, 1, "Population: %d", v->population);
+        mvwprintw(city_win, 3, 1, "Nourriture: %d", v->food_tour);
+        mvwprintw(city_win, 4, 1, "Production: %d", v->production_tour);
+        mvwprintw(city_win, 5, 1, "Science: %d", v->science_tour);
+
+
+}
+
 
 void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map) {
     if (currentState != STATE_MOVE)
@@ -289,6 +324,8 @@ void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX) { // Des
     }
         wattrset(tech_tree, A_NORMAL);
 }
+
+
 
 void highlightCurrentBox(TechNode* node, int camX, int camY) {
     if (!node) return;
