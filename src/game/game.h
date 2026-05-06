@@ -2,6 +2,7 @@
 #define GAME_H
 #include "../ressources/list.h"
 #include "technologies.h"
+#include "unit.h"
 #include <stdbool.h>
 
 typedef enum _Type_Batiment {
@@ -132,6 +133,8 @@ typedef struct Game {
     int *tech_progress; 
     Tech* current_tech;
     int nb_camp_rase; // Nombre de camps barbares rasés;
+    int nb_camp_en_vie;
+    int nb_barbares_en_vie;
 } Game; 
 
 void game_init(Game* game);
@@ -140,5 +143,13 @@ void game_end(Game* game);
 void update_or(Game *game);
 void update_population(Game *game);
 void update_science(Game *game);
+
+// Gestion barbares
+
+int is_city_around(Map* map, int x, int y, int rayon);
+int** get_all_free_case(Map* map);
+int is_free(Map* map, int x, int y);
+void create_camp(int x, int y, Map* map);
+void destroy_camp(int x, int y, Map* map);
 
 #endif

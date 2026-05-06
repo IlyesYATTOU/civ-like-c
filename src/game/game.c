@@ -173,29 +173,128 @@ int** get_all_free_case(Map* map)
 
 int* get_random_free_case(Map* map)
 {
-    int** all_free_cases
+    int** all_free_cases = get_all_free_case(map);
+    int k = all_free_cases[0];
+    int* random_case = all_free_cases[(rand()*k)/RAND_MAX];
+
+    for (int i = 0; i<=k+1; i++)
+    {
+        free (all_free_cases[i]);
+    }
+    free(all_free_cases);
+    return random_case;
 }
-void create_camp(int x, int y, Map* map)
+
+void create_random_camp(Map* map, Game* game)
+{
+    int* random_case = get_random_free_case(map);
+    create_camp(random_case[0], random_case[1], map, game);
+    free(random_case);
+}
+
+void initialise_barbares(Map* map, int N, Game* game)
+{
+    for (int i = 0; i<N; i++)
+    {
+        create_random_camp(map, game);
+    }
+    game->nb_camp_en_vie = N;
+    game ->nb_camp_rase = 0;
+}   
+
+void create_camp(int x, int y, Map* map, Game* game)
 {
     Camp* camp = malloc(sizeof(Camp));
     camp->x = x;
     camp->y = y;
     map->cases[x][y].camp = camp;
+    game->nb_camp_en_vie++;
 }
 
-void destroy_camp(int x, int y, Map* map)
+
+void destroy_camp(int x, int y, Map* map, Game* game)
 {
     free(map->cases[x][y].camp);
+    game->nb_camp_rase ++;
+    game->or_total+= 5*game->nb_camp_rase;
+    game->nb_camp_en_vie = game->nb_camp_en_vie-1;
 }
 
-void tour_barbares(Map* map)
+void dirige_barbare(int x_barbare, int y_barbare, Map* map, Game* game)
 {
-    (void)map;
+    (void)(x_barbare);
 }
 
-void create_barbare(Camp* camp)
+void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
 {
-    (void)camp; //TO DO
+    Unit* attaquant = map->cases[x_attaquant][y_attaquant].unit;
+    if (map->cases[x_defendant][y_defendant].unit != NULL)
+    {
+        Unit* defendant = map->cases[x_defendant][y_defendant].unit;
+        defendant->hp -= max(1, attaquant->attack - defendant->defense);
+        attaquant->hp -= max(0, defendant->attack - attaquant->defense);
+        if (attaquant->hp <=0)
+        {
+            free_unit(attaquant, map, game);
+        }
+        if (defendant->hp <= 0)
+        {
+            free_unit(defendant, map, game);
+        }
+    }
+    else if (map->cases[x_defendant][y_defendant].ville != NULL)
+    {
+        Ville* defendant = map->cases[x_defendant][y_defendant].ville;
+        defendant->hp -= max(1, attaquant->attack - defendant->defense);
+        attaquant->hp -= max(0, defendant->attack - attaquant->defense);
+        if (attaquant->hp <=0)
+        {
+            free_unit(attaquant, map, game);
+        }
+        if (defendant->hp <= 0)
+        {
+            city_destroy(game, map, defendant);
+        }
+    }
+}
+
+void action_barbares(Map* map, Game* game)
+{
+
+}
+
+void tour_barbares(Map* map, int N, Game* game)
+{
+    // Crée nouveau camps
+
+    if (game->nb_camp_en_vie < N)
+    {
+        create_random_camp(map, game);
+    }
+    
+    for (int y = 0; y < Hauteur; y++)
+    {
+        for (int x = 0; x<Largeur; x++)
+        {
+            if (map->cases[x][y].camp != NULL)
+            {
+                if (game->nb_barbares_en_vie < 3*N)
+                {
+                    create_barbare(map->cases[x][y].camp, map, game);
+                }
+            }
+        }
+    }
+
+    // Déplace les barbares
+
+    action_barbares(map, game);
+}
+
+void create_barbare(Camp* camp, Map* map, Game* game)
+{
+    unit_create(UNIT_GUERRIER, camp->x, camp->y, map, game);
+    map->cases[camp->x][camp->y].unit->ally = 0;
 }
 
 
