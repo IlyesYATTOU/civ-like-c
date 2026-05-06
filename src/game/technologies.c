@@ -104,21 +104,12 @@ int is_unlocked(Tech* tech){
     return tech->status == 0;
 }
 
-void free_list(List *list){ 
-    if(NULL==list){
-        return;
-    }
-    List *res = list->next;
-    free_list(res);
-    free(list->data);
-    free(list);
-}
 
 void free_tech(Tech* tech){
     if(tech == NULL){
         return;
     }
-    free_list(tech->sons);
+    destroy_list(tech->sons);
     free(tech->name);
     free(tech->description);
     free(tech);
@@ -149,8 +140,8 @@ void free_from_root(Tech* root){
     for(List* l = visited; l != NULL; l = l->next){
         free_tech(*(Tech**)l->data);
     }
-    free_list(visited);
-    free_list(to_visit);
+    destroy_list(visited);
+    destroy_list(to_visit);
 
 }
 

@@ -75,6 +75,26 @@ map.o: src/game/map.c
 
 technologies.o: src/game/technologies.c
 	$(CC) $(CFLAGS) -c src/game/technologies.c -o technologies.o
+
+INSTALL_DIR = /usr/local/include/snow
+LINK_DIR = /usr/local/include
+URL_SNOW = https://raw.githubusercontent.com/mortie/snow/master/snow/snow.h
+
+req:
+	@echo "Installation de Snow dans $(INSTALL_DIR)..."
+	sudo mkdir -p $(INSTALL_DIR)
+	sudo wget $(URL_SNOW) -O $(INSTALL_DIR)/snow.h
+	sudo ln -sf $(INSTALL_DIR)/snow.h $(LINK_DIR)/snow.h
+	@echo "Snow a été installé avec succès !"
+
+# --- Cible de désinstallation ---
+uninstall:
+	@echo "Suppression de Snow..."
+	sudo rm -rf $(INSTALL_DIR)
+	sudo rm -f $(LINK_DIR)/snow.h
+	@echo "Snow a été supprimé."
+
+
 # Compilation des objets
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@

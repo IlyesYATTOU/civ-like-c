@@ -57,7 +57,7 @@ int unit_create(UnitType type, int x, int y,  Map* map, Game* game) {
 void free_unit(Unit *unit, Map* map, Game* game) {
     if (unit == NULL || map == NULL || game == NULL) return;
     map->cases[unit->y][unit->x].unit = NULL;
-    remove_from_list(game->units, unit, sizeof(Unit*));
+    game->units = remove_from_list(game->units, &unit, sizeof(Unit*));
     free(unit);
 }
 
