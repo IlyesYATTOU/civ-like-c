@@ -115,8 +115,8 @@ void DrawUnitUI(int x, int y, Map* map) {
 
     Unit* u = map->cases[y][x].unit;
 
-    int screen_x = HexaEcranX(x, y);
-    int screen_y = HexaEcranY(y);
+    int screen_x = HexaEcranX(x);
+    int screen_y = HexaEcranY(x, y);
 
     int box_w = 18;
     int box_h = 10;
@@ -180,7 +180,7 @@ void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map) {
         int x = resultpath[i].x;
         int y = resultpath[i].y;
         wattron(map_win, COLOR_PAIR(COLOR_PAIR_CURSOR));
-        mvwaddch(map_win, HexaEcranY(y) + HEX_H/2, HexaEcranX(x,y) + HEX_W/2, '-');
+        mvwaddch(map_win, HexaEcranY(x, y) + HEX_H/2, HexaEcranX(x) + HEX_W/2, '-');
         wattron(map_win, COLOR_PAIR(COLOR_PAIR_CURSOR));
     }
 }

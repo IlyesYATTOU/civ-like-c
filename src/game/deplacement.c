@@ -12,18 +12,19 @@ int Chemin[Hauteur][Largeur];
 
 
 int distanceHexa(int x1, int y1, int x2, int y2) {
-    int col1 = y1;
-    int row1 = x1;
+    // Odd-q: col = x, row = y
+    int col1 = x1;
+    int row1 = y1;
+    int col2 = x2;
+    int row2 = y2;
 
-    int col2 = y2;
-    int row2 = x2;
-
-    int x1_cube = col1 - (row1 - (row1 & 1)) / 2;
-    int z1_cube = row1;
+    // Conversion Odd-q vers coordonnées cubiques
+    int x1_cube = col1;
+    int z1_cube = row1 - (col1 - (col1 & 1)) / 2;  // Décalage basé sur colonne
     int y1_cube = -x1_cube - z1_cube;
 
-    int x2_cube = col2 - (row2 - (row2 & 1)) / 2;
-    int z2_cube = row2;
+    int x2_cube = col2;
+    int z2_cube = row2 - (col2 - (col2 & 1)) / 2;
     int y2_cube = -x2_cube - z2_cube;
 
     int dx = abs(x1_cube - x2_cube);
@@ -44,11 +45,30 @@ int DeplacementValide(Map* map, int x, int y, int xDest, int yDest) {
 }
 
 void GetVoisins(int x, int y, int voisin[6][2]) {
-    int VoisinPaire[6][2] = {{-1,0},{-1,-1},{0,1},{1,0},{0,-1},{1,-1}};
-    int VoisinImpaire[6][2] = {{-1,0},{-1,1},{0,1},{1,0},{0,-1},{1,1}};
+    // Odd-q: colonne impaire décalée vers le bas
+    // [0]=x(col) [1]=y(row)
+    // Pair (x % 2 == 0) : colonne paire
+    int VoisinPaire[6][2] = {
+        { 1,  0}, // Droite
+        {-1,  0}, // Gauche
+        { 0, -1}, // Haut
+        { 1, -1}, // Haut-Droite
+        { 1,  0}, // Bas-Droite (même que Droite en x)
+        {-1,  0}  // Bas-Gauche (même que Gauche en x)
+    };
+    
+    // Impair (x % 2 != 0) : colonne impaire (décalée)
+    int VoisinImpaire[6][2] = {
+        { 1,  0}, // Droite
+        {-1,  0}, // Gauche
+        { 0,  1}, // Haut
+        { 1,  1}, // Haut-Droite
+        { 1,  1}, // Bas-Droite
+        {-1,  1}  // Bas-Gauche
+    };
 
     for (int i = 0; i < 6; i++) {
-        if (x % 2 == 0) {
+        if (x % 2 == 0) {  // Vérifier la parité de la colonne X
             voisin[i][0] = x + VoisinPaire[i][0];
             voisin[i][1] = y + VoisinPaire[i][1];
         } else {

@@ -137,26 +137,26 @@ static TerrainPatterns get_terrain_patterns(Terrain t) {
     }
 }
 
-static int HexaEcranX(int map_x, int map_y) {
-    int offset = (map_y % 2) ? (HEX_COL_STEP / 2) : 0;
-    return (map_x - camera_x) * HEX_COL_STEP + offset;
+static int HexaEcranX(int map_x) {
+    return (map_x - camera_x) * HEX_COL_STEP;
 }
 
-static int HexaEcranY(int map_y) {
-    return UI_HEIGHT + (map_y - camera_y) * HEX_ROW_STEP;
+static int HexaEcranY(int map_x, int map_y) {
+    int offset = (map_x % 2) ? (HEX_ROW_STEP / 2) : 0;  // Odd-q: décalage basé sur X (colonne)
+    return UI_HEIGHT + (map_y - camera_y) * HEX_ROW_STEP + offset;
 }
 
-static void DrawHex(int sx, int sy, int style, Terrain t, bool is_cursor, Terrain t_above, bool has_above) {
+static void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_above, bool has_above) {
     #define DRAW(dx, dy, ch) do { if ((ch) != ' ') mvaddch((sy) + (dy), (sx) + (dx), (ch)); } while (0)
     #define DRAW_STR(dx, dy, str) do { mvprintw((sy) + (dy), (sx) + (dx), "%s", (str)); } while (0)
 
     TerrainPatterns p = get_terrain_patterns(t);
 
-    int border_style = is_cursor ? (COLOR_PAIR(COLOR_PAIR_CURSOR) | A_BOLD) : style;
+    int border_style = border_color ? (border_color | A_BOLD) : style;
 
     if (HEX_W == 4 && HEX_H == 3) {
         attron(border_style);
-        if (is_cursor && has_above) {
+        if (border_color && has_above) {
             TerrainPatterns p_above = get_terrain_patterns(t_above);
             attron(A_UNDERLINE);
             mvaddch(sy + 0, sx + 1, ' ');
@@ -191,7 +191,7 @@ static void DrawHex(int sx, int sy, int style, Terrain t, bool is_cursor, Terrai
     } 
     else {
         attron(border_style);
-        if (is_cursor && has_above) {
+        if (border_color && has_above) {
             TerrainPatterns p_above = get_terrain_patterns(t_above);
             attron(A_UNDERLINE);
             for(int i = 2; i <= 5; i++) {
@@ -321,14 +321,14 @@ void DrawMap(Terrain map[Hauteur][Largeur]) {
         if (end_x > Largeur) end_x = Largeur;
 
         for (int x = start_x; x < end_x; x++) {
-            int sx = HexaEcranX(x, y);
-            int sy = HexaEcranY(y);
+            int sx = HexaEcranX(x);
+            int sy = HexaEcranY(x, y);
 
             if (sx < 0 || sy < UI_HEIGHT) continue;
             if (sx + HEX_W > MAP_WIDTH || sy + HEX_H > UI_HEIGHT + MAP_HEIGHT) continue;
 
             int style = terrain_style(map[y][x]);
-            DrawHex(sx, sy, style, map[y][x], false, Plaine, false);
+            DrawHex(sx, sy, style, map[y][x], 0, Plaine, false);
         }
     }
 }
@@ -339,8 +339,8 @@ void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique
     if (DetailUnit == 0) {
         return; // Si le niveau de détail est à 0, ne rien afficher.
     }
-    int screen_x = HexaEcranX(x, y);
-    int screen_y = HexaEcranY(y);
+    int screen_x = HexaEcranX(x);
+    int screen_y = HexaEcranY(x, y);
     if (screen_x + 15 > MAP_WIDTH) { //depasse a droite => rendre a gauche du curseur
         if (screen_y - 10 < UI_HEIGHT) { // si on depasse en haut , on affiche en bas du curseur
             for (int i = 1; i < 11; i++) {
@@ -376,14 +376,14 @@ void DrawUnitUI(int x, int y) { // Dessine une interface utilisateur spécifique
 
 
 void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above) { // Surbrille la case de l'hexagone sélectionné
-    int screen_x = HexaEcranX(x, y);
-    int screen_y = HexaEcranY(y);
+    int screen_x = HexaEcranX(x);
+    int screen_y = HexaEcranY(x, y);
 
     if (screen_x < 0 || screen_x + HEX_W > MAP_WIDTH || screen_y < UI_HEIGHT || screen_y + HEX_H > UI_HEIGHT + MAP_HEIGHT)
         return;
 
     int style = terrain_style(t); 
-    DrawHex(screen_x, screen_y, style, t, true, t_above, has_above);
+    DrawHex(screen_x, screen_y, style, t, COLOR_PAIR(COLOR_PAIR_CURSOR), t_above, has_above);
 }
 
 void AdjustHexZoom(int delta) { // Ajuste le niveau de zoom des hexagones en fonction du delta (positif pour zoomer, négatif pour dézoomer).

@@ -116,25 +116,13 @@ int main() {
     int x = Largeur / 2;
     int y = Hauteur / 2;
 
+    unit_create(COLON, x, y, &map, &game);
+
     // --- SHOWCASE DE LA VILLE AVANCEE ---
     city_create(&game, &map, y, x);
-    Ville* v_showcase = map.cases[y][x].ville;
-    if (v_showcase != NULL) {
-        v_showcase->population = 8;
-        v_showcase->science_tour = 120;
-        v_showcase->production_tour = 80;
-        v_showcase->or_tour = 50;
-        v_showcase->batiments->biblioteque = true;
-        v_showcase->batiments->atelier = true;
-        v_showcase->batiments->grenier = true;
-        v_showcase->batiments->caserne = true;
-        v_showcase->batiments->muraille = true;
-        v_showcase->batiments->marche = true;
+    // Ajouts de technologies gratuites pour le joueur
+    game.science_totale = 500;
 
-        
-        // Ajouts de technologies gratuites pour le joueur
-        game.science_totale = 500;
-    }
 
     // On pose quelques unités autour pour l'exemple
     if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);

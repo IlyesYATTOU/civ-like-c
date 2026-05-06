@@ -2,13 +2,13 @@
 #include "../render.h"
 #include "camera.h"
 
-int HexaEcranX(int map_x, int map_y) {
-    int offset = (map_y % 2) ? (HEX_COL_STEP / 2) : 0;
-    return (map_x - camera_x) * HEX_COL_STEP + offset;
+int HexaEcranX(int map_x) {
+    return (map_x - camera_x) * HEX_COL_STEP;
 }
 
-int HexaEcranY(int map_y) {
-    return (map_y - camera_y) * HEX_ROW_STEP;
+int HexaEcranY(int map_x, int map_y) {
+    int offset = (map_x % 2) ? (HEX_ROW_STEP / 2) : 0;  // Décalage basé sur X (colonne impaire)
+    return (map_y - camera_y) * HEX_ROW_STEP + offset;
 }
 
 static inline void draw_char(int sy, int sx, int dx, int dy, chtype ch) {

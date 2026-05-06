@@ -2,6 +2,26 @@
 #include "../render.h"
 #include "camera.h"
 
+void DrawHexCoords(int sx, int sy, int x, int y) {
+    char buf[16];
+
+    if (HEX_W == 4) {
+        // Format compact
+        snprintf(buf, sizeof(buf), "%d,%d", x, y);
+
+        // Attention à ne pas déborder
+        mvwaddnstr(map_win, sy + 1, sx + 0, buf, 4);
+    } else {
+        // Mode zoom → plus lisible
+        char buf1[8], buf2[8];
+
+        snprintf(buf1, sizeof(buf1), "x:%d", x);
+        snprintf(buf2, sizeof(buf2), "y:%d", y);
+
+        mvwaddstr(map_win, sy + 1, sx + 2, buf1);
+        mvwaddstr(map_win, sy + 2, sx + 2, buf2);
+    }
+}
 
 void DrawMap(Map* map) {
     int start_y = camera_y - 2;
@@ -16,14 +36,16 @@ void DrawMap(Map* map) {
         if (end_x > Largeur) end_x = Largeur;
 
         for (int x = start_x; x < end_x; x++) {
-            int sx = HexaEcranX(x, y);
-            int sy = HexaEcranY(y);
+            int sx = HexaEcranX(x);
+            int sy = HexaEcranY(x, y);
 
             if (sx + HEX_W < 0 || sy + HEX_H < 0) continue;
             if (sx > MAP_WIDTH || sy > MAP_HEIGHT) continue;
 
             int style = terrain_style(map->cases[y][x].TypeDeTerrain);
             DrawHex(sx, sy, style, map->cases[y][x].TypeDeTerrain, 0, Plaine, false);
+
+            DrawHexCoords(sx, sy, x, y);
 
             if (HEX_W == 4) { // Mode dezoom
                
@@ -58,8 +80,8 @@ void DrawMap(Map* map) {
 }
 
 void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above) {
-    int screen_x = HexaEcranX(x, y);
-    int screen_y = HexaEcranY(y);
+    int screen_x = HexaEcranX(x);
+    int screen_y = HexaEcranY(x, y);
 
     if (screen_x + HEX_W < 0 || screen_y + HEX_H < 0) return;
     if (screen_x > MAP_WIDTH || screen_y > MAP_HEIGHT) return;

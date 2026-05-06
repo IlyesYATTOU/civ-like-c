@@ -5,8 +5,8 @@
 
 int HEX_W = HEX_MIN_W;
 int HEX_H = HEX_MIN_H;
-int HEX_COL_STEP = HEX_MIN_W;
-int HEX_ROW_STEP = HEX_MIN_H - 1;
+int HEX_COL_STEP = 6;  // Odd-q: colonnes offset, besoin de 6 pour chevauchement
+int HEX_ROW_STEP = 1;  // Odd-q: lignes pas offset, juste la hauteur hexagone/2
 
 int MAP_WIDTH;
 int MAP_HEIGHT;
