@@ -5,7 +5,7 @@
 void DrawHexCoords(int sx, int sy, int x, int y) {
     char buf[16];
 
-    if (HEX_W == 4) {
+    if (HEX_W <= 6) {
         // Format compact
         snprintf(buf, sizeof(buf), "%d,%d", x, y);
 
@@ -47,7 +47,7 @@ void DrawMap(Map* map) {
 
             DrawHexCoords(sx, sy, x, y);
 
-            if (HEX_W == 4) { // Mode dezoom
+            if (HEX_W <= 6) { // Mode dezoom
                
                 if (map->cases[y][x].ville != NULL) {
                     mvwaddstr(map_win, sy + 2, sx + 1, "🏰"); // Ville au centre en bas

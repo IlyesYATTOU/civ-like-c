@@ -5,8 +5,8 @@
 
 int HEX_W = HEX_MIN_W;
 int HEX_H = HEX_MIN_H;
-int HEX_COL_STEP = 6;  // Odd-q: colonnes offset, besoin de 6 pour chevauchement
-int HEX_ROW_STEP = 1;  // Odd-q: lignes pas offset, juste la hauteur hexagone/2
+int HEX_COL_STEP = 4;  // Odd-q: emboitement pour hex 5x3 (largeur-1)
+int HEX_ROW_STEP = 2;  // Odd-q: emboitement pour hex 5x3 (hauteur-1)
 
 int MAP_WIDTH;
 int MAP_HEIGHT;
@@ -16,8 +16,8 @@ int UI_BOTTOM_HEIGHT;
 int DetailUnit = 0; //par default la fenetre est fermee 
 
 static const HexZoomProfile HEX_ZOOM_LEVELS[] = {
-    {4, 3, 6, 1},
-    {8, 5, 12, 2}
+    {5, 3, 4, 2},
+    {8, 5, 6, 4}
 };
 
 static const int HEX_ZOOM_LEVEL_COUNT = (int)(sizeof(HEX_ZOOM_LEVELS) / sizeof(HEX_ZOOM_LEVELS[0]));

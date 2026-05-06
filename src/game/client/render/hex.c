@@ -26,36 +26,36 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
     int border_style = border_color ? (border_color | A_BOLD) : 0;
     bool is_cursor = border_color != 0;
 
-    if (HEX_W == 4 && HEX_H == 3) {
+    if (HEX_W == 5 && HEX_H == 3) {
 
         wattron(map_win, border_style);
         if (is_cursor && has_above) {
             TerrainPatterns p_above = get_terrain_patterns(t_above);
             wattron(map_win, A_UNDERLINE);
-            mvwaddch(map_win, sy + 0, sx + 1, ' ');
-            mvwaddch(map_win, sy + 0, sx + 2, ' ');
+            for (int i = 1; i <= 3; i++) {
+                mvwaddch(map_win, sy + 0, sx + i, ' ');
+            }
             draw_str(sy, sx, 1, 0, p_above.small_bot);
             wattroff(map_win, A_UNDERLINE);
         } else {
-            draw_char(sy, sx, 1, 0, '_');
-            draw_char(sy, sx, 2, 0, '_');
+            for (int i = 1; i <= 3; i++) {
+                draw_char(sy, sx, i, 0, '_');
+            }
         }
         draw_char(sy, sx, 0, 1, '/');
-        draw_char(sy, sx, 3, 1, '\\');
+        draw_char(sy, sx, 4, 1, '\\');
         draw_char(sy, sx, 0, 2, '\\');
-        draw_char(sy, sx, 3, 2, '/');
-        
+        draw_char(sy, sx, 4, 2, '/');
 
         wattron(map_win, A_UNDERLINE);
-        mvwaddch(map_win, sy + 2, sx + 1, ' ');
-        mvwaddch(map_win, sy + 2, sx + 2, ' ');
+        for (int i = 1; i <= 3; i++) {
+            mvwaddch(map_win, sy + 2, sx + i, ' ');
+        }
         wattroff(map_win, A_UNDERLINE);
         wattroff(map_win, border_style);
-        
 
         wattron(map_win, style);
         draw_str(sy, sx, 1, 1, p.small_top);
-        
 
         wattron(map_win, A_UNDERLINE);
         draw_str(sy, sx, 1, 2, p.small_bot);

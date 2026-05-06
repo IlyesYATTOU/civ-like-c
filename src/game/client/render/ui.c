@@ -180,8 +180,8 @@ void DrawCityUi(int x, int y, Map* map) {
     
         Ville* v = map->cases[y][x].ville;
     
-        int screen_x = HexaEcranX(x, y);
-        int screen_y = HexaEcranY(y);
+        int screen_x = HexaEcranX(x);
+        int screen_y = HexaEcranY(y, x);
         int CityW = MAP_WIDTH/2;
         int CityL = MAP_HEIGHT;
 
