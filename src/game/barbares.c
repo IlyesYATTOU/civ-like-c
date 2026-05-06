@@ -1,9 +1,12 @@
 #include <stdlib.h>
 #include "barbares.h"
-#include "unit.h"
 
 int is_city_around(Map* map, int x, int y, int rayon)
 {
+    if (x<0 || x >= Largeur || y<0 || y>=Hauteur)
+    {
+        return 0;
+    }
     if (map->cases[x][y].ville != NULL)
     {
         return 1;
@@ -52,7 +55,7 @@ int is_free(Map* map, int x, int y)
 
 int** get_all_free_case(Map* map)
 {
-    // (void)map; wtf is that
+
     int** result = malloc(sizeof(int*) * Hauteur * Largeur); // ça va être sale
     result[0] = malloc(sizeof(int)); // Taille du tableau
     int k = 1;
@@ -72,10 +75,11 @@ int** get_all_free_case(Map* map)
         }
     }
 
-    int** result2 = malloc(sizeof(int*) * k+1);
-    result2[0] = k-1;
+    int** result2 = malloc(sizeof(int*) * (k+1));
+    result2[0] = malloc(sizeof(int));
+    result2[0][0] = k-1;
     free(result[0]);
-    for (int i = 1; i<=k; i++)
+    for (int i = 1; i<k; i++)
     {
         result2[i] = malloc(sizeof(int)*2);
         result2[i][0] = result[i][0];
@@ -86,17 +90,25 @@ int** get_all_free_case(Map* map)
     return result2;
 }
 
+void free_result_from_previous_function_lol(int** tabl)
+{
+    int k = tabl[0][0];
+    for (int i = 0; i<=k; i++)
+    {
+        free (tabl[i]);
+    }
+    free(tabl);
+}
+
 int* get_random_free_case(Map* map)
 {
+    int* random_case = malloc(sizeof(int)*2);
     int** all_free_cases = get_all_free_case(map);
-    int k = all_free_cases[0];
-    int* random_case = all_free_cases[(rand()*k)/RAND_MAX];
-
-    for (int i = 0; i<=k+1; i++)
-    {
-        free (all_free_cases[i]);
-    }
-    free(all_free_cases);
+    int k = all_free_cases[0][0];
+    int index =  1 + rand() % k-1;    
+    random_case[0] = all_free_cases[index][0];
+    random_case[1] = all_free_cases[index][1];
+    free_result_from_previous_function_lol(all_free_cases);
     return random_case;
 }
 
@@ -138,6 +150,18 @@ void destroy_camp(int x, int y, Map* map, Game* game)
 void dirige_barbare(int x_barbare, int y_barbare, Map* map, Game* game)
 {
     (void)(x_barbare);
+    (void)y_barbare;
+    (void)map;
+    (void)game;
+}
+
+int max(int a, int b)
+{
+    if (a>b)
+    {
+        return a;
+    }
+    return b;
 }
 
 void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
@@ -176,6 +200,7 @@ void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendan
 void action_barbares(Map* map, Game* game)
 {
     (void)map;
+    (void)game;
 }
 
 void tour_barbares(Map* map, int N, Game* game)

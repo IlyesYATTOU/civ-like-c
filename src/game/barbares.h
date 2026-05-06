@@ -1,7 +1,8 @@
 #ifndef BARBARES_H
 #define BARBARES_H
-#include "map.h"
-#include "game.h"
+#include "deplacement.h"
+#include "unit.h"
+#include "cities.h"
 
 typedef struct Camp{
     int x;
@@ -11,6 +12,7 @@ typedef struct Camp{
 
 int is_city_around(Map* map, int x, int y, int rayon);
 int** get_all_free_case(Map* map);
+void free_result_from_previous_function_lol(int** tabl);
 int is_free(Map* map, int x, int y);
 void create_camp(int x, int y, Map* map, Game* game);
 void destroy_camp(int x, int y, Map* map, Game* game);
