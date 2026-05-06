@@ -129,7 +129,7 @@ void DrawUnitUI(int x, int y, Map* map) {
     werase(unit_win);
     box(unit_win, 0, 0);
 
-    mvwprintw(unit_win, 1, box_w/2 - strlen(u->name)/2, "%s", u->name);
+    mvwprintw(unit_win, 1, box_w/2 - strlen(u->name), "%s", u->name);
 
     int max_hp = UNIT_DATA_DICT[u->type].max_hp;
     int hp = u->hp;
@@ -139,19 +139,19 @@ void DrawUnitUI(int x, int y, Map* map) {
     int bar_width = box_w - 2;
     int filled = (hp * bar_width) / max_hp;
 
-    for (int i = 0; i < bar_width; i++) {
+    for (int i = 0; i < bar_width - 3; i++) {
         if (i < filled) {
             wattron(unit_win, COLOR_PAIR(COLOR_GREEN));
             mvwprintw(unit_win, 3, i + 1, "█");
             wattroff(unit_win, COLOR_PAIR(COLOR_GREEN));
         } else {
             wattron(unit_win, A_DIM);
-            mvwprintw(unit_win, 3, i + 1, "░");
+            mvwprintw(unit_win, 3, i +1 , "░");
             wattroff(unit_win, A_DIM);
         }
     }
 
-    mvwprintw(unit_win, 4, 1, "Att: %d Def: %d", u->attack, u->defense);
+    mvwprintw(unit_win, 4, 1, "Atk:%d Def:%d", u->attack, u->defense);
     mvwprintw(unit_win, 5, 1, "MP : %d", u->pm);
 
     int menu_y = box_h - 3;
@@ -289,6 +289,8 @@ void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX) { // Des
     }
         wattrset(tech_tree, A_NORMAL);
 }
+
+
 
 void highlightCurrentBox(TechNode* node, int camX, int camY) {
     if (!node) return;

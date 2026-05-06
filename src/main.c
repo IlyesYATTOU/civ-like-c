@@ -108,7 +108,7 @@ int main() {
     init_tech_tree();
 
     Map map;
-    generate_map(&map, 32);
+    generate_map(&map, 42);
     setup_initial_state(&map, &game);
 
 
