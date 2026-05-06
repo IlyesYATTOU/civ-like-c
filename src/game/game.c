@@ -260,7 +260,7 @@ void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendan
 
 void action_barbares(Map* map, Game* game)
 {
-
+    (void)map;
 }
 
 void tour_barbares(Map* map, int N, Game* game)
