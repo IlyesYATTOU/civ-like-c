@@ -87,7 +87,6 @@ typedef struct Ville{
     int x;
     int y;
     int size;
-    int attack;
     bool is_attacked;
     Batiments* batiments;
     Projet* projet;
