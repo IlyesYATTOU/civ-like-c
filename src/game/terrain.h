@@ -1,3 +1,6 @@
+#ifndef TERRAIN_H
+#define TERRAIN_H
+
 typedef enum {
     TERRAIN_PLAINE,
     TERRAIN_FORET,
@@ -17,3 +20,5 @@ typedef struct {
 } TerrainDef;
 
 extern TerrainDef terrain_table[TERRAIN_COUNT];
+
+#endif
