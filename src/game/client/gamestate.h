@@ -6,7 +6,8 @@ typedef enum {
     STATE_UNIT_MENU,
     STATE_MOVE,
     STATE_ATTACK,
-    STATE_TECH
+    STATE_TECH,
+    STATE_CITY_MENU
 } GameState;
 
 extern GameState currentState;
