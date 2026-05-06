@@ -2,7 +2,7 @@
 #define GAME_H
 #include "../ressources/list.h"
 #include "technologies.h"
-#include "unit.h"
+//#include "unit.h"
 #include <stdbool.h>
 
 typedef enum _Type_Batiment {
@@ -94,11 +94,6 @@ typedef struct Ville{
 } Ville;
 
 
-typedef struct Camp{
-    int x;
-    int y;
-} Camp;
-
 typedef struct Unit{
     Type_unit type;
     int x; // Position x de l'unité sur la carte
@@ -143,21 +138,5 @@ void game_end(Game* game);
 void update_or(Game *game);
 void update_population(Game *game);
 void update_science(Game *game);
-
-// Gestion barbares
-
-int is_city_around(Map* map, int x, int y, int rayon);
-int** get_all_free_case(Map* map);
-int is_free(Map* map, int x, int y);
-void create_camp(int x, int y, Map* map, Game* game);
-void destroy_camp(int x, int y, Map* map, Game* game);
-int* get_random_free_case(Map* map);
-void create_random_camp(Map* map, Game* game);
-void initialise_barbares(Map* map, int N, Game* game);
-void dirige_barbare(int x_barbare, int y_barbare, Map* map, Game* game);
-void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game);
-void action_barbares(Map* map, Game* game);
-void tour_barbares(Map* map, int N, Game* game);
-void create_barbare(Camp* camp, Map* map, Game* game);
 
 #endif
