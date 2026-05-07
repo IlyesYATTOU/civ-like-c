@@ -38,7 +38,8 @@ void render_frame(Map *map, int x, int y, Game* game) {
             y,
             map->cases[y][x].TypeDeTerrain,
             t_above,
-            has_above_hex
+            has_above_hex,
+            map
         );
 
         DrawUnitUI(x, y, map);

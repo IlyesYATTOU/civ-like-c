@@ -43,43 +43,12 @@ void DrawMap(Map* map) {
             if (sx > MAP_WIDTH || sy > MAP_HEIGHT) continue;
 
             int style = terrain_style(map->cases[y][x].TypeDeTerrain);
-            DrawHex(sx, sy, style, map->cases[y][x].TypeDeTerrain, 0, Plaine, false);
-
-            DrawHexCoords(sx, sy, x, y);
-
-            if (HEX_W <= 6) { // Mode dezoom
-               
-                if (map->cases[y][x].ville != NULL) {
-                    mvwaddstr(map_win, sy + 2, sx + 1, "🏰"); // Ville au centre en bas
-                }
-                if (map->cases[y][x].unit != NULL) {
-                    mvwaddstr(map_win, sy + 1, sx + 1, "🧑"); // Unité au dessus
-                }
-            } else {// Mode zoom - Affichage fixe
-                
-                if (map->cases[y][x].ville != NULL) {
-                    Ville* v = map->cases[y][x].ville;
-                    mvwaddstr(map_win, sy + 3, sx + 3, "🏰"); // Ville au centre en bas
-                    
-                    if (v->batiments->grenier)     { mvwaddstr(map_win, sy + 1, sx + 2, "🌾"); }
-                    if (v->batiments->atelier)     { mvwaddstr(map_win, sy + 1, sx + 4, "⚒"); }
-                    if (v->batiments->biblioteque) { mvwaddstr(map_win, sy + 2, sx + 1, "📖"); }
-                    if (v->batiments->marche)      { mvwaddstr(map_win, sy + 2, sx + 5, "⚖"); }
-                    if (v->batiments->caserne)     { mvwaddstr(map_win, sy + 3, sx + 1, "⚔"); }
-                    if (v->batiments->muraille)    { mvwaddstr(map_win, sy + 3, sx + 5, "🧱"); }
-                }
-
-                if (map->cases[y][x].unit != NULL) {
-                    mvwaddstr(map_win, sy + 2, sx + 3, "🧑"); // Unité juste au dessus du point central
-                }
+            DrawHex(sx, sy, style, map->cases[y][x].TypeDeTerrain, 0, Plaine, false, map, x, y);
             }
         } 
     }
 
-    
-}
-
-void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above) {
+void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above, Map* map) {
     int screen_x = HexaEcranX(x);
     int screen_y = HexaEcranY(x, y);
 
@@ -87,6 +56,6 @@ void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above) {
     if (screen_x > MAP_WIDTH || screen_y > MAP_HEIGHT) return;
 
     int style = terrain_style(t); 
-    DrawHex(screen_x, screen_y, style, t, COLOR_PAIR(COLOR_PAIR_CURSOR), t_above, has_above);
+    DrawHex(screen_x, screen_y, style, t, COLOR_PAIR(COLOR_PAIR_CURSOR), t_above, has_above, map, x, y);
 }
 

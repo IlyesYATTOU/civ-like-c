@@ -8,6 +8,7 @@
 #include "../technologies.h"
 #include "../game.h"
 #include <string.h>
+#include "render/deplacement.h"
 
 int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
@@ -134,7 +135,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
         
         CaseAccessible list[Hauteur * Largeur];
         int nb_accessibles = GetAccessibleCases(map, startX, startY, selectedUnit->pm, list);
-        
+        HighlightAccessibleCases(map, startX, startY, selectedUnit->pm);
         switch (ch) {
 
             case KEY_LEFT:

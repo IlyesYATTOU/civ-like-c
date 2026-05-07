@@ -13,7 +13,7 @@
             int x = list[i].x;
             int y = list[i].y;
 
-            DrawHex(HexaEcranX(x), HexaEcranY(x, y), terrain_style(map->cases[y][x].TypeDeTerrain), map->cases[y][x].TypeDeTerrain, COLOR_PAIR(COLOR_GREEN), Plaine, false);
-            
+            DrawHex(HexaEcranX(x), HexaEcranY(x, y), terrain_style(map->cases[y][x].TypeDeTerrain), map->cases[y][x].TypeDeTerrain, COLOR_PAIR(COLOR_GREEN), Plaine, false, map, x, y);
+        
         }    
     }

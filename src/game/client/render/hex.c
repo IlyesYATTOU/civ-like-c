@@ -7,20 +7,20 @@ int HexaEcranX(int map_x) {
 }
 
 int HexaEcranY(int map_x, int map_y) {
-    int offset = (map_x % 2) ? (HEX_ROW_STEP / 2) : 0;  // Décalage basé sur X (colonne impaire)
+    int offset = (map_x % 2) ? (HEX_ROW_STEP / 2) : 0;  // Décalage basé sur x (colonne impaire)
     return (map_y - camera_y) * HEX_ROW_STEP + offset;
 }
 
-static inline void draw_char(int sy, int sx, int dx, int dy, chtype ch) {
+static inline void draw_char(int sy, int sx, int dx, int dy, chtype ch) { 
     if (ch != ' ') mvwaddch(map_win, sy + dy, sx + dx, ch);
 }
-static inline void draw_str(int sy, int sx, int dx, int dy, const char* str) {
+static inline void draw_str(int sy, int sx, int dx, int dy, const char* str) {//
     if (str && str[0] != '\0') {
         mvwaddnstr(map_win, sy + dy, sx + dx, str, -1);
     }
 }
 
-void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_above, bool has_above) {
+void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_above, bool has_above, Map* map, int map_x, int map_y) {
     TerrainPatterns p = get_terrain_patterns(t);
 
     int border_style = border_color ? (border_color | A_BOLD) : 0;
@@ -44,6 +44,7 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         }
         draw_char(sy, sx, 0, 1, '/');
         draw_char(sy, sx, 4, 1, '\\');
+
         draw_char(sy, sx, 0, 2, '\\');
         draw_char(sy, sx, 4, 2, '/');
 
@@ -61,6 +62,16 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         draw_str(sy, sx, 1, 2, p.small_bot);
         wattroff(map_win, A_UNDERLINE);
         wattroff(map_win, style);
+
+        if (map && map_x >= 0 && map_x < Largeur &&
+            map_y >= 0 && map_y < Hauteur)
+        {
+            if (map->cases[map_y][map_x].ville)
+                draw_char(sy, sx, 1, 1, 'V');
+
+            if (map->cases[map_y][map_x].unit)
+                draw_char(sy, sx, 3, 1, 'U');
+        }
     } else {
 
         wattron(map_win, border_style);
@@ -82,6 +93,7 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         draw_char(sy, sx, 6, 1, '\\');
         draw_char(sy, sx, 0, 2, '/');
         draw_char(sy, sx, 7, 2, '\\');
+
         draw_char(sy, sx, 0, 3, '\\');
         draw_char(sy, sx, 7, 3, '/');
         draw_char(sy, sx, 1, 4, '\\');
@@ -104,6 +116,16 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         draw_str(sy, sx, 2, 4, p.large_r4);
         wattroff(map_win, A_UNDERLINE);
         wattroff(map_win, style);
+
+        if (map && map_x >= 0 && map_x < Largeur &&
+            map_y >= 0 && map_y < Hauteur)
+        {
+            if (map->cases[map_y][map_x].ville)
+                draw_char(sy, sx, 3, 2, 'V');
+
+            if (map->cases[map_y][map_x].unit)
+                draw_char(sy, sx, 4, 2, 'U');
+        }
     }
     }
 

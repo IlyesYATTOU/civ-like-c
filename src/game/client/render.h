@@ -45,7 +45,7 @@ extern WINDOW* tech_tree;
 
 void ComputeLayout(); // Calcule les dimensions de la carte et de l'interface utilisateur en fonction de la taille du terminal, et initialise la caméra en conséquence.
 void DrawMap(Map *map); // Dessine la carte à l'écran en fonction de la position de la caméra. Affiche uniquement les hexagones visibles dans la zone de la carte.
-void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above); // Dessine un curseur à la position (x, y) sur la carte, en redessinant la case sélectionnée en surbrillance.
+void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above, Map* map); // Dessine un curseur à la position (x, y) sur la carte, en redessinant la case sélectionnée en surbrillance.
 void DrawBackground(); // Efface la zone de la carte en dessinant des espaces. Utile pour éviter les artefacts visuels lors du déplacement de la caméra.
 void DrawCityOutline(Map* map); // Dessine un contour coloré autour des tuiles appartenant à une ville visible.
 void DrawUnitUI(int x, int y, Map* map); // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
@@ -73,7 +73,7 @@ int terrain_style(Terrain t);
 TerrainPatterns get_terrain_patterns(Terrain t);
 int HexaEcranX(int map_x);
 int HexaEcranY(int map_x, int map_y);
-void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_above, bool has_above);
+void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_above, bool has_above, Map* map, int map_x, int map_y);
 void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map);
 #endif
 
