@@ -6,6 +6,8 @@
 #include <stdbool.h>
 
 
+typedef struct Map Map;
+
 typedef enum UnitType {
     COLON,
     GUERRIER,
@@ -149,7 +151,7 @@ typedef struct Game {
 
 void game_init(Game* game);
 void fillUnitData();
-void game_next_turn(Game* game);
+void game_next_turn(Game* game, Map* map);
 void game_end(Game* game);
 void update_or(Game *game);
 void update_population(Game *game);

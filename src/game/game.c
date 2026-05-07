@@ -3,6 +3,7 @@
 #include "deplacement.h"
 #include <string.h>
 #include "cities.h"
+#include "map.h"
 
 UnitData UNIT_DATA_DICT[NB_UNIT_TYPES];
 
@@ -44,22 +45,6 @@ void game_init(Game* game) {
     game->nb_unit = 0;
     game->tech_progress = NULL;
     game->current_tech = NULL;
-}
-
-void game_next_turn(Game* game) {
-    if (game->status == 0) {
-        game->tour++;
-    // c'est ici qu'on changera le status si victoire ou defaite
-    update_or(game);
-    update_science(game);
-    update_population(game);
-    
-    // Restaure les points de mouvement pour toutes les unités
-    for (List* l = game->units; l != NULL; l = l->next) {
-        Unit* unit = *(Unit**)l->data;
-        unit->pm = UNIT_DATA_DICT[unit->type].pm_max;
-    }
-    }
 }
 
 void game_end(Game* game) {
@@ -182,6 +167,28 @@ int** get_all_free_case(Map* map)
         }
     }
     return result;
+}
+
+
+
+void game_next_turn(Game* game, Map* map) {
+    if (game->status == 0) {
+        game->tour++;
+    // c'est ici qu'on changera le status si victoire ou defaite
+    update_or(game);
+    update_science(game);
+    update_population(game);
+    city_update_all_defenses(game);
+    city_update_all_healths(game);
+    city_update_all_populations(game, map);
+    city_update_all_sizes(game, map);
+    
+    // Restaure les points de mouvement pour toutes les unités
+    for (List* l = game->units; l != NULL; l = l->next) {
+        Unit* unit = *(Unit**)l->data;
+        unit->pm = UNIT_DATA_DICT[unit->type].pm_max;
+    }
+    }
 }
 
 // void update_science(Game *game) {

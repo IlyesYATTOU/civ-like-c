@@ -67,7 +67,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case ' ':
             case 'n':
             case 'N':
-                game_next_turn(game);
+                game_next_turn(game, map);
                 SetBottomMessage("Nouveau tour : ressources collectees | PMs restaures", 30);
                 break;
 
