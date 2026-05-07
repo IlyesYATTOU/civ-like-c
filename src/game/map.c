@@ -5,6 +5,17 @@
 #include <time.h>
 #include <math.h>
 
+void initmap(Map* map) {
+    for (int y = 0; y < Hauteur; y++) {
+        for (int x = 0; x < Largeur; x++) {
+            map->cases[y][x].TypeDeTerrain = Plaine;
+            map->cases[y][x].Ressources = Aucune;
+            map->cases[y][x].unit = NULL;
+            map->cases[y][x].ville = NULL;
+        }
+    }
+}
+
 void print_double_2Darray(double** array, int hauteur, int largeur)
 {
     for (int i = 0; i < hauteur; i++)
@@ -258,6 +269,7 @@ void generate_map(Map *map, int seed) {
         {
             
             map->cases[y][x].TypeDeTerrain = select_biome(altitude_array[y][x], temperature_array[y][x], humidite_array[y][x]);
+            map->cases[y][x].Ressources = Aucune;
             map->cases[y][x].unit = NULL;
             map->cases[y][x].ville = NULL;
         }

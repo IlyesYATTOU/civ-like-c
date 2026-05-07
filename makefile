@@ -1,12 +1,26 @@
-CC = clang
+CC = cc
 
-CFLAGS = -Wall -Wextra  -std=c99 -fsanitize=address -I./src
-LDFLAGS = -fsanitize=address
+CFLAGS = -Wall -Wextra -Werror -std=c99 -fsanitize=address -I./src
+LDFLAGS = -fsanitize=address -lncursesw -ltinfo -lm
 
 SRC = src/main.c \
       src/game/game.c \
+	src/game/cities.c \
+	src/game/unit.c \
       src/game/map.c \
-      src/game/deplacement.c
+      src/game/deplacement.c \
+      src/game/technologies.c \
+	src/ressources/list.c \
+      src/game/client/render/layout.c \
+	src/game/client/render/terrain.c \
+	src/game/client/render/hex.c \
+	src/game/client/render/map.c \
+	src/game/client/render/ui.c \
+      src/game/client/input.c \
+      src/game/client/ncurses_init.c \
+      src/game/client/render/camera.c\
+      src/game/client/gamestate.c\
+      src/game/client/render/deplacement.c
 
 GAME_SRC = src/game/game.c \
            src/game/map.c \
@@ -18,10 +32,8 @@ GAME_OBJ = $(GAME_SRC:.c=.o)
 NAME = program
 TEST_NAME = tests/test_runner
 
-# Règle principale
 all: $(NAME)
 
-# Compilation du programme
 $(NAME): $(OBJ)
 	$(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
 
@@ -99,15 +111,12 @@ uninstall:
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Nettoyage objets
 clean:
 	rm -f $(OBJ) $(GAME_OBJ) *.o test_*
 
-# Nettoyage complet
 fclean: clean
 	rm -f $(NAME) $(TEST_NAME)
 
-# Rebuild
 re: fclean all
 
 .PHONY: all clean fclean re test

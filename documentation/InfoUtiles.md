@@ -1,0 +1,1 @@
+Quand on veut utiliser une variable de facon globale, ainsi on utilise un pointeur vers la variable qu'on souhaite modifier (par ex :`**int** **\*CurseurX**` permet d'utiliser la variable int curseur X dans un programme qui permet que de la modifier (si besoin d'avoir acces a la variable on fait donc *Variable, pour la modifier on fait (*Variable)++; par exemple))
