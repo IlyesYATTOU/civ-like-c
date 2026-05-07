@@ -2,9 +2,9 @@
 #define GAME_H
 #include "../ressources/list.h"
 #include "technologies.h"
+#include "map.h"
 #include <stdbool.h>
 
-typedef struct Map Map;
 
 typedef enum UnitType {
     COLON,

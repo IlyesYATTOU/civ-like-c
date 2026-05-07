@@ -3,8 +3,8 @@
 
 #include <stdlib.h>
 #include "game.h"
-#define Hauteur 10
-#define Largeur 10
+#define Hauteur 50
+#define Largeur 50
 #define PI 3.1415926535
 
 struct Unit;
@@ -81,3 +81,4 @@ void destroy_double_array(double** array, int hauteur);
 void destroy_map(Map* map);
 
 #endif
+

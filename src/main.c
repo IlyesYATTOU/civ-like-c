@@ -129,9 +129,12 @@ int main() {
 
     // --- SHOWCASE DE LA VILLE AVANCEE ---
     city_create(&game, &map, y, x);
-    // Ajouts de technologies gratuites pour le joueur
-    game.science_totale = 500;
 
+    
+    game.science_totale = 500;
+    map.cases[y][x].ville->production = 100;
+    map.cases[y][x].ville->population = 30;
+    map.cases[y][x].ville->food_tour = 10;
 
     // On pose quelques unités autour pour l'exemple
     if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);
