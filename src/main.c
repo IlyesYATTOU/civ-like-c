@@ -133,8 +133,11 @@ int main() {
     
     game.science_totale = 500;
     map.cases[y][x].ville->production = 100;
-    map.cases[y][x].ville->population = 30;
+    map.cases[y][x].ville->population = 10;
     map.cases[y][x].ville->food_tour = 10;
+    city_add_project(map.cases[y][x].ville, Projet_Grenier);
+    city_complete_project(&game, &map, map.cases[y][x].ville);
+    city_add_project(map.cases[y][x].ville, Projet_Atelier);
 
     // On pose quelques unités autour pour l'exemple
     if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);

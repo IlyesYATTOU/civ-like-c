@@ -181,11 +181,66 @@ void DrawCityUi(int x, int y, Map* map) {
     box(city_win, 0, 0);
 
     mvwprintw(city_win, 1, (getmaxx(city_win) - (int)strlen("Ville")) / 2, "Ville");
-    mvwprintw(city_win, 2, 1, "Population: %d", v->population);
-    mvwprintw(city_win, 3, 1, "Nourriture: %d", v->food_tour);
-    mvwprintw(city_win, 4, 1, "Production: %d", v->production_tour);
-    mvwprintw(city_win, 5, 1, "Science: %d", v->science_tour);
 
+    mvwprintw(city_win, 2, 1, "Stats :");
+    mvwprintw(city_win, 3, 1, "Population: %d", v->population);
+    mvwprintw(city_win, 4, 1, "Nourriture: %d", v->food_tour);
+    mvwprintw(city_win, 5, 1, "Production: %d", v->production_tour);
+    mvwprintw(city_win, 6, 1, "Science: %d", v->science_tour);
+
+    for (int i = 0; i < MAP_WIDTH/2 - 2; i++) {
+        mvwaddch(city_win, 7, i + 1, ACS_HLINE);
+    }
+
+    mvwprintw(city_win, 8, 1, "Batiment :");
+    if (v->batiments) {
+        Batiments* b = v->batiments;
+        int line = 9;
+        if (b->caserne) {
+            mvwprintw(city_win, line++, 2, "%s", b->caserne ? "Caserne" : "Aucun batiment cree");
+        }
+        if (b->grenier) {
+            mvwprintw(city_win, line++, 2, "%s", b->grenier ? "Grenier" : "Aucun batiment cree");
+        }
+        if (b->atelier) {
+            mvwprintw(city_win, line++, 2, "%s", b->atelier ? "Atelier" : "Aucun batiment cree");
+        }
+        if (b->biblioteque) {
+            mvwprintw(city_win, line++, 2, "%s", b->biblioteque ? "Bibliotheque" : "Aucun batiment cree");
+        }
+        if (b->marche) {
+            mvwprintw(city_win, line++, 2, "%s", b->marche ? "Marche" : "Aucun batiment cree");
+        }
+        if (b->muraille) {
+            mvwprintw(city_win, line++, 2, "%s", b->muraille ? "Muraille" : "Aucun batiment cree");
+        }
+    } else {
+        mvwprintw(city_win, 9, 2, "Aucun batiment cree");
+    }
+
+    for (int i = 0; i < MAP_WIDTH/2 - 2; i++) {
+        mvwaddch(city_win, 14, i + 1, ACS_HLINE);
+    }
+
+    mvwprintw(city_win, 15, 1, "Projet :");
+    if (v->projet) {
+        mvwprintw(city_win, 16, 2, "%s", v->projet->type ==  Projet_Colon ? "Creation d'un colon" : 
+                                    v->projet->type == Projet_Guerrier ? "Creation d'un Guerrier" : 
+                                    v->projet->type == Projet_Atelier ? "Creation d'un Atelier" : 
+                                    v->projet->type == Projet_Biblioteque ? "Creation d'une Bibliotheque" :
+                                    v->projet->type == Projet_Marche ? "Creation d'un Marche" :
+                                    v->projet->type == Projet_Caserne ? "Creation d'une Caserne" :
+                                    v->projet->type == Projet_Muraille ? "Creation d'une Muraille" :
+                            
+                                    "Aucun projet en cours");
+
+        mvwprintw(city_win, 17, 2, "Progression: %d%%", v->projet->cout > 0 ? (v->production_tour * 100) / v->projet->cout : 0);
+
+
+        mvwprintw(city_win, 18, 2, "Entretien: %d", v->projet->entretien);
+    } else {
+        mvwprintw(city_win, 16, 2, "Aucun projet en cours");
+    }
 }
 
 void DrawCityOutline(Map* map) {
