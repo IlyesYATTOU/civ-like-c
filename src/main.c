@@ -115,7 +115,7 @@ int main() {
     init_tech_tree();
 
     Map map;
-    generate_map(&map, 42);
+    generate_map(&map, 32);
     setup_initial_state(&map, &game);
     
     game.science_totale = 500; // Pour le showcase de l'arbre tech
