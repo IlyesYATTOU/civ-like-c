@@ -14,19 +14,6 @@ typedef enum UnitType {
     NB_UNIT_TYPES // Utile pour connaitre le nombre total d'unités
 } UnitType;
 
-typedef struct UnitData {
-    UnitType type;
-    char name[32];
-    int cost_prod;
-    int upkeep_gold;
-    int max_hp;
-    int attack;
-    int defense;
-    int pm;
-    int pm_max;
-} UnitData;
-
-extern UnitData UNIT_DATA_DICT[NB_UNIT_TYPES];
 
 typedef enum _Type_Batiment {
     Batiment_Gren,
@@ -150,7 +137,6 @@ typedef struct Game {
 } Game; 
 
 void game_init(Game* game);
-void fillUnitData();
 void game_next_turn(Game* game, Map* map);
 void game_end(Game* game);
 void update_or(Game *game);

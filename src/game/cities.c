@@ -107,6 +107,7 @@ int city_create(Game* game, Map* map, int y, int x) {
     new_city->food_total = 0;
     new_city->population = 1;
     new_city->production_tour = 0;
+    new_city->production = 0;
     new_city->science_tour = 0;
     new_city->or_tour = 0;
     new_city->id = game->nb_ville; // L'id de la ville est basé sur le nombre de villes existantes

@@ -3,6 +3,7 @@
 #include <string.h>                                                                                                                 
 #include "../../technologies.h"
 #include "../../game.h"
+#include "../../unit.h"
 #include "../gamestate.h"
 #include "../../deplacement.h"
 
@@ -134,7 +135,7 @@ void DrawUnitUI(int x, int y, Map* map) {
 
     mvwprintw(unit_win, 1, box_w/2 - strlen(u->name), "%s", u->name);
 
-    int max_hp = UNIT_DATA_DICT[u->type].max_hp;
+    int max_hp = unit_table[u->type].pv;
     int hp = u->hp;
 
     mvwprintw(unit_win, 2, 1, "HP: %d/%d", hp, max_hp);
@@ -234,10 +235,16 @@ void DrawCityUi(int x, int y, Map* map) {
                             
                                     "Aucun projet en cours");
 
-        mvwprintw(city_win, 17, 2, "Progression: %d%%/%d", v->projet->cout > 0 ? (v->production_tour * 100) / v->projet->cout : 0, v->projet->cout);
+        int progress = v->production_tour;
+        int percent = (v->projet->cout > 0) ? (progress * 100) / v->projet->cout : 0;
+        if (percent < 0) percent = 0;
+        if (percent > 100) percent = 100;
+        mvwprintw(city_win, 17, 2, "Progression: %d%%/%d", percent, v->projet->cout);
 
         int bar_width = MAP_WIDTH - 2;
-        int filled = (v->projet->cout * bar_width) / v->projet->cout;
+        int filled = (v->projet->cout > 0) ? (progress * bar_width) / v->projet->cout : 0;
+        if (filled < 0) filled = 0;
+        if (filled > bar_width) filled = bar_width;
 
         for (int i = 0; i < bar_width - 2; i++) {
             if (i < filled) {
