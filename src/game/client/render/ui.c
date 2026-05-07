@@ -236,8 +236,22 @@ void DrawCityUi(int x, int y, Map* map) {
 
         mvwprintw(city_win, 17, 2, "Progression: %d%%", v->projet->cout > 0 ? (v->production_tour * 100) / v->projet->cout : 0);
 
+        int bar_width = MAP_WIDTH - 2;
+        int filled = (v->projet->cout * bar_width) / v->projet->cout;
 
-        mvwprintw(city_win, 18, 2, "Entretien: %d", v->projet->entretien);
+        for (int i = 0; i < bar_width - 2; i++) {
+            if (i < filled) {
+                wattron(city_win, COLOR_PAIR(COLOR_GREEN));
+                mvwprintw(city_win, 18, i + 1, "█");
+                wattroff(city_win, COLOR_PAIR(COLOR_GREEN));
+            } else {
+                wattron(city_win, A_DIM);
+                mvwprintw(city_win, 18, i + 1 , "░");
+                wattroff(city_win, A_DIM);
+            }
+        }
+
+        mvwprintw(city_win, 25, 2, "Entretien: %d", v->projet->entretien);
     } else {
         mvwprintw(city_win, 16, 2, "Aucun projet en cours");
     }
