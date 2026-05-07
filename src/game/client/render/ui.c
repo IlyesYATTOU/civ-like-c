@@ -234,7 +234,7 @@ void DrawCityUi(int x, int y, Map* map) {
                             
                                     "Aucun projet en cours");
 
-        mvwprintw(city_win, 17, 2, "Progression: %d%%", v->projet->cout > 0 ? (v->production_tour * 100) / v->projet->cout : 0);
+        mvwprintw(city_win, 17, 2, "Progression: %d%%/%d", v->projet->cout > 0 ? (v->production_tour * 100) / v->projet->cout : 0, v->projet->cout, v->projet->c);
 
         int bar_width = MAP_WIDTH - 2;
         int filled = (v->projet->cout * bar_width) / v->projet->cout;
