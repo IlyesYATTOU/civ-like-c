@@ -14,5 +14,7 @@ extern GameState currentState;
 extern int UnitMenuSelection;
 extern int selectedUnitX;
 extern int selectedUnitY;
+extern int selectedCityX;
+extern int selectedCityY;
 
 #endif

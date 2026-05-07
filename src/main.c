@@ -43,9 +43,15 @@ void render_frame(Map *map, int x, int y, Game* game) {
         );
 
         DrawUnitUI(x, y, map);
+        if (currentState == STATE_CITY_MENU && selectedCityX >= 0 && selectedCityY >= 0) {
+            DrawCityUi(selectedCityX, selectedCityY, map);
+        }
 
         wnoutrefresh(map_win);
         wnoutrefresh(unit_win);
+        if (currentState == STATE_CITY_MENU) {
+            wnoutrefresh(city_win);
+        }
     }
 
     wnoutrefresh(top_ui);

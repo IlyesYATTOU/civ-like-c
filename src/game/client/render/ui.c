@@ -172,33 +172,24 @@ void DrawUnitUI(int x, int y, Map* map) {
 
 
 void DrawCityUi(int x, int y, Map* map) {
-        if (currentState != STATE_UNIT_MENU)
-            return;
-    
-        if (map->cases[y][x].ville == NULL)
-            return;
-    
-        Ville* v = map->cases[y][x].ville;
-    
-        int screen_x = HexaEcranX(x);
-        int screen_y = HexaEcranY(y, x);
-        int CityW = MAP_WIDTH/2;
-        int CityL = MAP_HEIGHT;
+    if (map == NULL || city_win == NULL) return;
+    if (map->cases[y][x].ville == NULL)
+        return;
 
-        int render_x = (screen_x + CityW > MAP_WIDTH) ? screen_x - CityW : screen_x + 1;
-        int render_y = (screen_y - CityL < UI_HEIGHT) ? screen_y + 1 : screen_y - CityL;
+    Ville* v = map->cases[y][x].ville;
+    werase(city_win);
+    box(city_win, 0, 0);
 
-        mvwin(city_win, render_y, render_x);
-        werase(city_win);
-        box(city_win, 0, 0);
-        
-        mvwprintw(city_win, 1, CityW/2 - strlen("Ville")/2, "Ville");
-        mvwprintw(city_win, 2, 1, "Population: %d", v->population);
-        mvwprintw(city_win, 3, 1, "Nourriture: %d", v->food_tour);
-        mvwprintw(city_win, 4, 1, "Production: %d", v->production_tour);
-        mvwprintw(city_win, 5, 1, "Science: %d", v->science_tour);
+    mvwprintw(city_win, 1, (getmaxx(city_win) - (int)strlen("Ville")) / 2, "Ville");
+    mvwprintw(city_win, 2, 1, "Population: %d", v->population);
+    mvwprintw(city_win, 3, 1, "Nourriture: %d", v->food_tour);
+    mvwprintw(city_win, 4, 1, "Production: %d", v->production_tour);
+    mvwprintw(city_win, 5, 1, "Science: %d", v->science_tour);
 
+}
 
+void DrawCityOutline(Map* map) {
+    if (map == NULL || city_win == NULL) return;
 }
 
 

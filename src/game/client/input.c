@@ -78,11 +78,11 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case 'V':
             case 'v':
                 if (map->cases[*CurseurY][*CurseurX].ville != NULL) {
-                    //Ville* v = map->cases[*CurseurY][*CurseurX].ville;
                     currentState = STATE_CITY_MENU;
-                    while (HEX_W <= 4) {
+                    selectedCityX = *CurseurX;
+                    selectedCityY = *CurseurY;
+                    if (HEX_W <= 4) {
                         AdjustHexZoom(1);
-                        
                     }
                     CameraCenter(*CurseurX, *CurseurY);
                 }
@@ -92,8 +92,23 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
     case STATE_CITY_MENU:
         switch (ch) {
+            
             case 27:
                 currentState = STATE_MAP;
+                selectedCityX = -1;
+                selectedCityY = -1;
+                break;
+
+            case 'v':
+            case 'V':
+                if (map->cases[*CurseurY][*CurseurX].ville != NULL) {
+                    selectedCityX = *CurseurX;
+                    selectedCityY = *CurseurY;
+                    while (HEX_W <= 4) {
+                        AdjustHexZoom(1);
+                    }
+                    CameraCenter(*CurseurX, *CurseurY);
+                }
                 break;
         }
         break;
@@ -231,11 +246,8 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
         int startY = selectedUnitY;
         
         // Liste des cases adjacentes
-        int ds[6][2] = {
-            {-1, 0}, {1, 0}, {0, -1}, {0, 1},
-            { (startY % 2 == 0) ? -1 : 1, -1 },
-            { (startY % 2 == 0) ? -1 : 1, 1 }
-        };
+        int ds[6][2];
+        GetVoisins(startX, startY, ds);
         
         switch (ch) {
 
