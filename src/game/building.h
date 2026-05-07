@@ -1,3 +1,6 @@
+#ifndef BUILDING_H
+#define BUILDING_H
+
 #include "technologies.h"
 
 typedef enum {
@@ -25,3 +28,5 @@ typedef struct {
 } BuildingDef;
 
 extern BuildingDef building_table[BUILDING_COUNT];
+
+#endif

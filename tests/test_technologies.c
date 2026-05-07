@@ -5,7 +5,7 @@
 #include "../src/ressources/list.h"
 #include "../src/game/technologies.h"
 #include <signal.h>
-#include "../snow/snow.h"
+#include <snow.h>
 #include "../src/game/game.h"
 
 describe(Tech){

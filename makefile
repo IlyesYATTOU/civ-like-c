@@ -37,8 +37,9 @@ all: $(NAME)
 $(NAME): $(OBJ)
 	$(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
 
-test: $(GAME_OBJ) tests/test_deplacement.c
-	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_deplacement.c $(LDFLAGS) -o $(TEST_NAME)
+# Compilation des tests
+test: $(GAME_OBJ) tests/test_barbares.c
+	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_map.c $(LDFLAGS) -o $(TEST_NAME)
 
 list.o: src/ressources/list.c
 	$(CC) $(CFLAGS) -c src/ressources/list.c -o list.o
@@ -86,6 +87,26 @@ map.o: src/game/map.c
 
 technologies.o: src/game/technologies.c
 	$(CC) $(CFLAGS) -c src/game/technologies.c -o technologies.o
+
+INSTALL_DIR = /usr/local/include/snow
+LINK_DIR = /usr/local/include
+URL_SNOW = https://raw.githubusercontent.com/mortie/snow/master/snow/snow.h
+
+req:
+	@echo "Installation de Snow dans $(INSTALL_DIR)..."
+	sudo mkdir -p $(INSTALL_DIR)
+	sudo wget $(URL_SNOW) -O $(INSTALL_DIR)/snow.h
+	sudo ln -sf $(INSTALL_DIR)/snow.h $(LINK_DIR)/snow.h
+	@echo "Snow a été installé avec succès !"
+
+# --- Cible de désinstallation ---
+uninstall:
+	@echo "Suppression de Snow..."
+	sudo rm -rf $(INSTALL_DIR)
+	sudo rm -f $(LINK_DIR)/snow.h
+	@echo "Snow a été supprimé."
+
+
 # Compilation des objets
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@

@@ -134,6 +134,9 @@ typedef struct Game {
     int nb_unit;
     int *tech_progress; 
     Tech* current_tech;
+    int nb_camp_rase; // Nombre de camps barbares rasés;
+    int nb_camp_en_vie;
+    int nb_barbares_en_vie;
 } Game; 
 
 void game_init(Game* game);

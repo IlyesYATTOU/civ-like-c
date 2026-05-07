@@ -3,7 +3,7 @@
 #include "../src/game/game.h"
 #include "../src/game/deplacement.h"
 #include <signal.h>
-#include "../snow/snow.h"
+#include <snow.h>
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -244,17 +244,32 @@ describe(Ville){
         map->cases[5][5].unit   = &colon;
         city_create(game, map, 5, 5);
         Ville* city = city_get_by_position(map, 5, 5);
-        city_add_project(city, Projet_Caserne); 
+        city_add_project(city, Projet_Biblioteque); 
         city->production = 100;
         city_complete_project(game, map, city);
-        assert(city->batiments->caserne == true, "Caserne building should be completed after project is finished");
-        asserteq_int(city->production, 40, "City production should be reduced by the project cost after completion");
-        city_add_project(city, Projet_Caserne);
+        assert(city->batiments->biblioteque == true, "Biblioteque building should be completed after project is finished");
+        asserteq_int(city->science_tour, 4, "City should gain 4 science from the Biblioteque project");
+        asserteq_int(city->production, 50, "City production should be reduced by the project cost after completion");
+        city_add_project(city, Projet_Biblioteque); // Try to start the same project again
         city->production = 100;
         asserteq_ptr(city->projet, NULL, "City should not be able to start a project that is already completed");
         city_complete_project(game, map, city);
-        assert(city->batiments->caserne == true, "Caserne building should still be completed");
+        assert(city->batiments->biblioteque == true, "Biblioteque building should still be completed");
         asserteq_int(city->production, 100, "City production should not be reduced since the project was not started again");
+        asserteq_int(city->science_tour, 4, "City science should not increase since the project was not completed again");
+        asserteq_int(entretien_cities(game), 1, "City entretien should be 2 from the completed Biblioteque project");
+    }
+    it("handles project completion with insufficient production") {
+        Unit colon = { .type = Colon, .x = 5, .y = 5, .ally = 1 };
+        map->cases[5][5].unit   = &colon;
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city_add_project(city, Projet_Caserne); 
+        city->production = 50; // Not enough to complete the project
+        city_complete_project(game, map, city);
+        assert(city->batiments->caserne == false, "Caserne building should not be completed if production is insufficient");
+        asserteq_int(city->production, 50, "City production should not be reduced if the project is not completed");
+        asserteq_int(entretien_cities(game), 0, "City entretien should be 0 if no projects are completed");
     }
 }
 

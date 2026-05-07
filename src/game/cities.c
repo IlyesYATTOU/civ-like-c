@@ -408,16 +408,18 @@ void city_complete_project(Game* game, Map* map, Ville* city) {
     city->production -= city->projet->cout; // Déduit le coût du projet de la production de la ville
     city->or_tour += city->projet->entretien; // Ajoute l'entretien du projet à l'or consommé par la ville chaque tour
     switch (city->projet->type) {
-    case Projet_Colon:
+    case Projet_Colon: {
         int result_c = unit_create(COLON, city->x, city->y, map, game);
         if (!result_c) return; // La création de l'unité a échoué
         break;
-    case Projet_Guerrier:
+    }
+    case Projet_Guerrier: {
         if (!city->batiments->caserne) return; // La ville n'a pas de caserne
         int result_g = unit_create(GUERRIER, city->x, city->y, map, game);
         if (!result_g) return; // La création de l'unité a échoué
         city->entretien -= 1;
         break;
+    }
     case Projet_Grenier:
         city->batiments->grenier = true;
         city->food_tour += 3;
@@ -502,10 +504,8 @@ void update_gold(Game* game) {
         game->or_total = 0;
         int unit_count = get_list_size(game->units);
         if (unit_count > 0) {
-            Unit* sacrifice = get_from_list(game->units, rand() % unit_count);
-            if (sacrifice) {
-                free_unit(sacrifice, NULL, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
-            }
+            Unit* sacrifice = *(Unit**)get_from_list(game->units, rand() % unit_count);
+            free_unit(sacrifice, NULL, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
         }
     }
     if (tour_sans_prod >= 5) {
