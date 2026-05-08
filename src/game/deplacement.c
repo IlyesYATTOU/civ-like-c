@@ -312,5 +312,8 @@ void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, 
     Point chemin[500];
     Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, unit->pm);
     int k = ReturnChemin(node, chemin);
+
+    // TODO
+    
 }
 
