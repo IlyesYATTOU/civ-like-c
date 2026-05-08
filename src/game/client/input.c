@@ -65,6 +65,24 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 }
                 break;
 
+            case '0':
+                if (AdminModeIsEnabled()) {
+                char buf[32];
+                int x, y;
+
+                echo();
+                curs_set(1);
+
+                mvprintw(LINES - 2, 0, "Teleport X Y : ");
+                getnstr(buf, sizeof(buf) - 1);
+
+                sscanf(buf, "%d %d", &x, &y);
+
+                noecho();
+                curs_set(0);
+                    AdminModeTeleport(map, game, x, y);
+                    SetBottomMessage("Admin: Teleportation", 20);
+                }
             case 'i':
             case 'I':
                 if (AdminModeIsEnabled()) {

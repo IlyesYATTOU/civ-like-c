@@ -168,7 +168,7 @@ int main() {
     
     CameraCenter(x, y);
 
-    timeout(50);
+    timeout(1);// 1ms de timeout pour getch, pour permettre un rafraichissement régulier même sans input
 
     while (1) {
         int ch = getch();

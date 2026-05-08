@@ -53,6 +53,7 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
     int TechWidth = COLS;
     int TechDebY = (LINES - TechHeight) / 2;
     int TechDebX = (COLS - TechWidth) / 2;
+    
     tech_tree = newwin(TechHeight, TechWidth, TechDebY, TechDebX); // Initialise la fenêtre de l'arbre technologique
 }
 

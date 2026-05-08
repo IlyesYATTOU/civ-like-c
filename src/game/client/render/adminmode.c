@@ -132,3 +132,11 @@ void AdminModeInspectTile(Map* map, Game* game, int x, int y) {
 	delwin(info);
 }
 
+
+
+void AdminModeTeleport(Map* map, Game* game, int x, int y) {
+    if (!admin_mode_enabled || map == NULL || game == NULL) return;
+    if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return;
+
+    CameraCenter(x, y);
+}
