@@ -169,7 +169,7 @@ void AdminModeInspectTile(Map* map, Game* game, int x, int y) {
  * @param x Coordonnée x de la position de téléportation
  * @param y Coordonnée y de la position de téléportation
  */
-void AdminModeTeleport(Map* map, Game* game, int x, int y) {
+void AdminModeTeleport(int x, int y) {
     if (!admin_mode_enabled) return;
     if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return;
 

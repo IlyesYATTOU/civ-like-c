@@ -80,9 +80,10 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
                 noecho();
                 curs_set(0);
-                    AdminModeTeleport(map, game, x, y);
+                    AdminModeTeleport(x, y);
                     SetBottomMessage("Admin: Teleportation", 20);
                 }
+                break;
             case 'i':
             case 'I':
                 if (AdminModeIsEnabled()) {
