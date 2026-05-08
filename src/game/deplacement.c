@@ -305,4 +305,12 @@ void MoveUnitToCase(Game* game, Map* map, Unit* unit, int x, int y)
     }
 }
 
+void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, int y_destination)
+{
+    int x_start = unit->x;
+    int y_start = unit->y;
+    Point chemin[500];
+    Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, unit->pm);
+    int k = ReturnChemin(node, chemin);
+}
 
