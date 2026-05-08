@@ -100,8 +100,8 @@ void DrawBottomUi() {
         if (currentState == STATE_MAP) {
             if (AdminModeIsEnabled()) {
                 mvwprintw(bottom_ui, 1,
-                    COLS/2 - strlen("Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin | G: +Or | S: +Science | I: Inspect")/2,
-                    "Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin | G: +Or | S: +Science | I: Inspect");
+                    COLS/2 - strlen("Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin | G: +Or | S: +Science | I: Inspect | P: TP")/2,
+                    "Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin | G: +Or | S: +Science | I: Inspect | P: TP");
             } else {
                 mvwprintw(bottom_ui, 1,
                     COLS/2 - strlen("Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin")/2,
