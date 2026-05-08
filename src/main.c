@@ -74,6 +74,14 @@ void render_frame(Map *map, int x, int y, Game* game) {
         if (currentState == STATE_CITY_MENU) {
             wnoutrefresh(city_win);
         }
+
+
+        if (currentState == STATE_MOVE && selectedUnitX >= 0 && selectedUnitY >= 0) {
+            DrawMoveOverlay(selectedUnitX,selectedUnitY,x,y,map);
+            HighlightAccessibleCases(map, selectedUnitX, selectedUnitY, map->cases[selectedUnitY][selectedUnitX].unit->pm);
+            draw_cursor(x, y, map->cases[y][x].TypeDeTerrain, t_above, has_above_hex, map);
+            }
+    wnoutrefresh(map_win);
     }
 
     wnoutrefresh(top_ui);

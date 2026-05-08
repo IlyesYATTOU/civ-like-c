@@ -202,6 +202,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_RIGHT:
+
                 if (*CurseurX < Largeur - 1) {
                     int nextX = *CurseurX + 1;
                     int nextY = *CurseurY;
