@@ -3,32 +3,55 @@
 #include "../../game.h"
 #include "../../unit.h"
 #include <string.h>
+#include "camera.h"
 
 static int admin_mode_enabled = 0;
 
+/** 
+ * @brief Vérifie si le mode administrateur est activé
+ * @return 1 si le mode administrateur est activé, 0 sinon
+ */
 int AdminModeIsEnabled(void) {
 	return admin_mode_enabled;
 }
 
+/** 
+ * @brief Bascule l'état du mode administrateur
+ */
 void AdminModeToggle(void) {
 	admin_mode_enabled = !admin_mode_enabled;
 }
 
+/** 
+ * @brief Définit explicitement l'état du mode administrateur
+ * @param enabled 1 pour activer le mode administrateur, 0 pour le désactiver
+ */
 void AdminModeSet(int enabled) {
 	admin_mode_enabled = enabled ? 1 : 0;
 }
 
+/** 
+ * @brief Donne de la science au joueur
+ * @param game Pointeur vers la structure de jeu
+ * @param amount Quantité de science à ajouter
+ */
 void AdminModeGiveScience(Game* game, int amount) {
 	if (game == NULL) return;
 	game->science_totale += amount;
 	if (game->science_totale < 0) game->science_totale = 0;
 }
 
+/** 
+ * @brief Donne de l'or au joueur
+ * @param game Pointeur vers la structure de jeu
+ * @param amount Quantité d'or à ajouter
+ */
 void AdminModeGiveGold(Game* game, int amount) {
 	if (game == NULL) return;
 	game->or_total += amount;
 	if (game->or_total < 0) game->or_total = 0;
 }
+
 
 static const char* terrain_name(Terrain t) {
 	switch (t) {
@@ -68,6 +91,13 @@ static const char* projet_name(Projet_type p) {
 	}
 }
 
+/** 
+ * @brief Affiche une fenêtre d'inspection pour une case donnée, montrant les détails du terrain, des ressources, de l'unité et de la ville présentes
+ * @param map Pointeur vers la carte du jeu
+ * @param game Pointeur vers la structure de jeu
+ * @param x Coordonnée x de la case à inspecter
+ * @param y Coordonnée y de la case à inspecter
+ */
 void AdminModeInspectTile(Map* map, Game* game, int x, int y) {
 	if (!admin_mode_enabled || map == NULL || game == NULL) return;
 	if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return;
@@ -134,9 +164,15 @@ void AdminModeInspectTile(Map* map, Game* game, int x, int y) {
 
 
 
+/** 
+ * @brief Téléporte la caméra vers une position donnée
+ * @param x Coordonnée x de la position de téléportation
+ * @param y Coordonnée y de la position de téléportation
+ */
 void AdminModeTeleport(Map* map, Game* game, int x, int y) {
-    if (!admin_mode_enabled || map == NULL || game == NULL) return;
+    if (!admin_mode_enabled) return;
     if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return;
 
     CameraCenter(x, y);
+    
 }
