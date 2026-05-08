@@ -4,6 +4,14 @@
     #include <stdbool.h>
     #include <ncurses.h>
 
+
+    /**
+     * Highlights the accessible cases on the map.
+     * @param map The game map.
+     * @param startX The starting X coordinate.
+     * @param startY The starting Y coordinate.
+     * @param PMmax The maximum movement points.
+     */
     void HighlightAccessibleCases(Map* map, int startX, int startY, int PMmax) {
         CaseAccessible list[Hauteur * Largeur];
 

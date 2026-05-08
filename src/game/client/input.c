@@ -9,8 +9,14 @@
 #include "../game.h"
 #include <string.h>
 #include "render/deplacement.h"
+#include "render/adminmode.h"
 
 int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
+
+    if (ch == ' ' || ch == 'n' || ch == 'N') {
+        game_next_turn(game, map);
+        SetBottomMessage("Nouveau tour : ressources collectees | PMs restaures", 30);
+    }
 
     switch (currentState) {
 
@@ -35,6 +41,43 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case 't':
             case 'T':
                 currentState = STATE_TECH;
+                break;
+
+            case 'a':
+            case 'A':
+                AdminModeToggle();
+                SetBottomMessage(AdminModeIsEnabled() ? "Admin: ON" : "Admin: OFF", 30);
+                break;
+
+            case 'g':
+            case 'G':
+                if (AdminModeIsEnabled()) {
+                    AdminModeGiveGold(game, 100);
+                    SetBottomMessage("Admin: +100 or", 20);
+                }
+                break;
+
+            case 's':
+            case 'S':
+                if (AdminModeIsEnabled()) {
+                    AdminModeGiveScience(game, 100);
+                    SetBottomMessage("Admin: +100 science", 20);
+                }
+                break;
+
+            case 'p':
+            case 'P':
+                if (AdminModeIsEnabled()) {
+                    AdminModeTeleport(map, CurseurX, CurseurY);
+                    SetBottomMessage("Admin: Teleportation execute", 20);
+                }
+                break;
+
+            case 'i':
+            case 'I':
+                if (AdminModeIsEnabled()) {
+                    AdminModeInspectTile(map, game, *CurseurX, *CurseurY);
+                }
                 break;
 
             case '\n':
@@ -64,13 +107,6 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 CameraCenter(*CurseurX, *CurseurY);
                 break;
             
-            case ' ':
-            case 'n':
-            case 'N':
-                game_next_turn(game, map);
-                SetBottomMessage("Nouveau tour : ressources collectees | PMs restaures", 30);
-                break;
-
             case 'q':
             case 'Q':
                 return 1;
@@ -166,6 +202,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_RIGHT:
+
                 if (*CurseurX < Largeur - 1) {
                     int nextX = *CurseurX + 1;
                     int nextY = *CurseurY;

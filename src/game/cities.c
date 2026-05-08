@@ -331,8 +331,11 @@ void city_update_population(Game* game, Map* map, Ville* city) {
         city->population++;
         city->food_total = 0;
     }
-    else if (city->food_total <= 0) {
-        if (city->population > 1) city->population--;
+    else if (city->food_total < 0) {
+        if (city->population > 1){
+            city->population--;
+            city->food_total = 0;
+        }
         else city_destroy(game, map, city); // La ville est détruite si la population tombe à 0
     }
 }
@@ -470,8 +473,8 @@ void city_update_all_defenses(Game* game) {
 
 void city_update_health(Ville* city) {
     if (city == NULL) return; // La ville n'existe pas
-    if (city->hp > city->defense) city->hp = city->defense;
     if (!city->is_attacked) city->hp += city->defense / 2;
+    if (city->hp > city->defense) city->hp = city->defense;
     else city->is_attacked = false;
 }
 
@@ -533,4 +536,18 @@ int cities_no_production(Game* game) {
         game->status = 2; // Défaite si le joueur n'a plus de production pendant 5 tours consécutifs
     }
     return 1; // Aucune ville n'a de production
+}
+
+void city_update_production(Game* game, Map* map, Ville* city) {
+    if (city == NULL) return; // La ville n'existe pas
+    city->production += city->production_tour;
+    city_complete_project(game, map, city);
+}
+
+void city_update_all_productions(Game* game, Map* map) {
+    if(game == NULL) return;
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* city = *(Ville**)l->data;
+        city_update_production(game, map, city);
+    }
 }

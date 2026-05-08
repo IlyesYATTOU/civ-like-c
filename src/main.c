@@ -13,6 +13,28 @@
 #include "game/cities.h"
 #include "game/unit.h"
 
+static void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
+    if (map != NULL && game != NULL) {
+        for (List* l = game->units; l != NULL; ) {
+            List* next = l->next;
+            Unit* unit = *(Unit**)l->data;
+            free_unit(unit, map, game);
+            l = next;
+        }
+
+        for (List* l = game->villes; l != NULL; ) {
+            List* next = l->next;
+            Ville* city = *(Ville**)l->data;
+            city_destroy(game, map, city);
+            l = next;
+        }
+    }
+
+    if (tech_root != NULL) {
+        free_from_root(tech_root);
+    }
+}
+
 
 void render_frame(Map *map, int x, int y, Game* game) {
     DrawTopUi(game);
@@ -52,6 +74,14 @@ void render_frame(Map *map, int x, int y, Game* game) {
         if (currentState == STATE_CITY_MENU) {
             wnoutrefresh(city_win);
         }
+
+
+        if (currentState == STATE_MOVE && selectedUnitX >= 0 && selectedUnitY >= 0) {
+            DrawMoveOverlay(selectedUnitX,selectedUnitY,x,y,map);
+            HighlightAccessibleCases(map, selectedUnitX, selectedUnitY, map->cases[selectedUnitY][selectedUnitX].unit->pm);
+            draw_cursor(x, y, map->cases[y][x].TypeDeTerrain, t_above, has_above_hex, map);
+            }
+    wnoutrefresh(map_win);
     }
 
     wnoutrefresh(top_ui);
@@ -112,13 +142,11 @@ int main() {
     init_ncurses();
     ComputeLayout();
     InitUI();
-    init_tech_tree();
+    Tech* tech_root = init_tech_tree();
 
     Map map;
     generate_map(&map, 32);
     setup_initial_state(&map, &game);
-    
-    game.science_totale = 500; // Pour le showcase de l'arbre tech
 
 
 
@@ -132,9 +160,6 @@ int main() {
 
     
     game.science_totale = 500;
-    map.cases[y][x].ville->production = 100;
-    map.cases[y][x].ville->population = 10;
-    map.cases[y][x].ville->food_tour = 10;
     city_add_project(map.cases[y][x].ville, Projet_Grenier);
     city_complete_project(&game, &map, map.cases[y][x].ville);
     city_add_project(map.cases[y][x].ville, Projet_Atelier);
@@ -146,7 +171,7 @@ int main() {
     
     CameraCenter(x, y);
 
-    timeout(50);
+    timeout(1);// 1ms de timeout pour getch, pour permettre un rafraichissement régulier même sans input
 
     while (1) {
         int ch = getch();
@@ -168,6 +193,7 @@ int main() {
         render_frame(&map, x, y, &game);
     }
 
+    cleanup_game_state(&map, &game, tech_root);
     end_ncurses();
     return 0;
 }
