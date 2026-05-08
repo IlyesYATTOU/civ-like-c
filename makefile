@@ -87,7 +87,6 @@ req:
 	sudo ln -sf $(INSTALL_DIR)/snow.h $(LINK_DIR)/snow.h
 	@echo "Snow a été installé avec succès !"
 
-# --- Cible de désinstallation ---
 uninstall:
 	@echo "Suppression de Snow..."
 	sudo rm -rf $(INSTALL_DIR)

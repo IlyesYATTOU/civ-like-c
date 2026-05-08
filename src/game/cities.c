@@ -453,8 +453,8 @@ void city_update_all_defenses(Game* game) {
 
 void city_update_health(Ville* city) {
     if (city == NULL) return; // La ville n'existe pas
-    if (city->hp > city->defense) city->hp = city->defense;
     if (!city->is_attacked) city->hp += city->defense / 2;
+    if (city->hp > city->defense) city->hp = city->defense;
     else city->is_attacked = false;
 }
 
