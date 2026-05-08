@@ -139,8 +139,6 @@ int main() {
     Map map;
     generate_map(&map, 32);
     setup_initial_state(&map, &game);
-    
-    game.science_totale = 500; // Pour le showcase de l'arbre tech
 
 
 
@@ -154,9 +152,6 @@ int main() {
 
     
     game.science_totale = 500;
-    map.cases[y][x].ville->production = 100;
-    map.cases[y][x].ville->population = 10;
-    map.cases[y][x].ville->food_tour = 10;
     city_add_project(map.cases[y][x].ville, Projet_Grenier);
     city_complete_project(&game, &map, map.cases[y][x].ville);
     city_add_project(map.cases[y][x].ville, Projet_Atelier);

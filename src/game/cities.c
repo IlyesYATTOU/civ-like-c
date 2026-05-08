@@ -331,7 +331,7 @@ void city_update_population(Game* game, Map* map, Ville* city) {
         city->population++;
         city->food_total = 0;
     }
-    else if (city->food_total <= 0) {
+    else if (city->food_total < 0) {
         if (city->population > 1) city->population--;
         else city_destroy(game, map, city); // La ville est détruite si la population tombe à 0
     }

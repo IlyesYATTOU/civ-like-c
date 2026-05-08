@@ -165,14 +165,63 @@ void AdminModeInspectTile(Map* map, Game* game, int x, int y) {
 
 
 /** 
- * @brief Téléporte la caméra vers une position donnée
- * @param x Coordonnée x de la position de téléportation
- * @param y Coordonnée y de la position de téléportation
+ * @brief Ouvre un menu de téléportation pour entrer les coordonnées de destination
+ * @param map Pointeur vers la carte du jeu
+ * @param CurseurX Pointeur vers la coordonnée x du curseur
+ * @param CurseurY Pointeur vers la coordonnée y du curseur
  */
-void AdminModeTeleport(int x, int y) {
-    if (!admin_mode_enabled) return;
-    if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return;
+void AdminModeTeleport(Map* map, int* CurseurX, int* CurseurY) {
+    if (!admin_mode_enabled || map == NULL || CurseurX == NULL || CurseurY == NULL) return;
 
-    CameraCenter(x, y);
-    
+    int win_h = 10;
+    int win_w = 60;
+    if (win_h > LINES - 2) win_h = LINES - 2;
+    if (win_w > COLS - 2) win_w = COLS - 2;
+    if (win_h < 8 || win_w < 40) return;
+
+    int start_y = (LINES - win_h) / 2;
+    int start_x = (COLS - win_w) / 2;
+    WINDOW* tp_win = newwin(win_h, win_w, start_y, start_x);
+    if (tp_win == NULL) return;
+
+    werase(tp_win);
+    box(tp_win, 0, 0);
+
+    mvwprintw(tp_win, 1, 2, "ADMIN TELEPORT");
+    mvwprintw(tp_win, 2, 2, "Position actuelle: (%d, %d)", *CurseurX, *CurseurY);
+    mvwprintw(tp_win, 4, 2, "Entrez les coordonnees de destination:");
+
+    echo();
+    curs_set(1);
+
+    int new_x = 0, new_y = 0;
+    mvwprintw(tp_win, 5, 2, "X (0-%d): ", Largeur - 1);
+    wrefresh(tp_win);
+    wscanw(tp_win, "%d", &new_x);
+
+    mvwprintw(tp_win, 6, 2, "Y (0-%d): ", Hauteur - 1);
+    wrefresh(tp_win);
+    wscanw(tp_win, "%d", &new_y);
+
+    noecho();
+    curs_set(0);
+
+    if (new_x >= 0 && new_x < Largeur && new_y >= 0 && new_y < Hauteur) {
+        Unit* unit = map->cases[*CurseurY][*CurseurX].unit;
+        if (unit != NULL) {
+            map->cases[*CurseurY][*CurseurX].unit = NULL;
+            unit->x = new_x;
+            unit->y = new_y;
+            map->cases[new_y][new_x].unit = unit;
+        }
+        *CurseurX = new_x;
+        *CurseurY = new_y;
+        CameraCenter(new_x, new_y);
+        mvwprintw(tp_win, win_h - 2, 2, "Teleportation OK!");
+    } else {
+        mvwprintw(tp_win, win_h - 2, 2, "Coordonnees invalides!");
+    }
+    wrefresh(tp_win);
+    wgetch(tp_win);
+    delwin(tp_win);
 }
