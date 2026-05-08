@@ -292,3 +292,17 @@ void PrintMapChemin(Map* map) {
         printf("\n");
     }
 }
+
+void MoveUnitToCase(Game* game, Map* map, Unit* unit, int x, int y)
+{
+    map->cases[y][x].unit = unit;
+    map->cases[unit->y][unit->x].unit = NULL;
+    unit->x = x;
+    unit->y = y;
+    if (map->cases[y][x].camp != NULL)
+    {
+        destroy_camp(x, y, map, game);
+    }
+}
+
+

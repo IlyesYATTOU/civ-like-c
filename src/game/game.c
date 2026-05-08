@@ -190,3 +190,22 @@ void game_next_turn(Game* game, Map* map) {
 //        game->units[i].points = game->units[i].max_points;
 //    }
 //}
+
+void create_camp(int x, int y, Map* map, Game* game)
+{
+    Camp* camp = malloc(sizeof(Camp));
+    camp->x = x;
+    camp->y = y;
+    map->cases[y][x].camp = camp;
+    game->nb_camp_en_vie++;
+}
+
+
+void destroy_camp(int x, int y, Map* map, Game* game)
+{
+    free(map->cases[y][x].camp);
+    game->nb_camp_rase ++;
+    game->or_total+= 5*game->nb_camp_rase;
+    game->nb_camp_en_vie = game->nb_camp_en_vie-1;
+}
+

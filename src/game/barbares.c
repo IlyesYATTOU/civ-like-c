@@ -129,24 +129,6 @@ void initialise_barbares(Map* map, int N, Game* game)
     game ->nb_camp_rase = 0;
 }   
 
-void create_camp(int x, int y, Map* map, Game* game)
-{
-    Camp* camp = malloc(sizeof(Camp));
-    camp->x = x;
-    camp->y = y;
-    map->cases[y][x].camp = camp;
-    game->nb_camp_en_vie++;
-}
-
-
-void destroy_camp(int x, int y, Map* map, Game* game)
-{
-    free(map->cases[y][x].camp);
-    game->nb_camp_rase ++;
-    game->or_total+= 5*game->nb_camp_rase;
-    game->nb_camp_en_vie = game->nb_camp_en_vie-1;
-}
-
 void dirige_barbare(int x_barbare, int y_barbare, Map* map, Game* game)
 {
     (void)(x_barbare);

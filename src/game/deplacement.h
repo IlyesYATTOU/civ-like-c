@@ -12,7 +12,7 @@ typedef struct Noeux { //Noeud pour A* qui contient les coordonnées, les coûts
     int g, h, f;
     struct Noeux* parent;
 } Noeux;
-
+    
 extern Noeux Nodes[Hauteur][Largeur];
 extern Noeux* OpenList[Hauteur * Largeur];
 extern int OpenListCompteur;
@@ -47,5 +47,7 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMm
 int ReturnChemin(Noeux* goal, Point path[]); // Remplit le tableau path avec les coordonnées du chemin trouvé, retourne le nombre de points dans le chemin
 void PrintMapChemin(Map* map);
 void AfficherChemin(Noeux* noeux);
+
+void MoveUnitToCase(Map* map, Unit* unit, int x, int y);
 
 #endif
