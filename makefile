@@ -15,6 +15,7 @@ SRC = src/main.c \
 	src/game/client/render/terrain.c \
 	src/game/client/render/hex.c \
 	src/game/client/render/map.c \
+	src/game/client/render/adminmode.c \
 	src/game/client/render/ui.c \
       src/game/client/input.c \
       src/game/client/ncurses_init.c \

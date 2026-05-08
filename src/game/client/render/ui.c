@@ -6,6 +6,7 @@
 #include "../../unit.h"
 #include "../gamestate.h"
 #include "../../deplacement.h"
+#include "adminmode.h"
 
 #define TECH_BOX_W 26
 #define TECH_BOX_H 5
@@ -76,6 +77,12 @@ void DrawTopUi(Game* game) { // Dessine une interface utilisateur en haut de l'�
     wattron(top_ui, COLOR_PAIR(COLOR_PAIR_DESERT)); // Utilise la couleur définie pour les unités (modifiable)
     mvwprintw(top_ui, y, x + 9 + 12, "Or: %d", game->or_total);
     wattroff(top_ui, COLOR_PAIR(COLOR_PAIR_DESERT));
+
+    if (AdminModeIsEnabled()) {
+        wattron(top_ui, A_BOLD);
+        mvwprintw(top_ui, y, 2, "ADMIN");
+        wattroff(top_ui, A_BOLD);
+    }
     
 }   
 
@@ -90,9 +97,15 @@ void DrawBottomUi() {
     } 
     else {
         if (currentState == STATE_MAP) {
-            mvwprintw(bottom_ui, 1,
-                COLS/2 - strlen("Fleches: Deplacer | T: Arbre tech | Espace: Fin du tour")/2,
-                "Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour");
+            if (AdminModeIsEnabled()) {
+                mvwprintw(bottom_ui, 1,
+                    COLS/2 - strlen("Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin | G: +Or | S: +Science | I: Inspect")/2,
+                    "Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin | G: +Or | S: +Science | I: Inspect");
+            } else {
+                mvwprintw(bottom_ui, 1,
+                    COLS/2 - strlen("Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin")/2,
+                    "Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin");
+            }
         }
         else if (currentState == STATE_UNIT_MENU) {
             mvwprintw(bottom_ui, 1,
@@ -185,9 +198,9 @@ void DrawCityUi(int x, int y, Map* map) {
 
     mvwprintw(city_win, 2, 1, "Stats :");
     mvwprintw(city_win, 3, 1, "Population: %d", v->population);
-    mvwprintw(city_win, 4, 1, "Nourriture: %d", v->food_tour);
-    mvwprintw(city_win, 5, 1, "Production: %d", v->production_tour);
-    mvwprintw(city_win, 6, 1, "Science: %d", v->science_tour);
+    mvwprintw(city_win, 4, 1, "Nourriture: %d", v->food_total);
+    mvwprintw(city_win, 5, 1, "Production: %d", v->production); //produciton est la production totale de la ville
+    mvwprintw(city_win, 6, 1, "Science produite: %d", v->science_tour);
 
     for (int i = 0; i < MAP_WIDTH/2 - 2; i++) {
         mvwaddch(city_win, 7, i + 1, ACS_HLINE);

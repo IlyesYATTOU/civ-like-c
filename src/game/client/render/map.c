@@ -1,6 +1,7 @@
 #include <ncurses.h>
 #include "../render.h"
 #include "camera.h"
+#include "adminmode.h"
 
 void DrawHexCoords(int sx, int sy, int x, int y) {
     char buf[16];
@@ -44,6 +45,9 @@ void DrawMap(Map* map) {
 
             int style = terrain_style(map->cases[y][x].TypeDeTerrain);
             DrawHex(sx, sy, style, map->cases[y][x].TypeDeTerrain, 0, Plaine, false, map, x, y);
+            if (AdminModeIsEnabled()) {
+                DrawHexCoords(sx, sy, x, y);
+            }
             }
         } 
     }
@@ -57,5 +61,8 @@ void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above, Map* 
 
     int style = terrain_style(t); 
     DrawHex(screen_x, screen_y, style, t, COLOR_PAIR(COLOR_PAIR_CURSOR), t_above, has_above, map, x, y);
+    if (AdminModeIsEnabled()) {
+        DrawHexCoords(screen_x, screen_y, x, y);
+    }
 }
 

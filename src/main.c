@@ -13,6 +13,28 @@
 #include "game/cities.h"
 #include "game/unit.h"
 
+static void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
+    if (map != NULL && game != NULL) {
+        for (List* l = game->units; l != NULL; ) {
+            List* next = l->next;
+            Unit* unit = *(Unit**)l->data;
+            free_unit(unit, map, game);
+            l = next;
+        }
+
+        for (List* l = game->villes; l != NULL; ) {
+            List* next = l->next;
+            Ville* city = *(Ville**)l->data;
+            city_destroy(game, map, city);
+            l = next;
+        }
+    }
+
+    if (tech_root != NULL) {
+        free_from_root(tech_root);
+    }
+}
+
 
 void render_frame(Map *map, int x, int y, Game* game) {
     DrawTopUi(game);
@@ -112,7 +134,7 @@ int main() {
     init_ncurses();
     ComputeLayout();
     InitUI();
-    init_tech_tree();
+    Tech* tech_root = init_tech_tree();
 
     Map map;
     generate_map(&map, 32);
@@ -168,6 +190,7 @@ int main() {
         render_frame(&map, x, y, &game);
     }
 
+    cleanup_game_state(&map, &game, tech_root);
     end_ncurses();
     return 0;
 }
