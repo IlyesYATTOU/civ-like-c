@@ -65,4 +65,3 @@ void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above, Map* 
         DrawHexCoords(screen_x, screen_y, x, y);
     }
 }
-
