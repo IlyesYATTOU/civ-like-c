@@ -166,4 +166,9 @@ void half_production(Game* game);
 
 int cities_no_production(Game* game);
 
+void city_update_production(Game* game, Map* map, Ville* city);
+void city_update_all_productions(Game* game, Map* map);
+
+
+
 #endif // CITIES_H
