@@ -7,7 +7,7 @@ int is_city_around(Map* map, int x, int y, int rayon)
     {
         return 0;
     }
-    if (map->cases[x][y].ville != NULL)
+    if (map->cases[y][x].ville != NULL)
     {
         return 1;
     }
@@ -37,14 +37,14 @@ int is_city_around(Map* map, int x, int y, int rayon)
 
 int is_free(Map* map, int x, int y)
 {
-    if (map->cases[x][y].TypeDeTerrain == Eau)
+    if (map->cases[y][x].TypeDeTerrain == Eau)
     {
         return 0;
     }
     else
     {
 
-        if (is_city_around(map, x, y, 3) == 1 || map->cases[x][y].unit != NULL || map->cases[x][y].camp != NULL)
+        if (is_city_around(map, x, y, 3) == 1 || map->cases[y][x].unit != NULL || map->cases[y][x].camp != NULL)
         {
             return 0;
         }
@@ -64,11 +64,11 @@ int** get_all_free_case(Map* map)
     {
         for (int j = 0; j<Largeur; j++)
         {
-            if (is_free(map, i, j))
+            if (is_free(map, j, i))
             {
                 result[k] = malloc(2*sizeof(int));
-                result[k][0] = i;
-                result[k][1] = j;
+                result[k][0] = j;
+                result[k][1] = i;
                 k++;
             }
             
@@ -134,14 +134,14 @@ void create_camp(int x, int y, Map* map, Game* game)
     Camp* camp = malloc(sizeof(Camp));
     camp->x = x;
     camp->y = y;
-    map->cases[x][y].camp = camp;
+    map->cases[y][x].camp = camp;
     game->nb_camp_en_vie++;
 }
 
 
 void destroy_camp(int x, int y, Map* map, Game* game)
 {
-    free(map->cases[x][y].camp);
+    free(map->cases[y][x].camp);
     game->nb_camp_rase ++;
     game->or_total+= 5*game->nb_camp_rase;
     game->nb_camp_en_vie = game->nb_camp_en_vie-1;
@@ -166,10 +166,10 @@ int max(int a, int b)
 
 void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
 {
-    Unit* attaquant = map->cases[x_attaquant][y_attaquant].unit;
-    if (map->cases[x_defendant][y_defendant].unit != NULL)
+    Unit* attaquant = map->cases[y_attaquant][x_attaquant].unit;
+    if (map->cases[y_defendant][x_defendant].unit != NULL)
     {
-        Unit* defendant = map->cases[x_defendant][y_defendant].unit;
+        Unit* defendant = map->cases[y_defendant][x_defendant].unit;
         defendant->hp -= max(1, attaquant->attack - defendant->defense);
         attaquant->hp -= max(0, defendant->attack - attaquant->defense);
         if (attaquant->hp <=0)
@@ -181,9 +181,9 @@ void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendan
             free_unit(defendant, map, game);
         }
     }
-    else if (map->cases[x_defendant][y_defendant].ville != NULL)
+    else if (map->cases[y_defendant][x_defendant].ville != NULL)
     {
-        Ville* defendant = map->cases[x_defendant][y_defendant].ville;
+        Ville* defendant = map->cases[y_defendant][x_defendant].ville;
         defendant->hp -= max(1, attaquant->attack - defendant->defense);
         attaquant->hp -= max(0, defendant->defense - attaquant->defense);
         if (attaquant->hp <=0)
@@ -216,11 +216,11 @@ void tour_barbares(Map* map, int N, Game* game)
     {
         for (int x = 0; x<Largeur; x++)
         {
-            if (map->cases[x][y].camp != NULL)
+            if (map->cases[y][x].camp != NULL)
             {
                 if (game->nb_barbares_en_vie < 3*N)
                 {
-                    create_barbare(map->cases[x][y].camp, map, game);
+                    create_barbare(map->cases[y][x].camp, map, game);
                 }
             }
         }
@@ -233,6 +233,6 @@ void tour_barbares(Map* map, int N, Game* game)
 
 void create_barbare(Camp* camp, Map* map, Game* game)
 {
-    unit_create(UNIT_GUERRIER, camp->x, camp->y, map, game);
-    map->cases[camp->x][camp->y].unit->ally = 0;
+    unit_create(GUERRIER, camp->x, camp->y, map, game);
+    map->cases[camp->y][camp->x].unit->ally = 0;
 }
