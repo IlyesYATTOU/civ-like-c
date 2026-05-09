@@ -81,9 +81,16 @@ void render_frame(Map *map, int x, int y, Game* game) {
             HighlightAccessibleCases(map, selectedUnitX, selectedUnitY, map->cases[selectedUnitY][selectedUnitX].unit->pm);
             draw_cursor(x, y, map->cases[y][x].TypeDeTerrain, t_above, has_above_hex, map);
             }
-    wnoutrefresh(map_win);
+        wnoutrefresh(map_win);
     }
-
+    if (currentState == STATE_CREATEUNIT_MENU) {
+        DrawUnitCreationMenu();
+        wnoutrefresh(createunit_win);
+    }
+    if (currentState == STATE_BUILDING_MENU) {
+        DrawBuildingMenu();
+        wnoutrefresh(createunit_win);
+    }
     wnoutrefresh(top_ui);
     wnoutrefresh(right_ui);
     wnoutrefresh(bottom_ui);

@@ -7,6 +7,7 @@
 #include "../gamestate.h"
 #include "../../deplacement.h"
 #include "adminmode.h"
+#include "../../building.h"
 
 #define TECH_BOX_W 26
 #define TECH_BOX_H 5
@@ -20,6 +21,7 @@ WINDOW *map_win = NULL;
 WINDOW *unit_win = NULL;
 WINDOW *tech_tree = NULL;
 WINDOW *city_win = NULL;
+WINDOW *createunit_win = NULL;
 
 char bottom_msg[512] = "";
 int bottom_msg_timer = 0;
@@ -38,7 +40,8 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
     if (unit_win) delwin(unit_win);
     if (tech_tree) delwin(tech_tree);
     if (city_win) delwin(city_win);
-    
+    if (createunit_win) delwin(createunit_win);
+
     top_ui = newwin(UI_HEIGHT, COLS, 0, 0); // newwin cree une fenetre avec comme parametres la hauteur, la largeur, la position y et la position x de la fenetre
 
 
@@ -48,6 +51,14 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
 
     unit_win = newwin(10, 15, 0, 0); //Initalise la fenêtre de l'unité  
     city_win = newwin(MAP_HEIGHT, MAP_WIDTH/2, UI_HEIGHT, MAP_WIDTH/2); // Initialise la fenêtre de la ville
+
+    int create_h = 28; // augmenté pour accueillir les ASCII art plus grands
+    int create_w = 100; // largeur augmentée
+    if (create_h > LINES - 2) create_h = LINES - 2;
+    if (create_w > COLS - 2) create_w = COLS - 2;
+    int create_y = (LINES - create_h) / 2;
+    int create_x = (COLS - create_w) / 2;
+    createunit_win = newwin(create_h, create_w, create_y, create_x); // Initialise la fenêtre de création d'unité
 
     int TechHeight = 0.80*LINES;
     int TechWidth = COLS;
@@ -112,6 +123,16 @@ void DrawBottomUi() {
             mvwprintw(bottom_ui, 1,
                 COLS/2 - strlen("Enter : Selectionner | Echap : Annuler")/2,
                 "Enter : Selectionner | Echap : Annuler");
+        }
+        else if (currentState == STATE_CREATEUNIT_MENU) {
+            mvwprintw(bottom_ui, 1,
+                COLS/2 - strlen("Gauche/Droite : Confirmer ou annuler | Haut/Bas : changer d'unite | Enter : valider")/2,
+                "Gauche/Droite : Confirmer ou annuler | Haut/Bas : changer d'unite | Enter : valider");
+        }
+        else if (currentState == STATE_BUILDING_MENU) {
+            mvwprintw(bottom_ui, 1,
+                COLS/2 - strlen("Gauche/Droite : Confirmer ou annuler | Haut/Bas : changer de batiment | Enter : valider")/2,
+                "Gauche/Droite : Confirmer ou annuler | Haut/Bas : changer de batiment | Enter : valider");
         }
         else if (currentState == STATE_TECH) {
             mvwprintw(bottom_ui, 1,
@@ -274,6 +295,15 @@ void DrawCityUi(int x, int y, Map* map) {
     } else {
         mvwprintw(city_win, 16, 2, "Aucun projet en cours");
     }
+
+
+    mvwprintw(city_win, MAP_HEIGHT-4, 1, "Actions :");
+    if (CityMenuSelection == 0) wattron(city_win, A_REVERSE);
+    mvwprintw(city_win, MAP_HEIGHT-3, 2, "Produire une unite");
+    wattroff(city_win, A_REVERSE);
+    if (CityMenuSelection == 1) wattron(city_win, A_REVERSE);
+    mvwprintw(city_win, MAP_HEIGHT-2, 2, "Construire un batiment");
+    wattroff(city_win, A_REVERSE);
 }
 
 void DrawCityOutline(Map* map) {
@@ -495,6 +525,155 @@ int ConfirmMenu(WINDOW* win, const char* message) {
 }
 
 
+static void DrawUnitAsciiArt(WINDOW* win, int start_y, int start_x, int unit_type) {
+    (void)start_x;
+    static const char* colon_art[] = {
+        "=======*+==============++++============",
+        "+======+*#%%%#%%%#+==========----======",
+        "========+*%%##*%%#*#%@@*#@%*++=--------",
+        "--------+=*%%%%######*#%@@@@%=----=====",
+        "--------===%@%%%*%**##%@@%%%#=-====-==+",
+        "---------+=#%@%%*==+**#%%@@%%#=---==+**",
+        "---------==#%#=+%#+=+#%*=#%%%#------+**",
+        "----------+%%%###**#%%%%%#*+*#+----=+**",
+        "-:----::::++--------:----:::::-=+++++**",
+        "-::::::-::==:::::::::::::::::-=+++*****",
+        "-:::::---:-*-::::::::::-----=++++++++++",
+        "=--::::::::+#-:::=##+-:-----====+======",
+        "=+=-:::::::-*#+-:+@@#-:::::::---:::--==",
+        "===--:::::::+:+*++*#-::::::::::::::--==",
+        "=++====--:::=-:-*####*-::::::::::::::::",
+        "+++==---:::::+::+#####+:....:::......:.",
+        "++=====---:::+::=####=++:.............."
+    };
+    static const char* warrior_art[] = {
+"...........;:;............",
+"...........;:::;..........",
+"..........;;.;::::........",
+"........;;;;;;.;::::......",
+"........;++;;;x.:;;:;;:;..",
+".......;;x++++;...:;;+x;..",
+"..;;;;;;;+++xx+;;:;;+x+;+;",
+";;xxx;;+;xx+++;++;;;;xXx:;",
+"x;;;;;:.;;x;;;+;;;+++;;...",
+";;:.:;+.;+;;;;;..;x;;.....",
+".;;;.:+;;+x;++++..........",
+"..;+;:++;;;;;;;++.........",
+"...;;++;+++;;+;;+.........",
+"......;;;+x.;+;;;;........",
+"......+;;;:..;;;+.........",
+"......;;;+...;+;;.........",
+"......x+;;...:;++:........",
+"....;;;+;.....;+;;;......."
+
+    };
+
+    const char** art = (unit_type == 0) ? colon_art : warrior_art;
+    int lines = (unit_type == 0) ? (int)(sizeof(colon_art)/sizeof(colon_art[0])) : (int)(sizeof(warrior_art)/sizeof(warrior_art[0]));
+    int width = 0;
+
+    for (int i = 0; i < lines; i++) {
+        int len = (int)strlen(art[i]);
+        if (len > width) width = len;
+    }
+
+    int winw = getmaxx(win);
+    int x0 = (winw - width) / 2;
+    if (x0 < 1) x0 = 1;
+
+    for (int i = 0; i < lines; i++) {
+        int line_len = (int)strlen(art[i]);
+        int x = x0 + (width - line_len) / 2;
+        if (x < 1) x = 1;
+        mvwprintw(win, start_y + i, x, "%s", art[i]);
+    }
+}
+
+
+
+
+
+void DrawUnitCreationMenu() {
+    if (createunit_win == NULL) return;
+
+    werase(createunit_win);
+    box(createunit_win, 0, 0);
+
+    int w = getmaxx(createunit_win);
+    mvwprintw(createunit_win, 1, (w - (int)strlen("Creation d'unite")) / 2, "%s", "Creation d'unite");
+
+    int preview_type = UnitCreationMenuSelection;
+    const char* unit_name = (preview_type == COLON) ? "Colon" : "Guerrier";
+    int unit_cost = unit_table[preview_type].cost;
+    char info_line[128];
+    snprintf(info_line, sizeof(info_line), "%s  |  Cout: %d or", unit_name, unit_cost);
+    /* réduire l'espace: afficher l'info juste sous le titre */
+    mvwprintw(createunit_win, 2, (w - (int)strlen(info_line)) / 2, "%s", info_line);
+
+    /* démarrer l'ASCII art un cran plus haut pour gagner de l'espace */
+    DrawUnitAsciiArt(createunit_win, 4, 0, preview_type);
+
+    int button_y = getmaxy(createunit_win) - 3;
+    int confirm_x = w / 2 - 18;
+    int cancel_x = w / 2 + 6;
+
+    if (CreateUnitConfirmSelection == 0) wattron(createunit_win, A_REVERSE);
+    mvwprintw(createunit_win, button_y, confirm_x, "Confirmer");
+    wattroff(createunit_win, A_REVERSE);
+
+    if (CreateUnitConfirmSelection == 1) wattron(createunit_win, A_REVERSE);
+    mvwprintw(createunit_win, button_y, cancel_x, "Annuler");
+    wattroff(createunit_win, A_REVERSE);
+}
+
+
+
+
+
+void DrawBuildingMenu() {
+    if (createunit_win == NULL) return;
+
+    werase(createunit_win);
+    box(createunit_win, 0, 0);
+
+    int w = getmaxx(createunit_win);
+    int h = getmaxy(createunit_win);
+    
+    mvwprintw(createunit_win, 1, (w - (int)strlen("Construction de batiment")) / 2, "%s", "Construction de batiment");
+
+    int buildings[6] = {BUILDING_CASERNE, BUILDING_GRENIER, BUILDING_ATELIER, BUILDING_BIBLI, BUILDING_MARCHE, BUILDING_MURAILLE};
+    int start_y = 3;
+    int item_height = 2;
+
+    for (int i = 0; i < 6; i++) {
+        BuildingDef *b = &building_table[buildings[i]];
+        int y = start_y + (i * item_height);
+
+        if (BuildingMenuSelection == i) {
+            wattron(createunit_win, A_REVERSE);
+        }
+        
+        char building_info[128];
+        snprintf(building_info, sizeof(building_info), "%s (Cout: %d or | Entretien: %d)", b->name, b->cost, b->entretien);
+        mvwprintw(createunit_win, y, (w - (int)strlen(building_info)) / 2, "%s", building_info);
+        
+        if (BuildingMenuSelection == i) {
+            wattroff(createunit_win, A_REVERSE);
+        }
+    }
+
+    int button_y = h - 3;
+    int confirm_x = w / 2 - 18;
+    int cancel_x = w / 2 + 6;
+
+    if (BuildingConfirmSelection == 0) wattron(createunit_win, A_REVERSE);
+    mvwprintw(createunit_win, button_y, confirm_x, "Confirmer");
+    wattroff(createunit_win, A_REVERSE);
+
+    if (BuildingConfirmSelection == 1) wattron(createunit_win, A_REVERSE);
+    mvwprintw(createunit_win, button_y, cancel_x, "Annuler");
+    wattroff(createunit_win, A_REVERSE);
+}
 
 
 

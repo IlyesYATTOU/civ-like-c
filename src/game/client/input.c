@@ -9,7 +9,10 @@
 #include "../game.h"
 #include <string.h>
 #include "render/deplacement.h"
+#include "../unit.h"
 #include "render/adminmode.h"
+#include "../building.h"
+#include "../cities.h"
 
 int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
@@ -19,10 +22,9 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
     }
 
     switch (currentState) {
-
+    
     case STATE_MAP:
         switch (ch) {
-
             case KEY_LEFT:
                 if (*CurseurX > 0) (*CurseurX)--;
                 break;
@@ -37,10 +39,6 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
             case KEY_DOWN:
                 if (*CurseurY < Hauteur - 1) (*CurseurY)++;
-                break;
-            case 't':
-            case 'T':
-                currentState = STATE_TECH;
                 break;
 
             case 'a':
@@ -82,13 +80,12 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
             case '\n':
             case KEY_ENTER:
-            
-                if (map->cases[*CurseurY][*CurseurX].unit != NULL || map->cases[*CurseurY][*CurseurX].ville != NULL) {
+                if (map->cases[*CurseurY][*CurseurX].unit != NULL) {
                     currentState = STATE_UNIT_MENU;
                     UnitMenuSelection = 0;
                     selectedUnitX = *CurseurX;
                     selectedUnitY = *CurseurY;
-                    
+
                     while (HEX_W <= 4) {
                         AdjustHexZoom(1);
                     }
@@ -101,12 +98,13 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 AdjustHexZoom(1);
                 CameraCenter(*CurseurX, *CurseurY);
                 break;
+
             case '-':
             case '_':
                 AdjustHexZoom(-1);
                 CameraCenter(*CurseurX, *CurseurY);
                 break;
-            
+
             case 'q':
             case 'Q':
                 return 1;
@@ -115,6 +113,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case 'v':
                 if (map->cases[*CurseurY][*CurseurX].ville != NULL) {
                     currentState = STATE_CITY_MENU;
+                    CityMenuSelection = 0;
                     selectedCityX = *CurseurX;
                     selectedCityY = *CurseurY;
                     if (HEX_W <= 4) {
@@ -122,6 +121,11 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                     }
                     CameraCenter(*CurseurX, *CurseurY);
                 }
+                break;
+
+            case 't':
+            case 'T':
+                currentState = STATE_TECH;
                 break;
         }
         break;
@@ -135,6 +139,29 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 selectedCityY = -1;
                 break;
 
+            case KEY_DOWN:
+                CityMenuSelection++;
+                if (CityMenuSelection > 1) CityMenuSelection = 1;
+                break;
+            case KEY_UP:
+                CityMenuSelection--;
+                if (CityMenuSelection < 0) CityMenuSelection = 0;
+                break;
+
+            case '\n':
+            case KEY_ENTER:
+                if (CityMenuSelection == 0) { // on veut produire une unité
+                    currentState = STATE_CREATEUNIT_MENU;
+                    UnitCreationMenuSelection = 0;
+                    CreateUnitConfirmSelection = 0;
+                }
+                if (CityMenuSelection == 1) { // on veut construire un bâtiment
+                    currentState = STATE_BUILDING_MENU;
+                    BuildingMenuSelection = 0;
+                    BuildingConfirmSelection = 0;
+                }
+                break;
+
             case 'v':
             case 'V':
                 if (map->cases[*CurseurY][*CurseurX].ville != NULL) {
@@ -149,6 +176,92 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
         }
         break;
 
+    case STATE_CREATEUNIT_MENU:
+        switch(ch) {
+            case 27: //echap
+                currentState = STATE_CITY_MENU;
+                break;
+            
+            case KEY_LEFT:
+                if (UnitCreationMenuSelection > 0) UnitCreationMenuSelection--;
+                break;
+            case KEY_RIGHT:
+                if (UnitCreationMenuSelection < NB_UNIT_TYPES - 1) UnitCreationMenuSelection++;
+                break;
+            case KEY_UP:
+                CreateUnitConfirmSelection = 0;
+                break;
+            case KEY_DOWN:
+                CreateUnitConfirmSelection = 1;
+                break;
+            case '\n':
+            case KEY_ENTER:
+                if (CreateUnitConfirmSelection == 1) {
+                    currentState = STATE_CITY_MENU;
+                    break;
+                }
+
+                {
+                    UnitType type = (UnitCreationMenuSelection == 0) ? COLON : GUERRIER;
+                    int cost = unit_table[type].cost;
+
+                    if (game->or_total < cost) {
+                        SetBottomMessage("Pas assez d'or pour creer cette unite", 30);
+                        break;
+                    }
+
+                    if (unit_create(type, selectedCityX, selectedCityY, map, game)) {
+                        game->or_total -= cost;
+                        SetBottomMessage(type == COLON ? "Colon produit" : "Guerrier produit", 20);
+                        currentState = STATE_CITY_MENU;
+                    } else {
+                        SetBottomMessage("Creation impossible", 20);
+                    }
+                }
+                break;
+                
+        }
+        break;
+
+    case STATE_BUILDING_MENU:
+        switch(ch) {
+            case KEY_UP:
+                BuildingMenuSelection--;
+                if (BuildingMenuSelection < 0) BuildingMenuSelection = 0;
+                break;
+
+            case KEY_DOWN:
+                BuildingMenuSelection++;
+                if (BuildingMenuSelection > 5) BuildingMenuSelection = 5;
+                break;
+
+            case KEY_LEFT:
+            case KEY_RIGHT:
+                BuildingConfirmSelection = (BuildingConfirmSelection == 0) ? 1 : 0;
+                break;
+
+            case '\n':
+            case KEY_ENTER:
+                if (BuildingConfirmSelection == 0) {
+                    int buildings[6] = {BUILDING_CASERNE, BUILDING_GRENIER, BUILDING_ATELIER, BUILDING_BIBLI, BUILDING_MARCHE, BUILDING_MURAILLE};
+                    Projet_type type = buildings[BuildingMenuSelection];
+
+                    Ville* v = map->cases[selectedCityY][selectedCityX].ville;
+                    city_add_project(v, type);
+                    SetBottomMessage("Projet de construction lance", 20);
+                } else {
+                    currentState = STATE_CITY_MENU;
+                    SetBottomMessage("Construction impossible", 20);
+                }
+                break;
+
+            case 27: // echap
+                currentState = STATE_CITY_MENU;
+                break;
+        }
+        break;
+
+        
     case STATE_UNIT_MENU:
         switch (ch) {
 
