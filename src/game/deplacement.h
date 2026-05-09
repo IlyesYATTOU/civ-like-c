@@ -40,8 +40,8 @@ Noeux* MinOpenList();
 //  xStart, yStart : coordonnées de départ
 //  xVoulue, yVoulue : coordonnées d'arrivée
 
-void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax);
-Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax);
+void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax, int is_ally);
+Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax, int is_ally);
 
 //marquage
 int ReturnChemin(Noeux* goal, Point path[]); // Remplit le tableau path avec les coordonnées du chemin trouvé, retourne le nombre de points dans le chemin
@@ -49,5 +49,6 @@ void PrintMapChemin(Map* map);
 void AfficherChemin(Noeux* noeux);
 
 void MoveUnitToCase(Map* map, Unit* unit, int x, int y);
+void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, int y_destination);
 
 #endif

@@ -129,12 +129,10 @@ void initialise_barbares(Map* map, int N, Game* game)
     game ->nb_camp_rase = 0;
 }   
 
-void dirige_barbare(int x_barbare, int y_barbare, Map* map, Game* game)
+void dirige_barbare(Unit* barbare, Map* map, Game* game)
 {
-    (void)(x_barbare);
-    (void)y_barbare;
-    (void)map;
-    (void)game;
+    Point* target = Find_target_barbare(game, barbare, map);
+    MoveUnitToDestination(game, map, barbare, target->x, target->y);
 }
 
 int max(int a, int b)
@@ -148,8 +146,13 @@ int max(int a, int b)
 
 void action_barbares(Map* map, Game* game)
 {
-    (void)map;
-    (void)game;
+    for(List* l = game->units; l != NULL; l = l->next){
+        Unit* unit = *(Unit**)l->data;
+        if (unit->ally == 0)
+        {
+            dirige_barbare(unit, map, game);
+        }
+    }
 }
 
 void tour_barbares(Map* map, int N, Game* game)
@@ -192,7 +195,7 @@ Point* Find_target_barbare(Game* game, Unit* barbare, Map* map)
     Ville* ville_min = NULL;
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* city = *(Ville**)l->data;
-        Noeux* node = AStar(map, city->x, city->y, barbare->x, barbare->y, 99999);
+        Noeux* node = AStar(map, city->x, city->y, barbare->x, barbare->y, 99999, 0);
         if (min_ville >= node->g)
         {
             min_ville = node->g;
@@ -206,7 +209,7 @@ Point* Find_target_barbare(Game* game, Unit* barbare, Map* map)
         Unit* unit = *(Unit**)l->data;
         if (unit->ally == 0)
         {
-            Noeux* node = AStar(map, unit->x, unit->y, barbare->x, barbare->y, 99999);
+            Noeux* node = AStar(map, unit->x, unit->y, barbare->x, barbare->y, 99999, 0);
             if (min_unit >= node->g)
             {
                 min_unit = node->g;

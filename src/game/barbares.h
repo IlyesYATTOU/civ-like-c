@@ -12,7 +12,7 @@ int is_free(Map* map, int x, int y);
 int* get_random_free_case(Map* map);
 void create_random_camp(Map* map, Game* game);
 void initialise_barbares(Map* map, int N, Game* game);
-void dirige_barbare(int x_barbare, int y_barbare, Map* map, Game* game);
+void dirige_barbare(Unit* barbare, Map* map, Game* game);
 void action_barbares(Map* map, Game* game);
 void tour_barbares(Map* map, int N, Game* game);
 void create_barbare(Camp* camp, Map* map, Game* game);
