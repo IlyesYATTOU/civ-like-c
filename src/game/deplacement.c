@@ -198,6 +198,7 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax) {
         int tentative_g = noeux->g + CoutTerrain(map->cases[x][y].TypeDeTerrain);
 
         if (tentative_g > PMmax) continue; // Les PM c'est important !
+        if (map->cases[Yvoulue][Xvoulue].unit == NULL) continue;
 
         if (tentative_g < voisin->g) {
             voisin->g = tentative_g;
@@ -312,6 +313,10 @@ void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, 
     Point chemin[500];
     Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, unit->pm);
     int k = ReturnChemin(node, chemin);
+    if (k == 2)
+    {
+
+    }
 
     // TODO
     
