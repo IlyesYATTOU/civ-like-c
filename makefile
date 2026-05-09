@@ -7,6 +7,7 @@ SRC = src/main.c \
       src/game/game.c \
 	src/game/cities.c \
 	src/game/unit.c \
+	src/game/building.c \
       src/game/map.c \
       src/game/deplacement.c \
       src/game/technologies.c \

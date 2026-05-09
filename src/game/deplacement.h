@@ -9,7 +9,7 @@ typedef struct {
 
 typedef struct Noeux { //Noeud pour A* qui contient les coordonnées, les coûts g, h, f et un pointeur vers le parent
     int x, y;
-    int g, h, f;
+    int g, h, f; // g = coût depuis le départ, h = heuristique (distance estimée jusqu'à la destination), f = g + h
     struct Noeux* parent;
 } Noeux;
 
@@ -41,7 +41,19 @@ Noeux* MinOpenList();
 //  xVoulue, yVoulue : coordonnées d'arrivée
 
 void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax);
-Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax);
+
+/**
+ * @brief Implémente l'algorithme A* pour trouver le chemin le plus court entre deux points sur la carte.
+ * @param map Pointeur vers la carte.
+ * @param xStart Coordonnée x du point de départ.
+ * @param yStart Coordonnée y du point de départ.
+ * @param xVoulue Coordonnée x du point d'arrivée.
+ * @param yVoulue Coordonnée y du point d'arrivée.
+ * @param PMmax Nombre maximum de points de mouvement disponibles.
+ * @return Pointeur vers le noeud final si un chemin est trouvé, sinon NULL.
+ */
+
+Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax); 
 
 //marquage
 int ReturnChemin(Noeux* goal, Point path[]); // Remplit le tableau path avec les coordonnées du chemin trouvé, retourne le nombre de points dans le chemin

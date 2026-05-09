@@ -278,7 +278,6 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMm
 
     if (!DeplacementValide(map, xStart, yStart, xVoulue, yVoulue)
         || !DeplacementValide(map, xVoulue, yVoulue, xVoulue, yVoulue)) {
-
         return NULL;
     }
 
@@ -326,7 +325,6 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMm
 
         ExploVoisins(map, current, xVoulue, yVoulue, PMmax);
     }
-
     return NULL;
 }
 
