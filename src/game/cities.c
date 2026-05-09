@@ -202,7 +202,7 @@ void city_add_tile(Ville* city, int y, int x, Map* map, Game* game) {
     switch (map->cases[y][x].TypeDeTerrain) {
     case Plaine:
         city->production_tour += 1;
-        city->food_tour += 2;
+        city->food_tour += 3;
         break;
     case Foret:
         city->production_tour += 2;
@@ -244,7 +244,7 @@ void city_remove_tile(Ville* city, int y, int x, Map* map) {
     switch (map->cases[y][x].TypeDeTerrain) {
     case Plaine:
         city->production_tour -= 1;
-        city->food_tour -= 2;
+        city->food_tour -= 3;
         break;
     case Foret:
         city->production_tour -= 2;
@@ -278,7 +278,7 @@ void city_remove_multiple_tiles(Ville* city, Map* map, int nb, int **voisins) {
     }
 }
 
-void city_update_size(Ville* city, Map* map, Game* game) {
+/* void city_update_size(Ville* city, Map* map, Game* game) {
     int size = city->size;
     int pop = city->population;
     int** voisins3 = create_voisins_array3(city->y, city->x); //récupère les cases entourant la ville
@@ -315,7 +315,7 @@ void city_update_size(Ville* city, Map* map, Game* game) {
     free_voisins_array(voisins3, 18); // Libère la mémoire allouée pour les voisins
     free_voisins_array(voisins2, 12);
 }
-
+ */
 void city_update_all_sizes(Game* game, Map* map) {
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* city = *(Ville**)l->data;
@@ -549,5 +549,58 @@ void city_update_all_productions(Game* game, Map* map) {
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* city = *(Ville**)l->data;
         city_update_production(game, map, city);
+    }
+}
+
+void city_expand_recursive(Ville* city, Map* map, Game* game, int y, int x, int distance) {
+    if (distance <= 0) return;
+
+    int** voisins = create_voisins_array(y, x);
+    for (int i = 0; i < 6; i++) {
+        int ny = voisins[i][0];
+        int nx = voisins[i][1];
+
+        // On ajoute la case
+        city_add_tile(city, ny, nx, map, game);
+        
+        // On continue l'expansion vers les voisins de cette case
+        city_expand_recursive(city, map, game, ny, nx, distance - 1);
+    }
+    free_voisins_array(voisins, 6);
+}
+
+
+void city_update_size(Ville* city, Map* map, Game* game) {
+    int ancienne_taille = city->size;
+    
+    // Déterminer la nouvelle taille théorique
+    if (city->population < 10) city->size = 1;
+    else if (city->population <= 25) city->size = 2;
+    else city->size = 3;
+
+    // Si la ville a rétréci (ex: perte de population suite à une famine)
+    if (city->size < ancienne_taille) {
+        city_shrink_to_size(city, map, city->size);
+    } 
+    // Si la ville a grandi
+    else if (city->size > ancienne_taille) {
+        city_expand_recursive(city, map, game, city->y, city->x, city->size);
+    }
+}
+
+void city_shrink_to_size(Ville* city, Map* map, int nouvelle_taille) {
+    if (city == NULL) return;
+    for (int dy = -3; dy <= 3; dy++) {
+        for (int dx = -3; dx <= 3; dx++) {
+            int ny = city->y + dy;
+            int nx = city->x + dx;
+            if (ny >= 0 && ny < Hauteur && nx >= 0 && nx < Largeur) {
+                if (map->cases[ny][nx].ville == city) {
+                    if (distanceHexa(city->x, city->y, nx, ny) > nouvelle_taille) {
+                        city_remove_tile(city, ny, nx, map);
+                    }
+                }
+            }
+        }
     }
 }
