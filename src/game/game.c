@@ -51,7 +51,7 @@ void update_population(Game *game) {
         int famine = -5*ville->population;
         if (ville->food_total>=croissance) {
             ville->population+=(int)((ville->food_tour)*ville->population)/100;
-            ville->food_tour=0;
+            ville->food_total=0;
         }
         else if (ville->food_total<=famine) {
             if (ville->population>1) {
@@ -61,7 +61,7 @@ void update_population(Game *game) {
                 destroy_ville(ville);
                 return;
             }
-            ville->food_tour=0;
+            ville->food_total=0;
         }
         ville->hp = 10*ville->population;
     }
@@ -151,7 +151,7 @@ void game_next_turn(Game* game, Map* map) {
     // c'est ici qu'on changera le status si victoire ou defaite
     update_or(game);
     update_science(game);
-    update_population(game);
+    city_update_all_productions(game, map);
     city_update_all_defenses(game);
     city_update_all_healths(game);
     city_update_all_populations(game, map);

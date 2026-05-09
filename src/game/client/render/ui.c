@@ -6,6 +6,7 @@
 #include "../../unit.h"
 #include "../gamestate.h"
 #include "../../deplacement.h"
+#include "adminmode.h"
 
 #define TECH_BOX_W 26
 #define TECH_BOX_H 5
@@ -52,6 +53,7 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
     int TechWidth = COLS;
     int TechDebY = (LINES - TechHeight) / 2;
     int TechDebX = (COLS - TechWidth) / 2;
+    
     tech_tree = newwin(TechHeight, TechWidth, TechDebY, TechDebX); // Initialise la fenêtre de l'arbre technologique
 }
 
@@ -76,6 +78,12 @@ void DrawTopUi(Game* game) { // Dessine une interface utilisateur en haut de l'�
     wattron(top_ui, COLOR_PAIR(COLOR_PAIR_DESERT)); // Utilise la couleur définie pour les unités (modifiable)
     mvwprintw(top_ui, y, x + 9 + 12, "Or: %d", game->or_total);
     wattroff(top_ui, COLOR_PAIR(COLOR_PAIR_DESERT));
+
+    if (AdminModeIsEnabled()) {
+        wattron(top_ui, A_BOLD);
+        mvwprintw(top_ui, y, 2, "ADMIN");
+        wattroff(top_ui, A_BOLD);
+    }
     
 }   
 
@@ -90,9 +98,15 @@ void DrawBottomUi() {
     } 
     else {
         if (currentState == STATE_MAP) {
-            mvwprintw(bottom_ui, 1,
-                COLS/2 - strlen("Fleches: Deplacer | T: Arbre tech | Espace: Fin du tour")/2,
-                "Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour");
+            if (AdminModeIsEnabled()) {
+                mvwprintw(bottom_ui, 1,
+                    COLS/2 - strlen("Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin | G: +Or | S: +Science | I: Inspect | P: TP")/2,
+                    "Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin | G: +Or | S: +Science | I: Inspect | P: TP");
+            } else {
+                mvwprintw(bottom_ui, 1,
+                    COLS/2 - strlen("Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin")/2,
+                    "Fleches: Deplacer | T: Arbre tech | Espace/N: Fin du tour | A: Admin");
+            }
         }
         else if (currentState == STATE_UNIT_MENU) {
             mvwprintw(bottom_ui, 1,
@@ -185,9 +199,9 @@ void DrawCityUi(int x, int y, Map* map) {
 
     mvwprintw(city_win, 2, 1, "Stats :");
     mvwprintw(city_win, 3, 1, "Population: %d", v->population);
-    mvwprintw(city_win, 4, 1, "Nourriture: %d", v->food_tour);
-    mvwprintw(city_win, 5, 1, "Production: %d", v->production_tour);
-    mvwprintw(city_win, 6, 1, "Science: %d", v->science_tour);
+    mvwprintw(city_win, 4, 1, "Nourriture: %d", v->food_total);
+    mvwprintw(city_win, 5, 1, "Production: %d", v->production); //produciton est la production totale de la ville
+    mvwprintw(city_win, 6, 1, "Science produite: %d", v->science_tour);
 
     for (int i = 0; i < MAP_WIDTH/2 - 2; i++) {
         mvwaddch(city_win, 7, i + 1, ACS_HLINE);
@@ -235,13 +249,11 @@ void DrawCityUi(int x, int y, Map* map) {
                             
                                     "Aucun projet en cours");
 
-        int progress = v->production_tour;
-        int percent = (v->projet->cout > 0) ? (progress * 100) / v->projet->cout : 0;
-        if (percent < 0) percent = 0;
-        if (percent > 100) percent = 100;
-        mvwprintw(city_win, 17, 2, "Progression: %d%%/%d", percent, v->projet->cout);
+        int progress = v->production;
 
-        int bar_width = MAP_WIDTH - 2;
+        mvwprintw(city_win, 17, 2, "Progression: %d/%d", progress, v->projet->cout);
+
+        int bar_width = MAP_WIDTH/2 - 2;
         int filled = (v->projet->cout > 0) ? (progress * bar_width) / v->projet->cout : 0;
         if (filled < 0) filled = 0;
         if (filled > bar_width) filled = bar_width;
