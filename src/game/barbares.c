@@ -185,3 +185,51 @@ void create_barbare(Camp* camp, Map* map, Game* game)
     unit_create(GUERRIER, camp->x, camp->y, map, game);
     map->cases[camp->y][camp->x].unit->ally = 0;
 }
+
+Point* Find_target_barbare(Game* game, Unit* barbare, Map* map)
+{
+    int min_ville = 99999;
+    Ville* ville_min = NULL;
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* city = *(Ville**)l->data;
+        Noeux* node = AStar(map, city->x, city->y, barbare->x, barbare->y, 99999);
+        if (min_ville >= node->g)
+        {
+            min_ville = node->g;
+            ville_min = city;
+        }    
+    }
+
+    int min_unit = 99999;
+    Unit* unit_min = NULL;
+    for(List* l = game->units; l != NULL; l = l->next){
+        Unit* unit = *(Unit**)l->data;
+        if (unit->ally == 0)
+        {
+            Noeux* node = AStar(map, unit->x, unit->y, barbare->x, barbare->y, 99999);
+            if (min_unit >= node->g)
+            {
+                min_unit = node->g;
+                unit_min = unit;
+            }    
+        }
+    }
+    
+    Point* point= malloc(sizeof(Point));
+    if (min_ville == 99999 && min_unit == 99999)
+    {
+        point->x = barbare->x;
+        point->y = barbare->y;
+    }
+    else if (min_ville <= min_unit)
+    {
+        point->x = ville_min->x;
+        point->y = ville_min->y;
+    }
+    else
+    {
+        point->x = unit_min->x;
+        point->y = unit_min->y;
+    }
+    return point;
+}
