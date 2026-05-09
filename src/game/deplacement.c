@@ -198,7 +198,7 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax) {
         int tentative_g = noeux->g + CoutTerrain(map->cases[x][y].TypeDeTerrain);
 
         if (tentative_g > PMmax) continue; // Les PM c'est important !
-        if (map->cases[Yvoulue][Xvoulue].unit == NULL) continue;
+        //if (map->cases[Yvoulue][Xvoulue].unit == NULL) continue;
 
         if (tentative_g < voisin->g) {
             voisin->g = tentative_g;
@@ -311,14 +311,33 @@ void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, 
     int x_start = unit->x;
     int y_start = unit->y;
     Point chemin[500];
-    Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, unit->pm);
+    Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, 99999);
     int k = ReturnChemin(node, chemin);
-    if (k == 2)
+    for (int i = k-2; i >=0;i = i-1 )
     {
-
+        int next_x = chemin[i].x;
+        int next_y = chemin[i].y;
+        unit->pm-= CoutTerrain(map->cases[next_y][next_x].TypeDeTerrain);
+        if (unit->pm <0)
+        {
+            break;
+        }
+        if (map->cases[next_y][next_x].unit != NULL)
+        {
+            fightclub(unit->x, unit->y, next_x, next_y, map, game);
+            if (map->cases[next_y][next_x].unit == NULL)
+            {
+                MoveUnitToCase(game, map, unit, next_x, next_y);
+            }
+            else
+            {
+                break;
+            }
+        }
+        else
+        {
+            MoveUnitToCase(game, map, unit, next_x, next_y);
+        }
     }
-
-    // TODO
-    
 }
 

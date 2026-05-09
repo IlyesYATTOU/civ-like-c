@@ -153,5 +153,6 @@ void update_population(Game *game);
 void update_science(Game *game);
 void create_camp(int x, int y, Map* map, Game* game);
 void destroy_camp(int x, int y, Map* map, Game* game);
+void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game);
 
 #endif

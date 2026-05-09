@@ -209,3 +209,35 @@ void destroy_camp(int x, int y, Map* map, Game* game)
     game->nb_camp_en_vie = game->nb_camp_en_vie-1;
 }
 
+void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
+{
+    Unit* attaquant = map->cases[y_attaquant][x_attaquant].unit;
+    if (map->cases[y_defendant][x_defendant].unit != NULL)
+    {
+        Unit* defendant = map->cases[y_defendant][x_defendant].unit;
+        defendant->hp -= max(1, attaquant->attack - defendant->defense);
+        attaquant->hp -= max(0, defendant->attack - attaquant->defense);
+        if (attaquant->hp <=0)
+        {
+            free_unit(attaquant, map, game);
+        }
+        if (defendant->hp <= 0)
+        {
+            free_unit(defendant, map, game);
+        }
+    }
+    else if (map->cases[y_defendant][x_defendant].ville != NULL)
+    {
+        Ville* defendant = map->cases[y_defendant][x_defendant].ville;
+        defendant->hp -= max(1, attaquant->attack - defendant->defense);
+        attaquant->hp -= max(0, defendant->defense - attaquant->defense);
+        if (attaquant->hp <=0)
+        {
+            free_unit(attaquant, map, game);
+        }
+        if (defendant->hp <= 0)
+        {
+            city_destroy(game, map, defendant);
+        }
+    }
+}
