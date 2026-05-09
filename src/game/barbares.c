@@ -185,7 +185,7 @@ void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendan
     {
         Ville* defendant = map->cases[x_defendant][y_defendant].ville;
         defendant->hp -= max(1, attaquant->attack - defendant->defense);
-        attaquant->hp -= max(0, defendant->defense - attaquant->defense);
+        attaquant->hp -= max(0, defendant->attack - attaquant->defense);
         if (attaquant->hp <=0)
         {
             free_unit(attaquant, map, game);

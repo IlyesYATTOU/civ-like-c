@@ -1,27 +1,12 @@
-CC = cc
+CC = clang
 
-CFLAGS = -Wall -Wextra -Werror -std=c99 -fsanitize=address -I./src
-LDFLAGS = -fsanitize=address -lncursesw -ltinfo -lm
+CFLAGS = -Wall -Wextra  -std=c99 -fsanitize=address -I./src
+LDFLAGS = -fsanitize=address
 
 SRC = src/main.c \
       src/game/game.c \
-	src/game/cities.c \
-	src/game/unit.c \
       src/game/map.c \
-      src/game/deplacement.c \
-      src/game/technologies.c \
-	src/ressources/list.c \
-      src/game/client/render/layout.c \
-	src/game/client/render/terrain.c \
-	src/game/client/render/hex.c \
-	src/game/client/render/map.c \
-	src/game/client/render/adminmode.c \
-	src/game/client/render/ui.c \
-      src/game/client/input.c \
-      src/game/client/ncurses_init.c \
-      src/game/client/render/camera.c\
-      src/game/client/gamestate.c\
-      src/game/client/render/deplacement.c
+      src/game/deplacement.c
 
 GAME_SRC = src/game/game.c \
            src/game/map.c \
@@ -33,8 +18,10 @@ GAME_OBJ = $(GAME_SRC:.c=.o)
 NAME = program
 TEST_NAME = tests/test_runner
 
+# Règle principale
 all: $(NAME)
 
+# Compilation du programme
 $(NAME): $(OBJ)
 	$(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
 
@@ -74,12 +61,8 @@ test_unit: test_unit.o list.o game.o technologies.o cities.o map.o src/game/depl
 	$(CC) $(CFLAGS) test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_unit
 	./test_unit
 
-test_deplacement.o: tests/test_deplacement.c
-	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_deplacement.c -o test_deplacement.o
-
-test_deplacement: test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o
-	$(CC) $(CFLAGS) test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_deplacement
-	./test_deplacement
+sdl : map.o 
+	$(CC) $(CFLAGS) $(GAME_OBJ) src/game/sdl/map_SDL.c $(LDFLAGS) -o $(TEST_NAME) -lSDL2 -lSDL2_image
 
 unit.o: src/game/unit.c
 	$(CC) $(CFLAGS) -c src/game/unit.c -o unit.o
@@ -119,12 +102,15 @@ uninstall:
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# Nettoyage objets
 clean:
 	rm -f $(OBJ) $(GAME_OBJ) *.o test_*
 
+# Nettoyage complet
 fclean: clean
 	rm -f $(NAME) $(TEST_NAME)
 
+# Rebuild
 re: fclean all
 
 .PHONY: all clean fclean re test

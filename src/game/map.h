@@ -3,8 +3,8 @@
 
 #include <stdlib.h>
 #include "game.h"
-#define Hauteur 50
-#define Largeur 50
+#define Hauteur 40
+#define Largeur 40
 #define PI 3.1415926535
 
 struct Unit;
@@ -22,14 +22,12 @@ typedef enum Terrain {
 } Terrain; 
 
 typedef enum Ressource {
-    Aucune, // Ajout d'une ressource par défaut signifiant "vide"
     Ble,
     Fer,
     Epices,
     Specimens,
     Chevaux
 } Ressource;
-
 
 typedef struct Case {
     Terrain TypeDeTerrain;
@@ -38,7 +36,6 @@ typedef struct Case {
     struct Ville* ville; // Pointeur vers la ville présente (NULL si vide)
     struct Camp* camp; //Pointeur vers le camp barbare (NULL si vide)
 } Case;
-
 
 typedef struct Map {
     Case cases[Hauteur][Largeur];
@@ -51,7 +48,6 @@ typedef struct Vecteur
 } Vecteur;
 
 void print_map(Map* map);
-void initmap(Map* map);
 void print_double_2Darray(double** array, int hauteur, int largeur);
 void print_Vecteur_2Darray(Vecteur*** array, int hauteur, int largeur);
 int closest_to_k_divider(int n, float k);
@@ -82,4 +78,3 @@ void destroy_double_array(double** array, int hauteur);
 void destroy_map(Map* map);
 
 #endif
-
