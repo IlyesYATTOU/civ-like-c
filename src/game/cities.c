@@ -374,7 +374,7 @@ void city_add_project(Ville* city, Projet_type type) {
         entretien = 1;
         break;
     case Projet_Biblioteque:
-        if (city->batiments->biblioteque) return; // La ville a déjà une bibliothèque
+        if (city->batiments->biblioteque || (ecriture != NULL && !is_unlocked(ecriture))) return; // La ville a déjà une bibliothèque
         cout = 50;
         entretien = 1;
         break;

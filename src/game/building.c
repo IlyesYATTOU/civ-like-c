@@ -2,7 +2,6 @@
 #include "technologies.h"
 #include <stdio.h>
 
-extern Tech *tech_ecriture;
 extern Tech *tech_commerce;
 extern Tech *tech_maconnerie;
 

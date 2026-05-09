@@ -9,6 +9,7 @@ TechNode nodes[MAX_TECHS];
 int NodeCount = 0;
 
 Tech* current_tech = NULL; //la technologie actuellement sélectionnée dans le menu des technologies. Si aucune technologie n'est sélectionnée, cette variable vaut NULL.
+Tech* ecriture = NULL;
 
 
 int to_unlock = 0; //initialisation du nombre de technologies restantes à débloquer pour atteindre la victoire. Cette valeur est incrémentée à chaque fois qu'une technologie est créée, et décrémentée à chaque fois qu'une technologie est débloquée. Si cette valeur atteint zéro, le joueur gagne la partie.
@@ -109,6 +110,9 @@ void unlock_tech(Tech* tech, Game* game){
 }
 
 int is_unlocked(Tech* tech){ 
+    if (tech == NULL) {
+        return 0;
+    }
     return tech->status == 0;
 }
 
@@ -184,7 +188,7 @@ Tech* init_tech_tree(void) {
     InitTech(agriculture);
     Tech* artisanat = create_tech(70, "Artisanat", "Debloque Guerrier, +10% Production", default_tech_effect);
     InitTech(artisanat);
-    Tech* ecriture = create_tech(80, "Ecriture", "Debloque Bibliotheque, +10% Science", default_tech_effect);
+    ecriture = create_tech(80, "Ecriture", "Debloque Bibliotheque, +10% Science", default_tech_effect);
     InitTech(ecriture);
     Tech* equitation = create_tech(100, "Equitation", "+1 PM a toutes les unites terrestres", default_tech_effect);
     InitTech(equitation);
