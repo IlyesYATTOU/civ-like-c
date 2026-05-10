@@ -460,91 +460,55 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
         break;
     }
 
-    case STATE_TECH: { // Gestion de la navigation dans le menu des technologies
-        static int current_node_idx = 1; // On commence à 1 pour éviter de sélectionner la technologie racine qui n'est pas censée être sélectionnable
-        if (NodeCount > 1 && (current_tech == nodes[0].tech || current_tech == NULL)) {
-            current_tech = nodes[current_node_idx].tech;
-            TechNode* node = FindNode(current_tech);
-            if (node != NULL) {
-                CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2); 
-            }
-        }     
-        switch (ch) {
+case STATE_TECH: {
+    static int selected_node_idx = 1;
 
-            case KEY_LEFT:
-            case KEY_UP:
-                if (NodeCount > 1) { //on centre sur la techno précédente
-                    current_node_idx--;
-                    if (current_node_idx < 1) current_node_idx = NodeCount - 1;
-                    current_tech = nodes[current_node_idx].tech;
-                    TechNode* node = FindNode(current_tech);
-                    if (node != NULL) {
-                        CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2);
-                    }
-                }
-                break;
-
-            case KEY_RIGHT:
-            case KEY_DOWN:
-                if (NodeCount > 1) {  //on centre sur la techno suivante 
-                    current_node_idx++;
-                    if (current_node_idx >= NodeCount) current_node_idx = 1;
-                    current_tech = nodes[current_node_idx].tech;
-                    TechNode* node = FindNode(current_tech);
-                    if (node != NULL) {
-                        CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2);
-                    }
-                }
-                break;
-
-            case '\n':
-            case '\r':
-            case KEY_ENTER:
-                if (current_tech != NULL && ConfirmMenu(tech_tree, "Voulez-vous debloquer cette technologie ?")) {
-                    werase(bottom_ui);
-                    box(bottom_ui, 0, 0);
-
-                    mvwprintw(bottom_ui, 1, 2, "[DEBUG] Tech: %s", current_tech->name);
-                    mvwprintw(bottom_ui, 2, 2, "Cost: %d | Sci: %d", current_tech->cost, game->science_totale);
-                    mvwprintw(bottom_ui, 3, 2, "Status: %d (0=done,1=ok,>1=locked)", current_tech->status);
-
-                    if (current_tech->status > 1) {
-                        mvwprintw(bottom_ui, 4, 2, "-> BLOQUEE (prerequis manquants)");
-                    } else if (current_tech->status == 0) {
-                        mvwprintw(bottom_ui, 4, 2, "-> DEJA DEBLOQUEE");
-                    } else if (current_tech->cost > game->science_totale) {
-                        mvwprintw(bottom_ui, 4, 2, "-> PAS ASSEZ DE SCIENCE");
-                    } else {
-                        mvwprintw(bottom_ui, 4, 2, "-> OK DEBLOQUABLE");
-                    }
-
-                    if (current_tech->status == 1 && current_tech->cost <= game->science_totale) {
-                        unlock_current_tech(game);
-                        mvwprintw(bottom_ui, 6, 2, "[DEBUG] UNLOCK EFFECTUE");
-                    } else {
-                        mvwprintw(bottom_ui, 6, 2, "[DEBUG] UNLOCK REFUSE");
-                    }
-
-                    mvwprintw(bottom_ui, 7, 2, "ptr: %p", current_tech);
-                    wrefresh(bottom_ui);
-                    wgetch(bottom_ui);
-                }
-                break;
-            case 27: // Echap
-                currentState = STATE_MAP;
-                break;
+    if (NodeCount > 1 && tech_menu_selected == NULL) {
+        tech_menu_selected = nodes[selected_node_idx].tech;
+        TechNode* node = FindNode(tech_menu_selected);
+        if (node != NULL) {
+            CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2);
         }
-        
-        if (current_tech != NULL) { // Si la technologie courante est valide, on s'assure que l'index du noeud courant est correct (utile si la technologie a été débloquée et que le pointeur a changé)
-            for (int i = 1; i < NodeCount; i++) {
-                if (nodes[i].tech == current_tech) {
-                    current_node_idx = i;
-                    break;
-                }
-            }
-        }
-        break;
     }
+
+    switch (ch) {
+        case KEY_LEFT:
+        case KEY_UP:
+            if (NodeCount > 1) {
+                selected_node_idx--;
+                if (selected_node_idx < 1) selected_node_idx = NodeCount - 1;
+                tech_menu_selected = nodes[selected_node_idx].tech;
+                TechNode* node = FindNode(tech_menu_selected);
+                if (node != NULL) CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2);
+            }
+            break;
+
+        case KEY_RIGHT:
+        case KEY_DOWN:
+            if (NodeCount > 1) {
+                selected_node_idx++;
+                if (selected_node_idx >= NodeCount) selected_node_idx = 1;
+                tech_menu_selected = nodes[selected_node_idx].tech;
+                TechNode* node = FindNode(tech_menu_selected);
+                if (node != NULL) CameraCenterTech(node->depth * 32 + 2, node->posY * 6 + 2);
+            }
+            break;
+
+        case '\n':
+        case '\r':
+        case KEY_ENTER:
+            if (tech_menu_selected != NULL && ConfirmMenu(tech_tree, "Voulez-vous debloquer cette technologie ?")) {
+                unlock_tech(tech_menu_selected, game);
+            }
+            break;
+
+        case 27:
+            currentState = STATE_MAP;
+            break;
+    }
+
+    break;
+}
     }
     
     if (currentState != STATE_TECH) { 

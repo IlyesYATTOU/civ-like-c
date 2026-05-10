@@ -11,6 +11,7 @@ int NodeCount = 0;
 Tech* current_tech = NULL; //la technologie actuellement sélectionnée dans le menu des technologies. Si aucune technologie n'est sélectionnée, cette variable vaut NULL.
 Tech* ecriture = NULL;
 
+Tech* tech_menu_selected = NULL;
 
 int to_unlock = 0; //initialisation du nombre de technologies restantes à débloquer pour atteindre la victoire. Cette valeur est incrémentée à chaque fois qu'une technologie est créée, et décrémentée à chaque fois qu'une technologie est débloquée. Si cette valeur atteint zéro, le joueur gagne la partie.
 

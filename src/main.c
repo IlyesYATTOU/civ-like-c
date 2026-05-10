@@ -41,7 +41,7 @@ void render_frame(Map *map, int x, int y, Game* game) {
     DrawBottomUi();
 
     if (currentState == STATE_TECH) {
-        DrawTechTree(cameraxTech, camerayTech, current_tech);
+        DrawTechTree(cameraxTech, camerayTech, tech_menu_selected);
         wnoutrefresh(tech_tree);
     } 
     else {
