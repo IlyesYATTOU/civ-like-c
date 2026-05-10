@@ -1,6 +1,8 @@
 #include <ncurses.h>
 #include "../render.h"
+#include "camera.h"
 #include <string.h>                                                                                                                 
+#include <wchar.h>
 #include "../../technologies.h"
 #include "../../game.h"
 #include "../../unit.h"
@@ -8,11 +10,6 @@
 #include "../../deplacement.h"
 #include "adminmode.h"
 #include "../../building.h"
-
-#define TECH_BOX_W 26
-#define TECH_BOX_H 5
-#define TECH_SPACING_X 32
-#define TECH_SPACING_Y 7
 
 WINDOW *top_ui = NULL; // Fenêtre pour la zone de l'interface utilisateur en haut de l'écran NULL indique que la fenêtre n'est pas encore créée.
 WINDOW *right_ui = NULL;
@@ -60,12 +57,18 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
     int create_x = (COLS - create_w) / 2;
     createunit_win = newwin(create_h, create_w, create_y, create_x); // Initialise la fenêtre de création d'unité
 
-    int TechHeight = 0.80*LINES;
-    int TechWidth = COLS;
-    int TechDebY = (LINES - TechHeight) / 2;
-    int TechDebX = (COLS - TechWidth) / 2;
+    int TechHeight = MAP_HEIGHT;
+    int TechWidth = MAP_WIDTH;
+    int TechDebY = UI_HEIGHT;
+    int TechDebX = 0;
     
     tech_tree = newwin(TechHeight, TechWidth, TechDebY, TechDebX); // Initialise la fenêtre de l'arbre technologique
+
+    int tech_view_w = TechWidth - TECH_TREE_INFO_WIDTH - 2;
+    int tech_view_h = TechHeight - 2;
+    if (tech_view_w < 1) tech_view_w = 1;
+    if (tech_view_h < 1) tech_view_h = 1;
+    CameraInitTech(tech_view_w, tech_view_h);
 }
 
 void DrawBackground() { // Efface la zone de la carte en dessinant des espaces.
@@ -329,90 +332,387 @@ void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map) {
     }
 }
 
+static int TechCellVisible(int x, int y, int split, int height) {
+    return x > 0 && x < split && y > 0 && y < height - 1;
+}
 
-void DrawTechBox(TechNode* node, int x, int y) {
+static int TechIsRootNode(TechNode* node) {
+    return node != NULL && node->depth == 0;
+}
+
+
+void DrawTechBox(WINDOW *win, TechNode* node, int x, int y, int selected) {
     Tech* tech = node->tech;
+    int win_h = getmaxy(win);
+    int win_w = getmaxx(win);
+    int split = win_w - TECH_TREE_INFO_WIDTH;
+    if (split < TECH_BOX_W + 4) {
+        split = win_w / 2;
+    }
+    if (split < TECH_BOX_W + 4) {
+        split = TECH_BOX_W + 4;
+    }
 
-    wattrset(tech_tree, A_NORMAL); //reset
+    wattrset(win, A_NORMAL);
 
-    if (is_unlocked(tech)) {
-        wattron(tech_tree, COLOR_PAIR(COLOR_GREEN) | A_BOLD);
-    } 
-    else if (is_unlockable(tech)) {
-        wattron(tech_tree, COLOR_PAIR(COLOR_YELLOW));
-    } 
-    else {
-        wattron(tech_tree, COLOR_PAIR(COLOR_RED) | A_DIM);
+    if (tech == current_tech && selected) {
+        wattron(win, A_REVERSE | COLOR_PAIR(TECH_PAIR_CURRENT) | A_BOLD);
+    } else if (selected) {
+        wattron(win, A_REVERSE | A_BOLD);
+    } else if (tech == current_tech) {
+        wattron(win, COLOR_PAIR(TECH_PAIR_CURRENT));
+    } else if (is_unlocked(tech)) {
+        wattron(win, COLOR_PAIR(TECH_PAIR_UNLOCKED) | A_BOLD);
+    } else if (is_unlockable(tech)) {
+        wattron(win, COLOR_PAIR(TECH_PAIR_AVAILABLE) | A_BOLD);
+    } else {
+        wattron(win, COLOR_PAIR(TECH_PAIR_LOCKED) | A_DIM);
     }
 
 
-    mvwaddch(tech_tree, y, x, ACS_ULCORNER); //dessin de box 
-    mvwhline(tech_tree, y, x + 1, ACS_HLINE, TECH_BOX_W - 2);
-    mvwaddch(tech_tree, y, x + TECH_BOX_W - 1, ACS_URCORNER);
+    if (TechCellVisible(x, y, split, win_h)) {
+        mvwaddch(win, y, x, ACS_ULCORNER);
+    }
+    for (int j = 1; j < TECH_BOX_W - 1; j++) {
+        if (TechCellVisible(x + j, y, split, win_h)) {
+            mvwaddch(win, y, x + j, ACS_HLINE);
+        }
+    }
+    if (TechCellVisible(x + TECH_BOX_W - 1, y, split, win_h)) {
+        mvwaddch(win, y, x + TECH_BOX_W - 1, ACS_URCORNER);
+    }
 
+    
     for (int i = 1; i < TECH_BOX_H - 1; i++) {
-        mvwaddch(tech_tree, y + i, x, ACS_VLINE);
-        mvwaddch(tech_tree, y + i, x + TECH_BOX_W - 1, ACS_VLINE);
+        if (TechCellVisible(x, y + i, split, win_h)) {
+            mvwaddch(win, y + i, x, ACS_VLINE);
+        }
+        if (TechCellVisible(x + TECH_BOX_W - 1, y + i, split, win_h)) {
+            mvwaddch(win, y + i, x + TECH_BOX_W - 1, ACS_VLINE);
+        }
+
+        for (int j = 1; j < TECH_BOX_W - 1; j++) {
+            if (TechCellVisible(x + j, y + i, split, win_h)) {
+                mvwaddch(win, y + i, x + j, ' ');
+            }
+        }
     }
 
-    mvwaddch(tech_tree, y + TECH_BOX_H - 1, x, ACS_LLCORNER);
-    mvwhline(tech_tree, y + TECH_BOX_H - 1, x + 1, ACS_HLINE, TECH_BOX_W - 2);
-    mvwaddch(tech_tree, y + TECH_BOX_H - 1, x + TECH_BOX_W - 1, ACS_LRCORNER);
+
+    if (TechCellVisible(x, y + TECH_BOX_H - 1, split, win_h)) {
+        mvwaddch(win, y + TECH_BOX_H - 1, x, ACS_LLCORNER);
+    }
+    for (int j = 1; j < TECH_BOX_W - 1; j++) {
+        if (TechCellVisible(x + j, y + TECH_BOX_H - 1, split, win_h)) {
+            mvwaddch(win, y + TECH_BOX_H - 1, x + j, ACS_HLINE);
+        }
+    }
+    if (TechCellVisible(x + TECH_BOX_W - 1, y + TECH_BOX_H - 1, split, win_h)) {
+        mvwaddch(win, y + TECH_BOX_H - 1, x + TECH_BOX_W - 1, ACS_LRCORNER);
+    }
 
 
-    int len = strlen(tech->name);
+    int len = (int)strlen(tech->name);
     int tx = x + (TECH_BOX_W - len) / 2;
-    mvwprintw(tech_tree, y + 2, tx, "%s", tech->name);
+    int ty = y + TECH_BOX_H / 2;
 
-    wattroff(tech_tree, A_BOLD | A_DIM);
-    wattrset(tech_tree, A_NORMAL);
+    if (TechCellVisible(tx, ty, split, win_h)) {
+        mvwprintw(win, ty, tx, "%s", tech->name);
+    }
+
+    wattroff(win, A_REVERSE | A_BOLD | A_DIM);
+    wattrset(win, A_NORMAL);
 }
 
 void DrawTechLink(WINDOW *win, TechNode *parent, int camX, int camY) {
-    wattrset(tech_tree, A_NORMAL);
-    int x1 = parent->depth * TECH_SPACING_X + TECH_BOX_W;
-    int y1 = parent->posY * TECH_SPACING_Y + TECH_BOX_H / 2;
+    wattrset(win, A_NORMAL);
+    int win_h = getmaxy(win);
+    int win_w = getmaxx(win);
+    int split = win_w - TECH_TREE_INFO_WIDTH;
+    if (split < TECH_BOX_W + 4) {
+        split = win_w / 2;
+    }
+    if (split < TECH_BOX_W + 4) {
+        split = TECH_BOX_W + 4;
+    }
 
-    x1 -= camX;
-    y1 -= camY;
+    int parent_x = parent->depth * TECH_SPACING_X - camX + TECH_TREE_MARGIN_X;
+    int parent_y = parent->posY * TECH_SPACING_Y - camY + TECH_TREE_MARGIN_Y;
+
+    int x1 = parent_x + TECH_BOX_W;
+    int y1 = parent_y + TECH_BOX_H / 2;
 
     for (List *s = parent->tech->sons; s; s = s->next) {
         Tech *childTech = *(Tech**)s->data;
         TechNode *child = FindNode(childTech);
+        if (child == NULL) continue;
 
-        int x2 = child->depth * TECH_SPACING_X;
-        int y2 = child->posY * TECH_SPACING_Y + TECH_BOX_H / 2;
+        int child_x = child->depth * TECH_SPACING_X - camX + TECH_TREE_MARGIN_X;
+        int child_y = child->posY * TECH_SPACING_Y - camY + TECH_TREE_MARGIN_Y;
 
-        x2 -= camX;
-        y2 -= camY;
+        int x2 = child_x;
+        int y2 = child_y + TECH_BOX_H / 2;
 
         int midX = x1 + (x2 - x1) / 2;
 
-       
-        for (int x = x1; x < midX; x++)
-            mvwaddch(win, y1, x, ACS_HLINE);
+        for (int x = x1; x < midX; x++) {
+            if (TechCellVisible(x, y1, split, win_h)) {
+                mvwaddch(win, y1, x, ACS_HLINE);
+            }
+        }
 
-       
         int minY = (y1 < y2) ? y1 : y2;
         int maxY = (y1 < y2) ? y2 : y1;
 
-        for (int y = minY; y <= maxY; y++)
-            mvwaddch(win, y, midX, ACS_VLINE);
+        for (int y = minY; y <= maxY; y++) {
+            if (TechCellVisible(midX, y, split, win_h)) {
+                mvwaddch(win, y, midX, ACS_VLINE);
+            }
+        }
 
-      
-        for (int x = midX; x < x2; x++)
-            mvwaddch(win, y2, x, ACS_HLINE);
+        for (int x = midX; x < x2; x++) {
+            if (TechCellVisible(x, y2, split, win_h)) {
+                mvwaddch(win, y2, x, ACS_HLINE);
+            }
+        }
 
-    
-        mvwaddch(win, y2, x2, '>');
+        if (TechCellVisible(x2, y2, split, win_h)) {
+            mvwaddch(win, y2, x2, ACS_RARROW);
+        }
     }
-    wattrset(tech_tree, A_NORMAL);
+
+    wattrset(win, A_NORMAL);
 }
-void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX) { // Dessine les informations détaillées d'une technologie sélectionnée dans la même fenêtre que l'arbre technologique, à une position fixe à droite de la partie réservée à l'affichage de l'arbre.
+
+static void DrawHuntAsciiArt(WINDOW* win, int startX) {
+    static const wchar_t* art[] = {
+        L"⠀⠀⠀⠀⣤⣤⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣠⣴⠊",
+        L"⠀⠀⠀⢰⣏⠉⠀⠀⢀⣀⣀⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣶⣾⣿⡿⠁⠀",
+        L"⠀⠀⠀⠀⠙⠛⠛⠛⠛⠛⠛⠻⢿⣿⣶⣄⠀⠀⠀⠀⠀⠀⠀⣺⣿⣿⠟⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠈⠢⠀⠀⠀⠀⠀⠀⠙⢿⣿⣧⠀⠀⠀⢀⡠⠚⠁⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠑⢄⠀⠀⠀⠀⠀⠘⣿⣿⣧⢀⠴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠡⡀⠀⠀⠀⠀⢻⣿⣿⣿⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠠⡌⣠⠠⢀⡠⠺⣹⣿⣿⣿⣷⣦⡀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⢈⡽⡋⠉⠁⠉⠈⠉⠙⠻⣿⣷⡄⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠞⠁⠀⠈⠢⡀⠀⠀⠀⠀⠀⠹⣿⡇⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⢀⡤⠞⠁⠀⠀⠀⠀⠀⠐⢄⠀⠀⠀⠀⠀⣿⡇⠀⠀⠀⠀⠀⠀",
+        L"⠀⢀⣴⣾⣶⣶⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠡⡀⠀⠀⢠⣿⠁⠀⠀⠀⠀⠀⠀",
+        L"⠴⠿⢿⣿⣿⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⠀⣾⠃⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⢸⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠑⢿⣄⢴⣶⠀⠀⠀⠀⠀"
+    };
+
+    int art_count = (int)(sizeof(art) / sizeof(art[0]));
+    int win_h = getmaxy(win);
+    int x = startX + 2;
+    int y = win_h - art_count - 2;
+
+    if (y < 1) {
+        y = 1;
+    }
+
+    for (int i = 0; i < art_count && y + i < win_h - 1; i++) {
+        mvwprintw(win, y + i, x, "%ls", art[i]);
+    }
+}
+
+static void DrawWritingAsciiArt(WINDOW* win, int startX) {
+    static const wchar_t* art[] = {
+        L"                          ⡀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣴⠃⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣤⣴⢾⣿⣿⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣾⣿⠿⣹⣿⣿⠏⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣿⢫⣾⣿⣿⡯⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣽⣿⣗⣾⣿⣿⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"            ⣿⣿⣾⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀   ",
+        L"            ⣙⣷⣿⡿⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"             ⠩⣟⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"            ⠈⣿⣿⣿⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀  ⣰⣺⣿⣿⣿⣷⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀  ⢰⣏⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀  ⠉⠉⠉⠉⠉⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀"
+    };
+
+    int art_count = (int)(sizeof(art) / sizeof(art[0]));
+    int win_h = getmaxy(win);
+    int x = startX + 2;
+    int y = win_h - art_count - 2;
+
+    if (y < 1) {
+        y = 1;
+    }
+
+    for (int i = 0; i < art_count && y + i < win_h - 1; i++) {
+        mvwprintw(win, y + i, x, "%ls", art[i]);
+    }
+}
+
+static void DrawCraftAsciiArt(WINDOW* win, int startX) {
+    static const wchar_t* art[] = {
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠑⠒⠢⠤⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀ ⡇⠀⠀⠀⢠⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠀⠀⠀⠀⡌⠉⠒⠒⠤⢄⣀⡀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣆⠀ ⡇⠀⠀⠀⢰⠉⠑⠒⠠⠤⣀⣀⠈⡹⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠠⣤⣈⠓⠀⠀⠉⠑⠒⠊⡤⠞⠁⠀⠀⠀⠀⠉⠁⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣘⣋⡉⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⡏⠉⠉⠉⠉⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡏⠉⢹⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠈⠢⢄⣀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣇⣀⣸⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠉⠓⣲⠒⠒⠒⠒⠒⠒⠒⢲⠒⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣇⣀⣀⣀⣀⣀⣀⣀⣈⣇⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠓⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀"
+    };
+
+    int art_count = (int)(sizeof(art) / sizeof(art[0]));
+    int win_h = getmaxy(win);
+    int x = startX + 2;
+    int y = win_h - art_count - 2;
+
+    if (y < 1) {
+        y = 1;
+    }
+
+    for (int i = 0; i < art_count && y + i < win_h - 1; i++) {
+        mvwprintw(win, y + i, x, "%ls", art[i]);
+    }
+}
+
+static void DrawMasonryAsciiArt(WINDOW* win, int startX) {
+    static const wchar_t* art[] = {
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⡖⡖⠒⠒⠒⠒⡖⠒⠒⠒⢲⠒⠒⠒⠒⢲⠒⠒⠒⠒⢲⢲⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⡗⠓⠒⢲⠒⠒⠓⠒⢶⠒⠚⠒⠒⡖⠒⠚⠒⠒⡖⠒⠚⢺⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⡧⡤⠤⠼⠤⠤⡤⠤⠼⠤⢤⠤⠤⠧⠤⢤⠤⠤⠧⠤⢤⢼⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⡧⠧⠤⢤⠤⠤⠧⠤⢤⠤⠼⠤⠤⡤⠤⠼⠤⠤⡤⠤⠼⢼⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⡧⡤⠤⠼⠤⠤⡤⠤⠼⠤⢤⠤⠤⠧⠤⢤⠤⠤⠧⠤⢤⢼⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⣇⣇⣀⣀⣀⣀⣇⣀⣀⣀⣸⣀⣀⣀⣀⣸⣀⣀⣀⣀⣸⣸⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⣇⣀⣀⣸⣀⣀⣀⣀⣸⣀⣀⣀⣀⣇⣀⣀⣀⣀⣇⣀⣀⣸⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"
+    };
+
+    int art_count = (int)(sizeof(art) / sizeof(art[0]));
+    int win_h = getmaxy(win);
+    int x = startX + 2;
+    int y = win_h - art_count - 2;
+
+    if (y < 1) {
+        y = 1;
+    }
+
+    for (int i = 0; i < art_count && y + i < win_h - 1; i++) {
+        mvwprintw(win, y + i, x, "%ls", art[i]);
+    }
+}
+
+static void DrawAgricultureAsciiArt(WINDOW* win, int startX) {
+    static const wchar_t* art[] = {
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⠟⠻⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠀⠀⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣶⠶⢶⣿⣆⣰⣿⡶⠶⣶⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣆⠀⠈⢿⡿⠁⠀⣰⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⠿⠷⣶⣼⣧⣶⠾⠿⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠹⣆⠀⠈⢿⡿⠁⠀⣰⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⠻⠷⣶⣾⣷⣶⠾⠟⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠹⣇⠀⠈⢿⡿⠁⠀⣸⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠻⠶⢾⡷⠶⠟⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"
+    };
+
+    int art_count = (int)(sizeof(art) / sizeof(art[0]));
+    int win_h = getmaxy(win);
+    int x = startX + 2;
+    int y = win_h - art_count - 2;
+
+    if (y < 1) {
+        y = 1;
+    }
+
+    for (int i = 0; i < art_count && y + i < win_h - 1; i++) {
+        mvwprintw(win, y + i, x, "%ls", art[i]);
+    }
+}
+
+static void DrawCommerceAsciiArt(WINDOW* win, int startX) {
+    static const wchar_t* art[] = {
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠶⠖⠛⠛⠋⠉⠙⠛⠛⠒⠶⣄⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡧⣄⣀⡀⠀⠀⠀⠀⠀⢀⣀⣠⢼⡇⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⢀⣠⡤⠶⠶⠦⢼⣷⣤⣉⣉⣉⡛⠛⢛⣉⣉⣉⣤⢾⡇⠀⠀⠀",
+        L"⠀⠀⠀⠀⢀⡴⠋⠁⠀⠀⠀⠀⠀⠈⠻⣎⣉⣉⣉⣉⣉⣉⣉⣡⣤⢾⡇⠀⠀⠀",
+        L"⠀⠀⠀⠀⡾⠁⠀⢀⡴⠋⠉⠉⠀⠀⠀⠘⣯⣉⣉⣉⣉⣉⣉⣥⡴⢾⡇⠀⠀⠀",
+        L"⠀⠀⠀⢸⡇⠀⠀⣺⣗⣒⣒⡂⠀⠀⠀⠀⢹⣉⣉⣉⣉⣉⣩⣤⡴⢾⡇⠀⠀⠀",
+        L"⠀⠀⠀⠈⣇⠀⠀⠙⣯⠉⠉⠁⠀⠀⠀⠀⣿⣉⣉⣉⣉⣉⣡⣤⠴⢾⡇⠀⠀⠀",
+        L"⠀⠀⠀⠀⠘⢦⡀⠀⠈⠙⠛⠛⠀⠀⢀⣾⣥⣌⣉⣉⣉⣩⣤⣤⠶⢻⡇⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠈⠙⠶⣤⣄⣀⣤⡤⠞⠿⠦⣤⣤⣍⣉⣉⣤⣤⠤⠶⠋⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"
+    };
+
+    int art_count = (int)(sizeof(art) / sizeof(art[0]));
+    int win_h = getmaxy(win);
+    int x = startX + 2;
+    int y = win_h - art_count - 2;
+
+    if (y < 1) {
+        y = 1;
+    }
+
+    for (int i = 0; i < art_count && y + i < win_h - 1; i++) {
+        mvwprintw(win, y + i, x, "%ls", art[i]);
+    }
+}
+
+static void DrawEquitationAsciiArt(WINDOW* win, int startX) {
+    static const wchar_t* art[] = {
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⡴⢶⡿⠂⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⠞⣩⡶⠛⠛⢦⡀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⡾⢃⣼⠋⠀⣈⠛⠉⠻⣆⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⣠⣤⣤⣤⣤⣤⣤⣤⣿⠴⠞⠁⠀⠀⡿⠛⢶⣄⣼⠃⠀⠀⠀",
+        L"⠀⠀⠀⢀⡾⢋⣽⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣧⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⢸⡇⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⡏⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⢸⣧⡏⣿⠀⠀⠀⢠⣗⡀⠀⠀⠀⠀⣾⠀⢰⡟⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠈⠉⠀⣿⠀⠀⣠⠟⠉⠙⠛⠛⠛⠛⢻⡀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⢸⡇⢠⡞⠁⠀⠀⠀⠀⠀⠀⠀⢸⡇⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⢸⡷⠾⢧⡀⠀⠀⠀⠀⠀⠀⠀⢸⡷⠾⢧⡄⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠘⠛⠛⠛⠃⠀⠀⠀⠀⠀⠀⠀⠘⠛⠛⠛⠃⠀⠀⠀⠀⠀⠀⠀⠀"
+    };
+
+    int art_count = (int)(sizeof(art) / sizeof(art[0]));
+    int win_h = getmaxy(win);
+    int x = startX + 2;
+    int y = win_h - art_count - 2;
+
+    if (y < 1) {
+        y = 1;
+    }
+
+    for (int i = 0; i < art_count && y + i < win_h - 1; i++) {
+        mvwprintw(win, y + i, x, "%ls", art[i]);
+    }
+}
+
+
+
+void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX, Game* game) { // Dessine les informations détaillées d'une technologie sélectionnée dans la même fenêtre que l'arbre technologique, à une position fixe à droite de la partie réservée à l'affichage de l'arbre.
     if (!selected) return;
     wattrset(tech_tree, A_NORMAL);
     int x = startX + 2;
     int y = 2;
+    int win_h = getmaxy(win);
+    int win_w = getmaxx(win);
+    int text_width = win_w - x - 2;
+    if (text_width < 15) text_width = 15;
 
     mvwprintw(win, y++, x, "Nom: %s", selected->tech->name);
     mvwprintw(win, y++, x, "Cout: %d", selected->tech->cost);
@@ -420,27 +720,112 @@ void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX) { // Des
     y++;
     mvwprintw(win, y++, x, "Description:");
 
-    mvwprintw(win, y++, x, "%s", selected->tech->description);
+    // Wrap description text
+    const char* desc = selected->tech->description;
+    int desc_len = strlen(desc);
+    int desc_idx = 0;
+    while (desc_idx < desc_len && y < win_h - 6) {
+        int to_print = text_width;
+        if (desc_idx + to_print > desc_len) {
+            to_print = desc_len - desc_idx;
+        }
+        mvwprintw(win, y++, x, "%.*s", to_print, desc + desc_idx);
+        desc_idx += to_print;
+    }
 
     y++;
+
     if (selected->tech->status == 0)
-        mvwprintw(win, y, x, "Statut: Bloquee");
+        mvwprintw(win, y, x, "Statut: Debloquee");
     else if (selected->tech->status == 1)
         mvwprintw(win, y, x, "Statut: Disponible");
     else {
-        mvwprintw(win, y, x, "Statut: Indisponible");
-        mvwprintw(win, y + 1, x, "Debloquez les pre-requis pour la rendre disponible.");
-    }
+        mvwprintw(win, y, x, "Statut: Indisponible");   
+        if (y + 1 < win_h - 3) {
+            mvwprintw(win, y + 1, x, "Debloquez les");
+            mvwprintw(win, y + 2, x, "pre-requis");
+        }
         wattrset(tech_tree, A_NORMAL);
+    }
+
+    if (game != NULL && current_tech == selected->tech) {
+        int bar_y = y + 3;
+        int bar_w = getmaxx(win) - x - 4;
+        int cost = selected->tech->cost;
+        int progress = game->science_totale;
+
+        if (bar_w < 10) bar_w = 10;
+        if (cost < 1) cost = 1;
+        if (progress < 0) progress = 0;
+        if (progress > cost) progress = cost;
+
+        mvwprintw(win, bar_y, x, "Recherche en cours");
+        for (int i = 0; i < bar_w; i++) {
+            int filled = (progress * bar_w) / cost;
+            if (i < filled) {
+                wattron(win, COLOR_PAIR(TECH_PAIR_CURRENT) | A_BOLD);
+                mvwaddch(win, bar_y + 1, x + i, ACS_CKBOARD);
+                wattroff(win, COLOR_PAIR(TECH_PAIR_CURRENT) | A_BOLD);
+            } else {
+                wattron(win, A_DIM);
+                mvwaddch(win, bar_y + 1, x + i, ACS_CKBOARD);
+                wattroff(win, A_DIM);
+            }
+        }
+        mvwprintw(win, bar_y + 2, x, "%d/%d science", progress, selected->tech->cost);
+    }
+
+    if (selected->tech->name != NULL && strcmp(selected->tech->name, "Chasse") == 0) {
+        DrawHuntAsciiArt(win, startX);
+    }
+
+    if (selected->tech->name != NULL && strcmp(selected->tech->name, "Ecriture") == 0) {
+        DrawWritingAsciiArt(win, startX);
+    }
+
+    if (selected->tech->name != NULL && strcmp(selected->tech->name, "Artisanat") == 0) {
+        DrawCraftAsciiArt(win, startX);
+    }
+
+    if (selected->tech->name != NULL && strcmp(selected->tech->name, "Maconnerie") == 0) {
+        DrawMasonryAsciiArt(win, startX);
+    }
+
+    if (selected->tech->name != NULL && strcmp(selected->tech->name, "Agriculture") == 0) {
+        DrawAgricultureAsciiArt(win, startX);
+    }
+
+    if (selected->tech->name != NULL && strcmp(selected->tech->name, "Commerce") == 0) {
+        DrawCommerceAsciiArt(win, startX);
+    }
+
+    if (selected->tech->name != NULL && strcmp(selected->tech->name, "Equitation") == 0) {
+        DrawEquitationAsciiArt(win, startX);
+    }
 }
 
 
 
 void highlightCurrentBox(TechNode* node, int camX, int camY) {
-    if (!node) return;
+    if (!node || TechIsRootNode(node)) return;
 
-    int x = node->depth * TECH_SPACING_X - camX;
-    int y = node->posY * TECH_SPACING_Y - camY;
+    int win_h = getmaxy(tech_tree);
+    int win_w = getmaxx(tech_tree);
+    int split = win_w - TECH_TREE_INFO_WIDTH;
+    if (split < TECH_BOX_W + 4) {
+        split = win_w / 2;
+    }
+    if (split < TECH_BOX_W + 4) {
+        split = TECH_BOX_W + 4;
+    }
+
+    int x = node->depth * TECH_SPACING_X - camX + TECH_TREE_MARGIN_X;
+    int y = node->posY * TECH_SPACING_Y - camY + TECH_TREE_MARGIN_Y;
+
+    if (x < TECH_TREE_MARGIN_X || x + TECH_BOX_W >= split ||
+        y < TECH_TREE_MARGIN_Y || y + TECH_BOX_H >= win_h - 1) {
+        return;
+    }
 
     wattrset(tech_tree, A_REVERSE);
 
@@ -451,66 +836,108 @@ void highlightCurrentBox(TechNode* node, int camX, int camY) {
     }
 
     
-    int len = strlen(node->tech->name);
+    int len = (int)strlen(node->tech->name);
     int tx = x + (TECH_BOX_W - len) / 2;
     mvwprintw(tech_tree, y + 2, tx, "%s", node->tech->name);
 
     wattrset(tech_tree, A_NORMAL);
 }
 
-void DrawTechTree(int camX, int camY, Tech* current) {
+void DrawTechTree(int camX, int camY, Game* game, Tech* current) {
     werase(tech_tree);
     box(tech_tree, 0, 0);
 
     int width = getmaxx(tech_tree);
-    int split = width * 0.7;
+    int split = width - TECH_TREE_INFO_WIDTH;
+    if (split < TECH_BOX_W + 4) {
+        split = width / 2;
+    }
+    if (split < TECH_BOX_W + 4) {
+        split = TECH_BOX_W + 4;
+    }
 
    
-    for (int y = 1; y < getmaxy(tech_tree) - 1; y++) //separation 
+    for (int y = 1; y < getmaxy(tech_tree) - 1; y++) { //separation 
         mvwaddch(tech_tree, y, split, ACS_VLINE);
+    }
 
     
-    for (int i = 0; i < NodeCount; i++) //les liens first
-        DrawTechLink(tech_tree, &nodes[i], camX, camY);
+        TechNode *cur = FindNode(current);
+
+        for (int i = 0; i < NodeCount; i++) { //les liens first
+            DrawTechLink(tech_tree, &nodes[i], camX, camY);
+        }
 
     
     for (int i = 0; i < NodeCount; i++) { //les boxs
         TechNode *n = &nodes[i];
+        if (TechIsRootNode(n)) {
+            continue;
+        }
 
-        int x = n->depth * TECH_SPACING_X - camX;
-        int y = n->posY * TECH_SPACING_Y - camY;
+        int x = n->depth * TECH_SPACING_X - camX + TECH_TREE_MARGIN_X;
+        int y = n->posY * TECH_SPACING_Y - camY + TECH_TREE_MARGIN_Y;
 
-        if (x > 0 && x < split - TECH_BOX_W &&
-            y > 0 && y < getmaxy(tech_tree) - TECH_BOX_H) {
-                if (is_unlocked(n->tech)) {
-                    wattron(tech_tree, COLOR_PAIR(COLOR_GREEN) | A_BOLD);
-                } 
-                else if (is_unlockable(n->tech)) {
-                    wattron(tech_tree, COLOR_PAIR(COLOR_YELLOW));
-                } 
-                else {
-                    wattron(tech_tree, COLOR_PAIR(COLOR_RED) | A_DIM);
-                }
-            DrawTechBox(n, x, y);
+        if (x >= TECH_TREE_MARGIN_X && x + TECH_BOX_W < split &&
+            y >= TECH_TREE_MARGIN_Y && y + TECH_BOX_H < getmaxy(tech_tree) - 1) {
+            DrawTechBox(tech_tree, n, x, y, (n == cur));
         }
     }
 
-    TechNode *currentNode = FindNode(current);
-    highlightCurrentBox(currentNode, camX, camY); /// Met en surbrillance la technologie actuellement sélectionnée
-    DrawTechInfoInSameWin(tech_tree, currentNode, split); // Affiche les informations détaillées de la technologie sélectionnée dans la partie droite de la fenêtre
+    highlightCurrentBox(cur, camX, camY); /// Met en surbrillance la technologie actuellement sélectionnée
+    DrawTechInfoInSameWin(tech_tree, cur, split, game); // Affiche les informations détaillées de la technologie sélectionnée dans la partie droite de la fenêtre
 }
 
 int ConfirmMenu(WINDOW* win, const char* message) {
-    int width = strlen(message) + 10;
-    int height = 5;
+    // Calculer la largeur maximale (70% de la fenêtre parente)
+    int max_width = (getmaxx(win) * 7) / 10;
+    if (max_width < 30) max_width = 30;
+    if (max_width > 100) max_width = 100;
+    
+    // Wrapper le message sur plusieurs lignes si nécessaire
+    const char* options_line = "O: confirmer | N: annuler";
+    int options_len = strlen(options_line);
+    int content_width = max_width - 4; // 2 caractères de marge de chaque côté
+    
+    if (content_width < 20) content_width = 20;
+    
+    // Compter le nombre de lignes nécessaires pour le message
+    int msg_len = strlen(message);
+    int lines = (msg_len + content_width - 1) / content_width;
+    if (lines < 1) lines = 1;
+    
+    // Déterminer les dimensions finales
+    int width = content_width + 4; // +2 pour marges +2 pour bordures
+    if (options_len + 4 > width) {
+        width = options_len + 4;
+    }
+    
+    int height = lines + 4; // +1 pour ligne vide +1 pour options +2 pour bordures
+    
     int startX = (getmaxx(win) - width) / 2;
     int startY = (getmaxy(win) - height) / 2;
+    
+    if (startX < 0) startX = 0;
+    if (startY < 0) startY = 0;
 
     WINDOW* confirmWin = newwin(height, width, startY, startX);
     box(confirmWin, 0, 0);
 
-    mvwprintw(confirmWin, 1, 2, "%s", message);
-    mvwprintw(confirmWin, 2, 2, "O: confirmer | N: annuler");
+    // Afficher le message avec wrapping
+    int y = 1;
+    int msg_idx = 0;
+    while (msg_idx < msg_len && y < height - 2) {
+        int to_print = content_width;
+        if (msg_idx + to_print > msg_len) {
+            to_print = msg_len - msg_idx;
+        }
+        mvwprintw(confirmWin, y, 2, "%.*s", to_print, message + msg_idx);
+        msg_idx += to_print;
+        y++;
+    }
+    
+    // Afficher les options
+    mvwprintw(confirmWin, height - 2, 2, "%s", options_line);
 
     wrefresh(confirmWin);
 

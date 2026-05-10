@@ -1,6 +1,8 @@
 #ifndef RENDER_H
 #define RENDER_H
 
+#include <ncurses.h>
+
 #include "../map.h"
 #include "../technologies.h"
 #include "../game.h"
@@ -17,6 +19,15 @@
 #define HEX_MIN_W 4
 #define HEX_MIN_H 3
 
+#define TECH_TREE_INFO_WIDTH 60
+#define TECH_TREE_MARGIN_X 1
+#define TECH_TREE_MARGIN_Y 1
+
+#define TECH_PAIR_UNLOCKED 10
+#define TECH_PAIR_AVAILABLE 11
+#define TECH_PAIR_LOCKED 12
+#define TECH_PAIR_CURRENT 13
+
 typedef struct _HexZoomProfile {
     int w;
     int h;
@@ -28,6 +39,11 @@ extern int HEX_W; // Largeur dynamique d'un hexagone en caractères
 extern int HEX_H; // Hauteur dynamique d'un hexagone en caractères
 extern int HEX_COL_STEP; // Pas horizontal entre deux hexagones
 extern int HEX_ROW_STEP; // Pas vertical entre deux hexagones
+
+extern int TECH_BOX_W;
+extern int TECH_BOX_H;
+extern int TECH_SPACING_X;
+extern int TECH_SPACING_Y;
 
 extern int MAP_WIDTH; // Largeur de la zone de la carte en caractères
 extern int MAP_HEIGHT; // Hauteur de la zone de la carte en caractères
@@ -60,9 +76,9 @@ void DrawBottomUi();// Dessine la zone de l'interface utilisateur en bas de l'é
 void SetBottomMessage(const char* msg, int timer_duration); // Définit un message temporaire à afficher dans l'UI du bas
 void InitUI();
 void AdjustHexZoom(int delta); // Ajuste le zoom des hexagones (+ pour zoomer, - pour dezoomer) puis recalcule le layout.
-void DrawTechTree(int cameraxTech, int camerayTech, Tech* current_tech); // Dessine la fenêtre de l'arbre technologique. Affiche les technologies disponibles, leurs coûts, etc.
+void DrawTechTree(int cameraxTech, int camerayTech, Game* game, Tech* current_tech); // Dessine la fenêtre de l'arbre technologique. Affiche les technologies disponibles, leurs coûts, etc.
 // void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech); // Dessine les liens entre les technologies dans l'arbre technologique.
-void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX); // Dessine les informations détaillées d'une technologie sélectionnée dans la même fenêtre que l'arbre technologique, à une position fixe à droite de la partie réservée à l'affichage de l'arbre.
+void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX, Game* game); // Dessine les informations détaillées d'une technologie sélectionnée dans la même fenêtre que l'arbre technologique, à une position fixe à droite de la partie réservée à l'affichage de l'arbre.
 int ConfirmMenu(WINDOW* win, const char* message); // Affiche un message de confirmation dans une fenêtre modale et attend que l'utilisateur appuie sur une touche pour continuer. Retourne 1 si confirmé, 0 sinon.
 
 typedef struct {

@@ -156,7 +156,7 @@ void game_next_turn(Game* game, Map* map) {
     city_update_all_healths(game);
     city_update_all_populations(game, map);
     city_update_all_sizes(game, map);
-    
+    unlock_current_tech(game);
     // Restaure les points de mouvement pour toutes les unités
     for (List* l = game->units; l != NULL; l = l->next) {
         Unit* unit = *(Unit**)l->data;

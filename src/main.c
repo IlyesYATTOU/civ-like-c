@@ -41,7 +41,8 @@ void render_frame(Map *map, int x, int y, Game* game) {
     DrawBottomUi();
 
     if (currentState == STATE_TECH) {
-        DrawTechTree(cameraxTech, camerayTech, tech_menu_selected);
+        current_tech = game->current_tech;
+        DrawTechTree(cameraxTech, camerayTech, game, tech_menu_selected);
         wnoutrefresh(tech_tree);
     } 
     else {
@@ -166,11 +167,8 @@ int main() {
     city_create(&game, &map, y, x);
     map.cases[y][x].ville->population = 17; // Augmente la population pour faire grossir la ville
     city_update_all_sizes(&game, &map); // Met à jour la taille de la ville en fonction de sa population
-    map.cases[y][x].ville->population = 07; // Augmente la population pour faire grossir la ville
+    map.cases[y][x].ville->population = 0; // Augmente la population pour faire grossir la ville
     game.science_totale = 500;
-    unlock_tech(ecriture, &game); // Débloque la technologie d'écriture pour débloquer la bibliothèque
-    city_add_project(map.cases[y][x].ville, Projet_Biblioteque);
-
 
     // On pose quelques unités autour pour l'exemple
     if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);

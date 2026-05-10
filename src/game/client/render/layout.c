@@ -8,6 +8,11 @@ int HEX_H = HEX_MIN_H;
 int HEX_COL_STEP = 4;  // Odd-q: emboitement pour hex 5x3 (largeur-1)
 int HEX_ROW_STEP = 2;  // Odd-q: emboitement pour hex 5x3 (hauteur-1)
 
+int TECH_BOX_W = 44;
+int TECH_BOX_H = 5;
+int TECH_SPACING_X = 50;
+int TECH_SPACING_Y = 7;
+
 int MAP_WIDTH;
 int MAP_HEIGHT;
 int UI_WIDTH;
@@ -97,3 +102,4 @@ void AdjustHexZoom(int delta) { // Ajuste le niveau de zoom des hexagones en fon
     ComputeLayout(); // Recalcule la disposition de l'interface utilisateur et de la carte en fonction du nouveau niveau de zoom.
     InitUI();
 }
+
