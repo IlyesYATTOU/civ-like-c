@@ -125,10 +125,7 @@ extern TechNode nodes[MAX_TECHS]; //tableau de tous les noeuds de l'arbre des te
 extern int NodeCount; //nombre de noeuds dans l'arbre des technologie
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
 extern Tech* current_tech; //technologie actuellement sélectionnée par le joueur.
-<<<<<<< HEAD
 extern Tech* ecriture; //technologie d'écriture, qui est utilisée dans plusieurs fonctions de cities.c, donc elle est déclarée en externe pour pouvoir y accéder depuis ce fichier.
-=======
 extern Tech* tech_menu_selected; //technologie actuellement sélectionnée dans le menu des technologies, qui peut être différente de current_tech si le joueur a sélectionné une technologie dans le menu mais ne l'a pas encore débloquée.
->>>>>>> c2cc8dd (Fix bug arbre des technologies)
 
 #endif
