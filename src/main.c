@@ -169,6 +169,7 @@ int main() {
     city_update_all_sizes(&game, &map); // Met à jour la taille de la ville en fonction de sa population
     map.cases[y][x].ville->population = 0; // Augmente la population pour faire grossir la ville
     game.science_totale = 500;
+    unit_create(GUERRIER, x + 10, y, &map, &game); // Ajoute une unité pour montrer les unités à côté de la ville
 
     // On pose quelques unités autour pour l'exemple
     if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);

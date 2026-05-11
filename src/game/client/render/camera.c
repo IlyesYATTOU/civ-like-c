@@ -61,6 +61,12 @@ void CameraCenter(int x, int y) { //Centre la caméra sur les coordonnées (x, y
 	CameraBornee();
 }
 
+void CameraCenterCity(int x, int y) { //Centre la caméra sur les coordonnées (x, y) pour une ville, puis vérifie les limites
+	camera_x = x - camera_view_w / 4;
+	camera_y = y - camera_view_h / 2;
+	CameraBornee();
+}
+
 void CameraCenterTech(int x, int y) { //Centre la caméra sur les coordonnées (x, y) pour l'arbre des technologies, puis vérifie les limites
 	cameraxTech = x - cameraViewwTech / 2;
 	camerayTech = y - cameraViewhTech / 2;

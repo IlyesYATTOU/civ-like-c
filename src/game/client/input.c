@@ -170,7 +170,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                     if (HEX_W <= 4) {
                         AdjustHexZoom(1);
                     }
-                    CameraCenter(*CurseurX, *CurseurY);
+                    CameraCenterCity(*CurseurX, *CurseurY);
                 }
                 break;
 
