@@ -155,7 +155,6 @@ int main(int argc, char* argv[]) {
                         int cy=i*(hexh/1.92)+(hexh/1.5);
                         int dx = event.button.x+offsetx-cx;
                         int dy = event.button.y +offsety-cy;
-                        printf("x= %d, y =%d\n", event.button.x, event.button.y);
                         int dist = dx*dx+dy*dy;
                         if (mindist==-1||dist<mindist) {
                             mindist=dist;
