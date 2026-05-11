@@ -11,4 +11,4 @@ tests:
     - apt-get install -y make cmake libcmocka-dev
 
   script:
-    - make test
+    - timeout 1m make test
