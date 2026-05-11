@@ -120,11 +120,26 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         if (map && map_x >= 0 && map_x < Largeur &&
             map_y >= 0 && map_y < Hauteur)
         {
-            if (map->cases[map_y][map_x].ville)
-                draw_char(sy, sx, 3, 2, 'V');
+
+            //            "𝈉 ",
+            //"𝈉 ",
+            // "𝈉___",
+            //"𝈉/   \𝈉",
+            //"𝈉|[] |𝈉𝈉",
+            // "𝈉𝈉𝈉𝈉"
+
+            if (map->cases[map_y][map_x].ville) {
+                    wattron(map_win, style);
+                    draw_str(sy, sx, 2, 1,  "___");
+                    draw_str(sy, sx, 1, 2, "/   \\");
+                    wattroff(map_win, A_UNDERLINE);
+                    draw_str(sy, sx, 1, 3, "|[] |");
+                    wattroff(map_win, A_UNDERLINE);
+                    wattroff(map_win, style);
+            }
 
             if (map->cases[map_y][map_x].unit)
-                draw_char(sy, sx, 4, 2, 'U');
+                draw_char(sy, sx, 4, 4, 'U');
         }
     }
     }
