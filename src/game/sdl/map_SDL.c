@@ -56,13 +56,14 @@ int main(int argc, char* argv[]) {
         exit(-1);
     }
 
-    SDL_Texture *textures[6];
+    SDL_Texture *textures[7];
     textures[0] = IMG_LoadTexture(renderer, "static/plaine.png");
     textures[1] = IMG_LoadTexture(renderer, "static/foret.png");
     textures[2] = IMG_LoadTexture(renderer, "static/montagne.png");
     textures[3] = IMG_LoadTexture(renderer, "static/eau.png");
     textures[4] = IMG_LoadTexture(renderer, "static/desert.png");
     textures[5] = IMG_LoadTexture(renderer, "static/toundra.png");
+    textures[6] = IMG_LoadTexture(renderer, "static/hexrouge.png");
 
     srand(seed);
     int k = closest_to_k_divider(pgcd(largeur,hauteur), 4.5);
@@ -85,9 +86,16 @@ int main(int argc, char* argv[]) {
     int offsetx=0;
     int offsety=0;
     float zoom = 1.0;
-
+    int selectedx =-1;
+    int selectedy = -1;
+    
     int running = 1;
     while (running) {
+        int w;
+        int h;
+        SDL_GetWindowSize(window, &w,&h);
+        int taille_case =(int)(w+largeur-1)/largeur*zoom;
+        SDL_Rect bouton_tech = {10,10,100,40};
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) {
@@ -135,12 +143,29 @@ int main(int argc, char* argv[]) {
 
                 }
             }
+            if (event.type == SDL_MOUSEBUTTONDOWN) {
+                int mindist=-1;
+                selectedx = (event.button.x+offsetx)/taille_case;
+                selectedy = (event.button.y +offsety)/(taille_case*3/2);
+                for (int i=0;i<hauteur;i++) {
+                    for (int j =0;j<largeur;j++) {
+                        int hexw = taille_case;
+                        int hexh= taille_case*3/2;
+                        int cx =j*hexw+(i%2)*(hexw/2)+hexw/2;
+                        int cy=i*(hexh/1.92)+(hexh/1.5);
+                        int dx = event.button.x+offsetx-cx;
+                        int dy = event.button.y +offsety-cy;
+                        printf("x= %d, y =%d\n", event.button.x, event.button.y);
+                        int dist = dx*dx+dy*dy;
+                        if (mindist==-1||dist<mindist) {
+                            mindist=dist;
+                            selectedx=j;
+                            selectedy=i;
+                        }
+                    }
+                }
+            }
         }
-
-        int w;
-        int h;
-        SDL_GetWindowSize(window, &w,&h);
-        int taille_case =(int)(w+largeur-1)/largeur*zoom;
 
         SDL_RenderClear(renderer);
 
@@ -149,9 +174,12 @@ int main(int argc, char* argv[]) {
                 int hexw = taille_case;
                 int hexh= taille_case*3/2;
                 int px = j*(hexw)+(i%2)*(hexw/2)-offsetx;
-                int py = i*(hexh/2)-offsety;
+                int py = i*(hexh/1.92)-offsety;
                 SDL_Rect dest = {px, py, taille_case, hexh};
                 SDL_RenderCopy(renderer, textures[map[i][j]], NULL, &dest);
+                if (i==selectedy&&j==selectedx) {
+                    SDL_RenderCopy(renderer, textures[6], NULL, &dest);
+                }
             }
         }
         SDL_RenderPresent(renderer);
