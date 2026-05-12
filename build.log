@@ -1,0 +1,14 @@
+cc src/main.o src/game/game.o src/game/cities.o src/game/unit.o src/game/building.o src/game/map.o src/game/deplacement.o src/game/technologies.o src/ressources/list.o src/game/client/render/layout.o src/game/client/render/terrain.o src/game/client/render/hex.o src/game/client/render/map.o src/game/client/render/adminmode.o src/game/client/render/ui.o src/game/client/input.o src/game/client/ncurses_init.o src/game/client/render/camera.o src/game/client/gamestate.o src/game/client/render/deplacement.o src/game/client/render/menudemarrage.o -fsanitize=address -lncursesw -ltinfo -lm -o program
+/usr/x86_64-unknown-linux-gnu/bin/ld.bfd : src/game/client/render/menudemarrage.o : dans la fonction « RenderMenuDemarrage » :
+menudemarrage.c:(.text+0x1f2) : référence indéfinie vers « new_item »
+/usr/x86_64-unknown-linux-gnu/bin/ld.bfd : menudemarrage.c:(.text+0x27e) : référence indéfinie vers « new_menu »
+/usr/x86_64-unknown-linux-gnu/bin/ld.bfd : menudemarrage.c:(.text+0x2ff) : référence indéfinie vers « post_menu »
+/usr/x86_64-unknown-linux-gnu/bin/ld.bfd : menudemarrage.c:(.text+0x3a6) : référence indéfinie vers « menu_driver »
+/usr/x86_64-unknown-linux-gnu/bin/ld.bfd : menudemarrage.c:(.text+0x3bf) : référence indéfinie vers « menu_driver »
+/usr/x86_64-unknown-linux-gnu/bin/ld.bfd : menudemarrage.c:(.text+0x3d3) : référence indéfinie vers « current_item »
+/usr/x86_64-unknown-linux-gnu/bin/ld.bfd : menudemarrage.c:(.text+0x3e9) : référence indéfinie vers « item_name »
+/usr/x86_64-unknown-linux-gnu/bin/ld.bfd : menudemarrage.c:(.text+0x4a1) : référence indéfinie vers « unpost_menu »
+/usr/x86_64-unknown-linux-gnu/bin/ld.bfd : menudemarrage.c:(.text+0x4b0) : référence indéfinie vers « free_menu »
+/usr/x86_64-unknown-linux-gnu/bin/ld.bfd : menudemarrage.c:(.text+0x502) : référence indéfinie vers « free_item »
+collect2: erreur: ld a retourné le statut de sortie 1
+make: *** [makefile:41: program] Error 1

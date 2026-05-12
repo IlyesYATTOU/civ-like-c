@@ -1,7 +1,7 @@
 CC = cc
 
-CFLAGS = -Wall -Wextra -Werror -std=c99 -fsanitize=address -I./src
-LDFLAGS = -fsanitize=address -lncursesw -ltinfo -lm
+CFLAGS = -Wall -Wextra -Werror -std=c99 -I./src
+LDFLAGS = -lmenuw -lncursesw -ltinfo -lm
 
 SRC = src/main.c \
       src/game/game.c \
@@ -22,7 +22,8 @@ SRC = src/main.c \
       src/game/client/ncurses_init.c \
       src/game/client/render/camera.c\
       src/game/client/gamestate.c\
-      src/game/client/render/deplacement.c
+      src/game/client/render/deplacement.c\
+	  src/game/client/render/menudemarrage.c
 
 GAME_SRC = src/game/game.c \
            src/game/map.c \

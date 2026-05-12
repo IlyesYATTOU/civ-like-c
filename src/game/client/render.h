@@ -90,11 +90,20 @@ typedef struct {
     const char* large_r4;
 } TerrainPatterns;
 
+typedef enum {
+    NewGame,
+    LoadGame,
+    Options,
+    Exit
+} MenuChoice;
+
+
 int terrain_style(Terrain t);
 TerrainPatterns get_terrain_patterns(Terrain t);
 int HexaEcranX(int map_x);
 int HexaEcranY(int map_x, int map_y);
 void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_above, bool has_above, Map* map, int map_x, int map_y);
 void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map);
+MenuChoice RenderMenuDemarrage(); // Affiche le menu de démarrage du jeu et retourne le choix de l'utilisateur (Nouvelle partie, Charger partie, Options, Quitter)
 #endif
 

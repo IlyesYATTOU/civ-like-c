@@ -13,6 +13,7 @@
 #include "game/cities.h"
 #include "game/unit.h"
 
+
 static void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
     if (map != NULL && game != NULL) {
         for (List* l = game->units; l != NULL; ) {
@@ -156,7 +157,19 @@ int main() {
     generate_map(&map, 32);
     setup_initial_state(&map, &game);
 
+    MenuChoice choice = RenderMenuDemarrage();
 
+    switch (choice) {
+        case NewGame:
+            break; // Continuer le lancement du jeu
+        case LoadGame:
+            break; // TODO: Implémenter le chargement de partie
+        case Options:
+            break; // TODO: Implémenter les options
+        case Exit:
+            cleanup_game_state(&map, &game, tech_root);
+            return 0; // Quitter le jeu
+    }
 
     int x = Largeur / 2;
     int y = Hauteur / 2;
@@ -177,6 +190,8 @@ int main() {
     // -------------------------------------
     
     CameraCenter(x, y);
+
+
 
     timeout(1);// 1ms de timeout pour getch, pour permettre un rafraichissement régulier même sans input
 
