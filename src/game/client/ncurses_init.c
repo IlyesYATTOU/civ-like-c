@@ -30,6 +30,10 @@ void init_ncurses() {
         init_pair(COLOR_PAIR_TOUNDRA,  COLOR_CYAN,    COLOR_BLACK);
         init_pair(COLOR_PAIR_CURSOR,   COLOR_RED,     COLOR_BLACK);
         init_pair(COLOR_PAIR_CITY_OUTLINE, COLOR_MAGENTA, COLOR_BLACK);
+        init_pair(TECH_PAIR_UNLOCKED, COLOR_WHITE,   COLOR_BLACK);
+        init_pair(TECH_PAIR_AVAILABLE, COLOR_CYAN,   COLOR_BLACK);
+        init_pair(TECH_PAIR_LOCKED,    COLOR_WHITE,   COLOR_BLACK);
+        init_pair(TECH_PAIR_CURRENT,   COLOR_MAGENTA, COLOR_BLACK);
         //Couleur gold
         init_pair(8, COLOR_YELLOW,   COLOR_BLACK); // Couleur pour les unités (modifiable)
     }

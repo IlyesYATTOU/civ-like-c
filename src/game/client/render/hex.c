@@ -20,6 +20,60 @@ static inline void draw_str(int sy, int sx, int dx, int dy, const char* str) {//
     }
 }
 
+static inline void draw_city_sprite(int sx, int sy, int map_x, int map_y, Ville* ville, Map* map) {
+    const char* symbol = NULL;
+    
+    if (ville && ville->batiments && ((map_x + map_y) % 2 == 0) && map) {
+        const char* built[10];
+        int num_built = 0;
+        
+        if (ville->batiments->marche) built[num_built++] = "$";
+        if (ville->batiments->caserne) built[num_built++] = "⚔";
+        if (ville->batiments->biblioteque) built[num_built++] = "📚";
+        if (ville->batiments->grenier) built[num_built++] = "🌾";      
+        if (ville->batiments->atelier) built[num_built++] = "🔨";     
+        if (ville->batiments->muraille) built[num_built++] = "🧱";    
+        
+        if (num_built > 0) {
+            int rank = 0;
+           
+            for (int cy = (ville->y > 15 ? ville->y - 15 : 0); cy < (ville->y + 15 < Hauteur ? ville->y + 15 : Hauteur); cy++) {
+                for (int cx = (ville->x > 15 ? ville->x - 15 : 0); cx < (ville->x + 15 < Largeur ? ville->x + 15 : Largeur); cx++) {
+                    if (map->cases[cy][cx].ville == ville && ((cx + cy) % 2 == 0)) {
+                        if (cx == map_x && cy == map_y) {
+                            if (rank < num_built) {
+                                symbol = built[rank];
+                            }
+                            goto found_rank;
+                        }
+                        rank++;
+                    }
+                }
+            }
+            found_rank:;
+        }
+    }
+
+    if (symbol != NULL) {
+        draw_str(sy, sx, 2, 1, "___");
+        draw_str(sy, sx, 1, 2, "/   \\");
+        draw_str(sy, sx, 3, 2, symbol);
+        draw_str(sy, sx, 1, 3, "|[] |");
+    } else {
+        
+        if ((map_x + map_y) % 2 == 0) {
+            draw_str(sy, sx, 2, 1, "___");
+            draw_str(sy, sx, 1, 2, "/   \\");
+            draw_str(sy, sx, 1, 3, "|[] |");
+        } else {
+            
+            draw_str(sy, sx, 3, 1, "/\\");
+            draw_str(sy, sx, 2, 2, "|[]|");
+            draw_str(sy, sx, 2, 3, "|[]|");
+        }
+    }
+}
+
 void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_above, bool has_above, Map* map, int map_x, int map_y) {
     TerrainPatterns p = get_terrain_patterns(t);
 
@@ -55,23 +109,31 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         wattroff(map_win, A_UNDERLINE);
         wattroff(map_win, border_style);
 
+        bool has_ville = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].ville);
+        bool has_unit = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].unit);
+
         wattron(map_win, style);
-        draw_str(sy, sx, 1, 1, p.small_top);
+        if (!has_ville && !has_unit) {
+            draw_str(sy, sx, 1, 1, p.small_top);
+        } else {
+            draw_str(sy, sx, 1, 1, "   ");
+            if (has_ville) {
+                draw_char(sy, sx, 1, 1, 'V');
+            }
+        }
+        if (has_unit) {
+            draw_char(sy, sx, 3, 1, 'U');
+        }
 
         wattron(map_win, A_UNDERLINE);
-        draw_str(sy, sx, 1, 2, p.small_bot);
+        if (!has_ville && !has_unit) {
+            draw_str(sy, sx, 1, 2, p.small_bot);
+        } else {
+           
+            draw_str(sy, sx, 1, 2, "   ");
+        }
         wattroff(map_win, A_UNDERLINE);
         wattroff(map_win, style);
-
-        if (map && map_x >= 0 && map_x < Largeur &&
-            map_y >= 0 && map_y < Hauteur)
-        {
-            if (map->cases[map_y][map_x].ville)
-                draw_char(sy, sx, 1, 1, 'V');
-
-            if (map->cases[map_y][map_x].unit)
-                draw_char(sy, sx, 3, 1, 'U');
-        }
     } else {
 
         wattron(map_win, border_style);
@@ -107,25 +169,54 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         wattroff(map_win, border_style);
         
 
+        bool has_ville = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].ville);
+        bool has_unit = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].unit);
+
         wattron(map_win, style);
-        draw_str(sy, sx, 2, 1, p.large_r1);
-        draw_str(sy, sx, 1, 2, p.large_r2);
-        draw_str(sy, sx, 1, 3, p.large_r3);
+        if (!has_ville && !has_unit) {
+            draw_str(sy, sx, 2, 1, p.large_r1);
+            draw_str(sy, sx, 1, 2, p.large_r2);
+            draw_str(sy, sx, 1, 3, p.large_r3);
+        } else {
+            draw_str(sy, sx, 2, 1, "    ");
+            draw_str(sy, sx, 1, 2, "      ");
+            draw_str(sy, sx, 1, 3, "      ");
+            if (has_ville) {
+                draw_city_sprite(sx, sy, map_x, map_y, map->cases[map_y][map_x].ville, map);
+            }
+        }
+        if (has_unit) {
+            
+            const char* unit_str = "U";
+            if (map->cases[map_y][map_x].unit->type == COLON) {
+                unit_str = "🯅⚑"; 
+            } else if (map->cases[map_y][map_x].unit->type == GUERRIER) {
+                unit_str = "🯅⚔";
+            }
+            
+            if (!has_ville) {
+                draw_str(sy, sx, 3, 2, unit_str);
+            }
+        }
         
         wattron(map_win, A_UNDERLINE);
-        draw_str(sy, sx, 2, 4, p.large_r4);
+        if (!has_ville && !has_unit) {
+            draw_str(sy, sx, 2, 4, p.large_r4);
+        } else {
+            draw_str(sy, sx, 2, 4, "    ");
+        }
+        
+        if (has_ville && has_unit) {
+            const char* unit_str = "U";
+                if (map->cases[map_y][map_x].unit->type == COLON) {
+                    unit_str = "🯅⚑"; 
+                } else if (map->cases[map_y][map_x].unit->type == GUERRIER) {
+                    unit_str = "🯅⚔";
+                }
+                draw_str(sy, sx, 3, 4, unit_str);
+            }
+        }
         wattroff(map_win, A_UNDERLINE);
         wattroff(map_win, style);
-
-        if (map && map_x >= 0 && map_x < Largeur &&
-            map_y >= 0 && map_y < Hauteur)
-        {
-            if (map->cases[map_y][map_x].ville)
-                draw_char(sy, sx, 3, 2, 'V');
-
-            if (map->cases[map_y][map_x].unit)
-                draw_char(sy, sx, 4, 2, 'U');
-        }
     }
-    }
-
+    

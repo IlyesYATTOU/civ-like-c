@@ -10,6 +10,7 @@ int CreateUnitConfirmSelection = 0;
 int BuildingMenuSelection = 0;
 int BuildingConfirmSelection = 0;
 
+
 int selectedUnitX = -1;
 int selectedUnitY = -1;
 int selectedCityX = -1;

@@ -133,5 +133,6 @@ extern Tech* artisanat;
 extern Tech* commerce;
 extern Tech* equitation;
 extern Tech* chasse;
+extern Tech* tech_menu_selected; //technologie actuellement sélectionnée dans le menu des technologies, qui peut être différente de current_tech si le joueur a sélectionné une technologie dans le menu mais ne l'a pas encore débloquée.
 
 #endif
