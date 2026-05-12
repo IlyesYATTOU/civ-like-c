@@ -10,6 +10,13 @@ int NodeCount = 0;
 
 Tech* current_tech = NULL; //la technologie actuellement sélectionnée dans le menu des technologies. Si aucune technologie n'est sélectionnée, cette variable vaut NULL.
 Tech* ecriture = NULL;
+Tech* maconnerie = NULL;
+Tech* agriculture = NULL;
+Tech* irrigation = NULL;
+Tech* artisanat = NULL; 
+Tech* equitation = NULL;
+Tech* commerce = NULL;
+Tech* chasse = NULL;
 
 
 int to_unlock = 0; //initialisation du nombre de technologies restantes à débloquer pour atteindre la victoire. Cette valeur est incrémentée à chaque fois qu'une technologie est créée, et décrémentée à chaque fois qu'une technologie est débloquée. Si cette valeur atteint zéro, le joueur gagne la partie.
@@ -182,22 +189,22 @@ Tech* init_tech_tree(void) {
     InitTech(root);
 
     // Initialisation des technologies
-    Tech* chasse = create_tech(50, "Chasse", "+1 Nourriture sur les tuiles Foret", default_tech_effect);
+    chasse = create_tech(50, "Chasse", "+1 Nourriture sur les tuiles Foret", default_tech_effect);
     InitTech(chasse);
-    Tech* agriculture = create_tech(60, "Agriculture", "+10% Nourriture dans toutes les villes", default_tech_effect);
+    agriculture = create_tech(60, "Agriculture", "+10% Nourriture dans toutes les villes", default_tech_effect);
     InitTech(agriculture);
-    Tech* artisanat = create_tech(70, "Artisanat", "Debloque Guerrier, +10% Production", default_tech_effect);
+    artisanat = create_tech(70, "Artisanat", "Debloque Guerrier, +10% Production", default_tech_effect);
     InitTech(artisanat);
     ecriture = create_tech(80, "Ecriture", "Debloque Bibliotheque, +10% Science", default_tech_effect);
     InitTech(ecriture);
-    Tech* equitation = create_tech(100, "Equitation", "+1 PM a toutes les unites terrestres", default_tech_effect);
+    equitation = create_tech(100, "Equitation", "+1 PM a toutes les unites terrestres", default_tech_effect);
     InitTech(equitation);
 
-    Tech* irrigation = create_tech(90, "Irrigation", "+20% Nourriture supplementaire", default_tech_effect);
+    irrigation = create_tech(90, "Irrigation", "+20% Nourriture supplementaire", default_tech_effect);
     InitTech(irrigation);
-    Tech* maconnerie = create_tech(100, "Maconnerie", "Debloque Muraille", default_tech_effect);
+    maconnerie = create_tech(100, "Maconnerie", "Debloque Muraille", default_tech_effect);
     InitTech(maconnerie);
-    Tech* commerce = create_tech(90, "Commerce", "Debloque Marche, +10% Or", default_tech_effect);
+    commerce = create_tech(90, "Commerce", "Debloque Marche, +10% Or", default_tech_effect);
     InitTech(commerce);
 
     // Connexions à la racine

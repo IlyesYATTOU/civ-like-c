@@ -206,7 +206,7 @@ void city_add_tile(Ville* city, int y, int x, Map* map, Game* game) {
         break;
     case Foret:
         city->production_tour += 2;
-        city->food_tour += 1;
+        city->food_tour += 1 + is_unlocked(chasse); // La technologie de chasse ajoute +1 nourriture sur les cases forêt
         break;
     case Montagne:
         city->production_tour += 3;
@@ -248,7 +248,7 @@ void city_remove_tile(Ville* city, int y, int x, Map* map) {
         break;
     case Foret:
         city->production_tour -= 2;
-        city->food_tour -= 1;
+        city->food_tour -= 1 + is_unlocked(chasse); // La technologie de chasse retire -1 nourriture sur les cases forêt
         break;
     case Montagne:
         city->production_tour -= 3;
@@ -324,7 +324,7 @@ void city_update_all_sizes(Game* game, Map* map) {
 }
 
 void city_update_population(Game* game, Map* map, Ville* city) {
-    city->food_total += city->food_tour - 2*city->population; //la nourriture nécessaire pour nourrir la population est de 2 par habitant
+    city->food_total += city->food_tour*(1+0.1*is_unlocked(agriculture)+0.2*is_unlocked(irrigation)) - 2*city->population; //la nourriture nécessaire pour nourrir la population est de 2 par habitant
     int croissance = 20 + 10*city->population;
     if(city->batiments->grenier) croissance /= 1.5; // Un grenier augmente la croissance de la ville
     if(city->food_total >= croissance) {
@@ -359,7 +359,7 @@ void city_add_project(Ville* city, Projet_type type) {
         entretien = 0;
         break;
     case Projet_Guerrier:
-        if(!city->batiments->caserne) return; // La ville n'a pas de caserne
+        if(!city->batiments->caserne || !is_unlocked(artisanat)) return; // La ville n'a pas de caserne ou la technologie nécessaire n'est pas encore débloquée
         cout = 70;
         entretien = 1;
         break;
@@ -379,7 +379,7 @@ void city_add_project(Ville* city, Projet_type type) {
         entretien = 1;
         break;
     case Projet_Marche:
-        if (city->batiments->marche) return; // La ville a déjà un marché
+        if (city->batiments->marche || (commerce != NULL && !is_unlocked(commerce))) return; // La ville a déjà un marché
         cout = 40;
         entretien = 1;
         break;
@@ -389,7 +389,7 @@ void city_add_project(Ville* city, Projet_type type) {
         entretien = 2;
         break;
     case Projet_Muraille:
-        if (city->batiments->muraille) return; // La ville a déjà une muraille
+        if (city->batiments->muraille || (maconnerie != NULL && !is_unlocked(maconnerie))) return; // La ville a déjà une muraille ou la technologie nécessaire n'est pas encore débloquée
         cout = 80;
         entretien = 2;
         break;
@@ -409,7 +409,7 @@ void city_complete_project(Game* game, Map* map, Ville* city) {
     if (city == NULL || city->projet == NULL) return; // La ville ou le projet n'existe pas
     if (city->production < city->projet->cout) return; // La ville n'a pas encore produit assez pour compléter le projet
     city->production -= city->projet->cout; // Déduit le coût du projet de la production de la ville
-    city->or_tour += city->projet->entretien; // Ajoute l'entretien du projet à l'or consommé par la ville chaque tour
+    city->entretien += city->projet->entretien; // Ajoute l'entretien du projet à l'entretien total de la ville
     switch (city->projet->type) {
     case Projet_Colon: {
         int result_c = unit_create(COLON, city->x, city->y, map, game);
@@ -540,7 +540,7 @@ int cities_no_production(Game* game) {
 
 void city_update_production(Game* game, Map* map, Ville* city) {
     if (city == NULL) return; // La ville n'existe pas
-    city->production += city->production_tour;
+    city->production += city->production_tour*(1+0.1*is_unlocked(artisanat)); // La production est augmentée par les technologies de métallurgie et de machines
     city_complete_project(game, map, city);
 }
 

@@ -167,7 +167,7 @@ int main() {
     map.cases[y][x].ville->population = 17; // Augmente la population pour faire grossir la ville
     city_update_all_sizes(&game, &map); // Met à jour la taille de la ville en fonction de sa population
     map.cases[y][x].ville->population = 07; // Augmente la population pour faire grossir la ville
-    game.science_totale = 500;
+    
     unlock_tech(ecriture, &game); // Débloque la technologie d'écriture pour débloquer la bibliothèque
     city_add_project(map.cases[y][x].ville, Projet_Biblioteque);
 

@@ -35,7 +35,7 @@ void update_or(Game *game) {
 void update_science(Game *game) {
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* ville = *(Ville**)l->data;
-        game->science_totale += ville->science_tour;
+        game->science_totale += ville->science_tour*(1+0.1*is_unlocked(ecriture)); // La technologie d'écriture augmente la science produite de 10%
     }
 }
 void destroy_ville(Ville *ville) {
@@ -156,6 +156,7 @@ void game_next_turn(Game* game, Map* map) {
     city_update_all_healths(game);
     city_update_all_populations(game, map);
     city_update_all_sizes(game, map);
+    unlock_current_tech(game);
     
     // Restaure les points de mouvement pour toutes les unités
     for (List* l = game->units; l != NULL; l = l->next) {

@@ -69,7 +69,8 @@ typedef struct _Batiments {
  * @param population la population actuelle de la ville
  * @param production_tour la quantité de production produite par la ville à chaque tour
  * @param science_tour la quantité de science produite par la ville à chaque tour
- * @param or_tour la quantité d'or consommée par la ville à chaque tour
+ * @param or_tour la quantité d'or produite par la ville à chaque tour
+ * @param entretien le coût d'entretien total de la ville en or par tour, calculé en fonction des bâtiments et projets en cours
  * @param id un identifiant unique pour chaque ville, utilisé pour déterminer quelle ville est plus ancienne que l'autre
  * @param hp les points de vie de la ville
  * @param defense les points de défense de la ville, utilisés pour calculer les dégâts subis lors d'une attaque
