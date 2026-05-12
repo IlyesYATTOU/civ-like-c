@@ -6,9 +6,5 @@ tests:
 
   image: gcc:latest
 
-  before_script:
-    - apt-get update
-    - apt-get install -y make cmake libcmocka-dev
-
   script:
     - timeout 1m make test
