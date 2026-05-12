@@ -6,5 +6,8 @@ tests:
 
   image: gcc:latest
 
+  only:
+    - main
+    - Ncurses
   script:
     - timeout 1m make test
