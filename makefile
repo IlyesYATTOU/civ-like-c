@@ -26,6 +26,12 @@ SRC = src/main.c \
 	  src/game/client/render/menudemarrage.c
 
 GAME_SRC = src/game/game.c \
+           src/game/cities.c \
+           src/game/unit.c \
+           src/game/technologies.c \
+           src/game/building.c \
+           src/game/barbares.c \
+           src/ressources/list.c \
            src/game/map.c \
            src/game/deplacement.c
 

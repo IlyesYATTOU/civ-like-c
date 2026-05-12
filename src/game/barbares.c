@@ -233,6 +233,6 @@ void tour_barbares(Map* map, int N, Game* game)
 
 void create_barbare(Camp* camp, Map* map, Game* game)
 {
-    unit_create(UNIT_GUERRIER, camp->x, camp->y, map, game);
+    unit_create(GUERRIER, camp->x, camp->y, map, game);
     map->cases[camp->x][camp->y].unit->ally = 0;
 }
