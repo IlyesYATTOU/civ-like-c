@@ -232,8 +232,7 @@ int GetAccessibleCases(Map* map, int startX, int startY, int PMmax, CaseAccessib
     return compte;
 }
 
-void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax) {
-
+void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax, int is_ally) {
     int voisins[6][2];
 
     GetVoisins(noeux->x, noeux->y, voisins);
@@ -243,21 +242,15 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax) {
         int x = voisins[i][0];
         int y = voisins[i][1];
 
-        if (!DeplacementValide(map, x, y, Xvoulue, Yvoulue)) {
-            continue;
-        }
-
-        if (ClosedList[y][x]) {
-            continue;
-        }
+        if (!DeplacementValide(map, x, y, Xvoulue, Yvoulue)) continue;
+        if (ClosedList[x][y]) continue;
+        if (map->cases[x][y].unit != NULL && is_ally == map->cases[x][y].unit->ally) continue;
+        Noeux* voisin = &Nodes[x][y];
 
         Noeux* voisin = &Nodes[y][x];
 
-        int tentative_g = noeux->g + CoutTerrain(map->cases[y][x].TypeDeTerrain);
-
-        if (tentative_g > PMmax) {
-            continue; // Les PM c'est important !
-        }
+        if (tentative_g > PMmax) continue; // Les PM c'est important !
+        //if (map->cases[Yvoulue][Xvoulue].unit == NULL) continue;
 
         if (tentative_g < voisin->g) {
 
@@ -274,11 +267,8 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax) {
     }
 }
 
-Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax) {
-
-    if (!DeplacementValide(map, xStart, yStart, xVoulue, yVoulue)
-        || !DeplacementValide(map, xVoulue, yVoulue, xVoulue, yVoulue)) {
-
+Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax, int is_ally) {
+    if (!DeplacementValide(map, xStart, yStart, xVoulue, yVoulue) || !DeplacementValide(map, xVoulue, yVoulue, xVoulue, yVoulue)) {
         return NULL;
     }
 
@@ -324,7 +314,7 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMm
 
         ClosedList[current->y][current->x] = 1;
 
-        ExploVoisins(map, current, xVoulue, yVoulue, PMmax);
+        ExploVoisins(map, current, xVoulue, yVoulue, PMmax, is_ally);
     }
 
     return NULL;
@@ -403,5 +393,64 @@ void PrintMapChemin(Map* map) {
         }
 
         printf("\n");
+    }
+}
+
+void MoveUnitToCase(Game* game, Map* map, Unit* unit, int x, int y)
+{
+    map->cases[y][x].unit = unit;
+    map->cases[unit->y][unit->x].unit = NULL;
+    unit->x = x;
+    unit->y = y;
+    if (map->cases[y][x].camp != NULL)
+    {
+        destroy_camp(x, y, map, game);
+    }
+}
+
+void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, int y_destination)
+{
+    int x_start = unit->x;
+    int y_start = unit->y;
+    Point chemin[500];
+    Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, 99999, unit->ally);
+    int k = ReturnChemin(node, chemin);
+    for (int i = k-2; i >=0;i = i-1 )
+    {
+        int next_x = chemin[i].x;
+        int next_y = chemin[i].y;
+        unit->pm-= CoutTerrain(map->cases[next_y][next_x].TypeDeTerrain);
+        if (unit->pm <0)
+        {
+            break;
+        }
+        if (map->cases[next_y][next_x].unit != NULL)
+        {
+            fightclub(unit->x, unit->y, next_x, next_y, map, game);
+            if (map->cases[next_y][next_x].unit == NULL)
+            {
+                MoveUnitToCase(game, map, unit, next_x, next_y);
+            }
+            else
+            {
+                break;
+            }
+        }
+        else if (map->cases[next_y][next_x].ville != NULL && unit->ally == 0)
+        {
+            fightclub(unit->x, unit->y, next_x, next_y, map, game);
+            if (map->cases[next_y][next_x].ville == NULL)
+            {
+                MoveUnitToCase(game, map, unit, next_x, next_y);
+            }
+            else
+            {
+                break;
+            }
+        }
+        else
+        {
+            MoveUnitToCase(game, map, unit, next_x, next_y);
+        }
     }
 }
