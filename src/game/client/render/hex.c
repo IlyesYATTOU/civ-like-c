@@ -80,6 +80,13 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
     int border_style = border_color ? (border_color | A_BOLD) : 0;
     bool is_cursor = border_color != 0;
 
+
+    bool has_unit = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].unit);
+    bool is_enemy = has_unit && map->cases[map_y][map_x].unit->ally == 0;
+    if (is_enemy) {
+        style = COLOR_PAIR(9) | A_BOLD;  // rouge pour les mechants
+    }
+
     if (HEX_W == 5 && HEX_H == 3) {
 
         wattron(map_win, border_style);
@@ -110,7 +117,6 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         wattroff(map_win, border_style);
 
         bool has_ville = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].ville);
-        bool has_unit = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].unit);
 
         wattron(map_win, style);
         if (!has_ville && !has_unit) {
@@ -170,7 +176,6 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         
 
         bool has_ville = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].ville);
-        bool has_unit = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].unit);
 
         wattron(map_win, style);
         if (!has_ville && !has_unit) {
@@ -186,19 +191,15 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
             }
         }
         if (has_unit) {
-            
             const char* unit_str = "U";
             if (map->cases[map_y][map_x].unit->type == COLON || map->cases[map_y][map_x].unit->ally == 1) {
                 unit_str = "🯅⚑"; 
             } else if (map->cases[map_y][map_x].unit->type == GUERRIER || map->cases[map_y][map_x].unit->ally == 1) {
                 unit_str = "🯅⚔";
             }
-            
-            else if (map->cases[map_y][map_x].unit->type == GUERRIER || map->cases[map_y][map_x].unit->ally == 0) {
-                wattron(map_win, COLOR_PAIR(9));
+            else if (map->cases[map_y][map_x].unit->type == GUERRIER && map->cases[map_y][map_x].unit->ally == 0) {
                 unit_str = "⚔";
             }
-            ;
             
             if (!has_ville) {
                 draw_str(sy, sx, 3, 2, unit_str);
@@ -214,18 +215,17 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         
         if (has_ville && has_unit) {
             const char* unit_str = "U";
-                if (map->cases[map_y][map_x].unit->type == COLON || map->cases[map_y][map_x].unit->ally == 1) {
-                    unit_str = "🯅⚑"; 
-                } else if (map->cases[map_y][map_x].unit->type == GUERRIER || map->cases[map_y][map_x].unit->ally == 1) {
-                    unit_str = "🯅⚔";
-                }
-                else if (map->cases[map_y][map_x].unit->type == GUERRIER || map->cases[map_y][map_x].unit->ally == 0) {
-                    wattron(map_win, COLOR_PAIR(9));
-                    unit_str = "⚔";
-                }
-
-                draw_str(sy, sx, 3, 4, unit_str);
+            if (map->cases[map_y][map_x].unit->type == COLON || map->cases[map_y][map_x].unit->ally == 1) {
+                unit_str = "🯅⚑"; 
+            } else if (map->cases[map_y][map_x].unit->type == GUERRIER || map->cases[map_y][map_x].unit->ally == 1) {
+                unit_str = "🯅⚔";
             }
+            else if (map->cases[map_y][map_x].unit->type == GUERRIER && map->cases[map_y][map_x].unit->ally == 0) {
+                unit_str = "⚔";
+            }
+            
+            draw_str(sy, sx, 3, 4, unit_str);
+        }
         }
         wattroff(map_win, A_UNDERLINE);
         wattroff(map_win, style);

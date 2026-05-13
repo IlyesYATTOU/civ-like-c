@@ -13,6 +13,7 @@
 #include "render/adminmode.h"
 #include "../building.h"
 #include "../cities.h"
+#include "../barbares.h"
 
 // Recherche du voisin dans une direction relative (0=UP,1=DOWN,2=LEFT,3=RIGHT)
 static TechNode* FindNeighborInDirection(TechNode* cur, int dir) {
@@ -63,6 +64,35 @@ static TechNode* FindNeighborInDirection(TechNode* cur, int dir) {
 
     if (best == -1) return NULL;
     return &nodes[best];
+}
+
+// Vérifie si une case est valide pour l'attaque (contient un ennemi ou est adjacente à un ennemi)
+static int is_attackable(int x, int y, Map* map) {
+    if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return 0;
+    
+    // Vérifier si la case elle-même contient un ennemi
+    Unit* unit = map->cases[y][x].unit;
+    if (unit != NULL && unit->ally == 0) {
+        return 1;
+    }
+    
+    // Vérifier les 6 cases adjacentes pour un ennemi
+    int voisins[6][2];
+    GetVoisins(x, y, voisins);
+    
+    for (int i = 0; i < 6; i++) {
+        int adj_x = x + voisins[i][0];
+        int adj_y = y + voisins[i][1];
+        
+        if (adj_x >= 0 && adj_x < Largeur && adj_y >= 0 && adj_y < Hauteur) {
+            Unit* adjacent_unit = map->cases[adj_y][adj_x].unit;
+            if (adjacent_unit != NULL && adjacent_unit->ally == 0) {
+                return 1;
+            }
+        }
+    }
+    
+    return 0;
 }
 
 int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
@@ -446,20 +476,15 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
         int startX = selectedUnitX;
         int startY = selectedUnitY;
         
-        // Liste des cases adjacentes
-        int ds[6][2];
-        GetVoisins(startX, startY, ds);
-        
         switch (ch) {
 
             case KEY_LEFT:
                 if (*CurseurX > 0) {
                     int nextX = *CurseurX - 1;
                     int nextY = *CurseurY;
-                    int allow = 0;
-                    for (int i=0; i<6; i++) { if((startX + ds[i][0]) == nextX && (startY + ds[i][1]) == nextY) allow = 1;}
-                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
-                    if(allow) (*CurseurX)--;
+                    if (is_attackable(nextX, nextY, map)) {
+                        (*CurseurX)--;
+                    }
                 }
                 break;
 
@@ -467,10 +492,9 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 if (*CurseurX < Largeur - 1) {
                     int nextX = *CurseurX + 1;
                     int nextY = *CurseurY;
-                    int allow = 0;
-                    for (int i=0; i<6; i++) { if((startX + ds[i][0]) == nextX && (startY + ds[i][1]) == nextY) allow = 1;}
-                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
-                    if(allow) (*CurseurX)++;
+                    if (is_attackable(nextX, nextY, map)) {
+                        (*CurseurX)++;
+                    }
                 }
                 break;
 
@@ -478,10 +502,9 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 if (*CurseurY > 0) {
                     int nextX = *CurseurX;
                     int nextY = *CurseurY - 1;
-                    int allow = 0;
-                    for (int i=0; i<6; i++) { if((startX + ds[i][0]) == nextX && (startY + ds[i][1]) == nextY) allow = 1;}
-                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
-                    if(allow) (*CurseurY)--;
+                    if (is_attackable(nextX, nextY, map)) {
+                        (*CurseurY)--;
+                    }
                 }
                 break;
 
@@ -489,25 +512,20 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 if (*CurseurY < Hauteur - 1) {
                     int nextX = *CurseurX;
                     int nextY = *CurseurY + 1;
-                    int allow = 0;
-                    for (int i=0; i<6; i++) { if((startX + ds[i][0]) == nextX && (startY + ds[i][1]) == nextY) allow = 1;}
-                    if(!allow && (nextX == startX && nextY == startY)) allow = 1;
-                    if(allow) (*CurseurY)++;
+                    if (is_attackable(nextX, nextY, map)) {
+                        (*CurseurY)++;
+                    }
                 }
                 break;
 
             case '\n':
             case KEY_ENTER:
-                startX = selectedUnitX;
-                startY = selectedUnitY;
-
-                Unit* attacker = map->cases[startY][startX].unit;
-                Unit* defender = map->cases[*CurseurY][*CurseurX].unit;
-
-                fightclub(attacker, defender, map, game);
-
+                // Vérifier qu'on attaque bien un ennemi
+                if (map->cases[*CurseurY][*CurseurX].unit != NULL && 
+                    map->cases[*CurseurY][*CurseurX].unit->ally == 0) {
+                    fightclub(startX, startY, *CurseurX, *CurseurY, map, game);
+                }
                 
-
                 currentState = STATE_MAP;
                 break;
 

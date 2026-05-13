@@ -137,7 +137,24 @@ static void setup_initial_state(Map* map, Game* game) {
             }
             if (map->cases[y][x].TypeDeTerrain != Eau) {
                 unit_create(GUERRIER, x, y, map, game);
-                return;
+                break;
+            }
+        }
+        if (map->cases[city_y][city_x].unit != NULL) break;
+    }
+    
+    // Create an enemy unit (red)
+    for (int y = 0; y < Hauteur; y++) {
+        for (int x = 0; x < Largeur; x++) {
+            if ((x == city_x && y == city_y) || map->cases[y][x].unit != NULL) {
+                continue;
+            }
+            if (map->cases[y][x].TypeDeTerrain != Eau) {
+                if (unit_create(GUERRIER, x, y, map, game)) {
+                    // Make this unit an enemy
+                    map->cases[y][x].unit->ally = 0;
+                    return;
+                }
             }
         }
     }

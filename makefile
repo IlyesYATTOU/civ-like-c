@@ -11,6 +11,7 @@ SRC = src/main.c \
       src/game/map.c \
       src/game/deplacement.c \
       src/game/technologies.c \
+      src/game/barbares.c \
 	src/ressources/list.c \
       src/game/client/render/layout.c \
 	src/game/client/render/terrain.c \

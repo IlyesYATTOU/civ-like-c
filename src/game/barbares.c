@@ -160,38 +160,49 @@ int Max(int a, int b) {
     {
         return a;
     }
-    return b; }
+    return b;
+}
 
-
+// Polyvalent combat function: handles both unit-vs-unit and unit-vs-city
 void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
 {
-    Unit* attaquant = map->cases[x_attaquant][y_attaquant].unit;
-    if (map->cases[x_defendant][y_defendant].unit != NULL)
-    {
-        Unit* defendant = map->cases[x_defendant][y_defendant].unit;
-        defendant->hp -= Max(1, attaquant->attack - defendant->defense);
-        attaquant->hp -= Max(0, defendant->attack - attaquant->defense);
-        if (attaquant->hp <=0)
-        {
-            free_unit(attaquant, map, game);
-        }
-        if (defendant->hp <= 0)
-        {
-            free_unit(defendant, map, game);
-        }
+    if (x_attaquant < 0 || x_attaquant >= Largeur || y_attaquant < 0 || y_attaquant >= Hauteur ||
+        x_defendant < 0 || x_defendant >= Largeur || y_defendant < 0 || y_defendant >= Hauteur ||
+        map == NULL || game == NULL) {
+        return;
     }
-    else if (map->cases[x_defendant][y_defendant].ville != NULL)
-    {
-        Ville* defendant = map->cases[x_defendant][y_defendant].ville;
-        defendant->hp -= Max(1, attaquant->attack - defendant->defense);
-        attaquant->hp -= Max(0, defendant->defense - attaquant->defense);
-        if (attaquant->hp <=0)
-        {
-            free_unit(attaquant, map, game);
+
+    Unit* attacker = map->cases[y_attaquant][x_attaquant].unit;
+    if (attacker == NULL) return;
+
+    // Check if defending target is a unit
+    Unit* defender_unit = map->cases[y_defendant][x_defendant].unit;
+    if (defender_unit != NULL) {
+        // Unit vs Unit combat
+        defender_unit->hp -= Max(1, attacker->attack - defender_unit->defense);
+        attacker->hp -= Max(0, defender_unit->attack - attacker->defense);
+        
+        if (attacker->hp <= 0) {
+            free_unit(attacker, map, game);
         }
-        if (defendant->hp <= 0)
-        {
-            city_destroy(game, map, defendant);
+        if (defender_unit->hp <= 0) {
+            free_unit(defender_unit, map, game);
+        }
+        return;
+    }
+
+    // Check if defending target is a city
+    Ville* defender_city = map->cases[y_defendant][x_defendant].ville;
+    if (defender_city != NULL) {
+        // Unit vs City combat
+        defender_city->hp -= Max(1, attacker->attack - defender_city->defense);
+        attacker->hp -= Max(0, defender_city->defense - attacker->defense);
+        
+        if (attacker->hp <= 0) {
+            free_unit(attacker, map, game);
+        }
+        if (defender_city->hp <= 0) {
+            city_destroy(game, map, defender_city);
         }
     }
 }
