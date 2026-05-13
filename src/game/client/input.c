@@ -498,7 +498,16 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
             case '\n':
             case KEY_ENTER:
-                // Logique d'attaque à faire ici
+                startX = selectedUnitX;
+                startY = selectedUnitY;
+
+                Unit* attacker = map->cases[startY][startX].unit;
+                Unit* defender = map->cases[*CurseurY][*CurseurX].unit;
+
+                fightclub(attacker, defender, map, game);
+
+                
+
                 currentState = STATE_MAP;
                 break;
 

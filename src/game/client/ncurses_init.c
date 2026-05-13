@@ -36,6 +36,7 @@ void init_ncurses() {
         init_pair(TECH_PAIR_CURRENT,   COLOR_MAGENTA, COLOR_BLACK);
         //Couleur gold
         init_pair(8, COLOR_YELLOW,   COLOR_BLACK); // Couleur pour les unités (modifiable)
+        init_pair(9, COLOR_RED,   COLOR_BLACK); // Couleur pour les unités ennemies
     }
     else {
         endwin();
