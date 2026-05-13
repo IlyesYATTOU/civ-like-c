@@ -155,14 +155,13 @@ void dirige_barbare(int x_barbare, int y_barbare, Map* map, Game* game)
     (void)game;
 }
 
-int max(int a, int b)
-{
+int Max(int a, int b) {
     if (a>b)
     {
         return a;
     }
-    return b;
-}
+    return b; }
+
 
 void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
 {
@@ -170,8 +169,8 @@ void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendan
     if (map->cases[x_defendant][y_defendant].unit != NULL)
     {
         Unit* defendant = map->cases[x_defendant][y_defendant].unit;
-        defendant->hp -= max(1, attaquant->attack - defendant->defense);
-        attaquant->hp -= max(0, defendant->attack - attaquant->defense);
+        defendant->hp -= Max(1, attaquant->attack - defendant->defense);
+        attaquant->hp -= Max(0, defendant->attack - attaquant->defense);
         if (attaquant->hp <=0)
         {
             free_unit(attaquant, map, game);
@@ -184,8 +183,8 @@ void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendan
     else if (map->cases[x_defendant][y_defendant].ville != NULL)
     {
         Ville* defendant = map->cases[x_defendant][y_defendant].ville;
-        defendant->hp -= max(1, attaquant->attack - defendant->defense);
-        attaquant->hp -= max(0, defendant->defense - attaquant->defense);
+        defendant->hp -= Max(1, attaquant->attack - defendant->defense);
+        attaquant->hp -= Max(0, defendant->defense - attaquant->defense);
         if (attaquant->hp <=0)
         {
             free_unit(attaquant, map, game);
