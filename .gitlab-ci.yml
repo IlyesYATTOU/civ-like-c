@@ -4,7 +4,7 @@ stages:
 tests:
   stage: test
 
-  image: ubuntu:latest
+  image: gcc:latest
 
   only:
     - main
