@@ -261,6 +261,7 @@ TechNode* FindNode(Tech* t) {
     return NULL;
 }
 
+/*
 int save_tech_progress(Game* game){
     int progress = 0;
     for (int i = 0; i < NodeCount; i++) {
@@ -270,7 +271,7 @@ int save_tech_progress(Game* game){
     }
     return progress;
 }
-
+*/
 int get_node_index(Tech* tech) {
     for (int i = 0; i < NodeCount; i++) {
         if (nodes[i].tech == tech) {

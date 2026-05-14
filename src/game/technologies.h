@@ -2,7 +2,6 @@
 #define tech_
 #include "../ressources/list.h"
 
-
 /** @brief Structure représentant une technologie 
  * @param name : nom de la technologie
  * @param description : description de la technologie
@@ -122,7 +121,8 @@ int is_unlockable(Tech* tech);
  * @param game Le jeu dont on veut sauvegarder la progression des technologies
  * @return Un entier représentant la progression des technologies débloquées, où le i-ème bit correspond à l'état de la i-ème technologie dans le tableau nodes
  */
-int save_tech_progress(Game* game);
+//int save_tech_progress(Game* game);
+
 
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
 

@@ -24,7 +24,8 @@ SRC = src/main.c \
       src/game/client/render/camera.c\
       src/game/client/gamestate.c\
       src/game/client/render/deplacement.c\
-	  src/game/client/render/menudemarrage.c
+	  src/game/client/render/menudemarrage.c\
+	  src/game/sauvegarde.c
 
 GAME_SRC = src/game/game.c \
            src/game/cities.c \

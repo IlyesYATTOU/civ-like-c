@@ -12,6 +12,7 @@
 #include "game/game.h"
 #include "game/cities.h"
 #include "game/unit.h"
+#include "game/sauvegarde.h"
 
 
 static void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
@@ -180,7 +181,8 @@ int main() {
         case NewGame:
             break; // Continuer le lancement du jeu
         case LoadGame:
-            break; // TODO: Implémenter le chargement de partie
+            load_game(&game, &map, "save.csv");
+            break; 
         case Options:
             break; // TODO: Implémenter les options
         case Exit:
