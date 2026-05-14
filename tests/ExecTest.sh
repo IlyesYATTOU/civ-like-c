@@ -20,6 +20,9 @@ PASSED = ()
 TIMEOUTED = () #le () signifit que c'est un tableau
 
 echo "nettoyage et build" #echo c'est un print globalement
+make req > /dev/null #pour installer les dépendances nécessaires au projet et rediriger la sortie vers /dev/null pour ne pas afficher les messages d'installation
+
+
 make clean > /dev/null #pour nettoyer les fichiers de build précédents > /dev/null pour ne pas afficher les messages de nettoyage 
 
 make > /dev/null #pour construire le projet
