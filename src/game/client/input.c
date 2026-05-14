@@ -284,19 +284,13 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
                 {
                     UnitType type = (UnitCreationMenuSelection == 0) ? COLON : GUERRIER;
-                    int cost = unit_table[type].cost;
-
-                    if (game->or_total < cost) {
-                        SetBottomMessage("Pas assez d'or pour creer cette unite", 30);
-                        break;
-                    }
-
-                    if (unit_create(type, selectedCityX, selectedCityY, map, game)) {
-                        game->or_total -= cost;
-                        SetBottomMessage(type == COLON ? "Colon produit" : "Guerrier produit", 20);
-                        currentState = STATE_CITY_MENU;
-                    } else {
-                        SetBottomMessage("Creation impossible", 20);
+                    
+                    if (type == COLON) {
+                        city_add_project(map->cases[selectedCityY][selectedCityX].ville, Projet_Colon);
+                        SetBottomMessage("Colon en cours de formation", 20);
+                    } else if (type == GUERRIER) {
+                        city_add_project(map->cases[selectedCityY][selectedCityX].ville, Projet_Guerrier);
+                            SetBottomMessage("Guerrier en cours de formation", 20);
                     }
                 }
                 break;
