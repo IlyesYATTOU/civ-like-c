@@ -7,7 +7,7 @@ int is_city_around(Map* map, int x, int y, int rayon)
     {
         return 0;
     }
-    if (map->cases[x][y].ville != NULL)
+    if (map->cases[y][x].ville != NULL)
     {
         return 1;
     }
@@ -37,14 +37,14 @@ int is_city_around(Map* map, int x, int y, int rayon)
 
 int is_free(Map* map, int x, int y)
 {
-    if (map->cases[x][y].TypeDeTerrain == Eau)
+    if (map->cases[y][x].TypeDeTerrain == Eau)
     {
         return 0;
     }
     else
     {
 
-        if (is_city_around(map, x, y, 3) == 1 || map->cases[x][y].unit != NULL || map->cases[x][y].camp != NULL)
+        if (is_city_around(map, x, y, 3) == 1 || map->cases[y][x].unit != NULL || map->cases[y][x].camp != NULL)
         {
             return 0;
         }
@@ -64,11 +64,11 @@ int** get_all_free_case(Map* map)
     {
         for (int j = 0; j<Largeur; j++)
         {
-            if (is_free(map, i, j))
+            if (is_free(map, j, i))
             {
                 result[k] = malloc(2*sizeof(int));
-                result[k][0] = i;
-                result[k][1] = j;
+                result[k][0] = j;
+                result[k][1] = i;
                 k++;
             }
             
@@ -129,33 +129,14 @@ void initialise_barbares(Map* map, int N, Game* game)
     game ->nb_camp_rase = 0;
 }   
 
-void create_camp(int x, int y, Map* map, Game* game)
+void dirige_barbare(Unit* barbare, Map* map, Game* game)
 {
-    Camp* camp = malloc(sizeof(Camp));
-    camp->x = x;
-    camp->y = y;
-    map->cases[x][y].camp = camp;
-    game->nb_camp_en_vie++;
+    Point* target = Find_target_barbare(game, barbare, map);
+    MoveUnitToDestination(game, map, barbare, target->x, target->y);
 }
 
-
-void destroy_camp(int x, int y, Map* map, Game* game)
+int max(int a, int b)
 {
-    free(map->cases[x][y].camp);
-    game->nb_camp_rase ++;
-    game->or_total+= 5*game->nb_camp_rase;
-    game->nb_camp_en_vie = game->nb_camp_en_vie-1;
-}
-
-void dirige_barbare(int x_barbare, int y_barbare, Map* map, Game* game)
-{
-    (void)(x_barbare);
-    (void)y_barbare;
-    (void)map;
-    (void)game;
-}
-
-int Max(int a, int b) {
     if (a>b)
     {
         return a;
@@ -163,54 +144,15 @@ int Max(int a, int b) {
     return b;
 }
 
-
-void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
-{
-    if (x_attaquant < 0 || x_attaquant >= Largeur || y_attaquant < 0 || y_attaquant >= Hauteur ||
-        x_defendant < 0 || x_defendant >= Largeur || y_defendant < 0 || y_defendant >= Hauteur ||
-        map == NULL || game == NULL) {
-        return;
-    }
-
-    Unit* attacker = map->cases[y_attaquant][x_attaquant].unit;
-    if (attacker == NULL) return;
-
-    // Check if defending target is a unit
-    Unit* defender_unit = map->cases[y_defendant][x_defendant].unit;
-    if (defender_unit != NULL) {
-        // Unit vs Unit combat
-        defender_unit->hp -= Max(1, attacker->attack - defender_unit->defense);
-        attacker->hp -= Max(0, defender_unit->attack - attacker->defense);
-        
-        if (attacker->hp <= 0) {
-            free_unit(attacker, map, game);
-        }
-        if (defender_unit->hp <= 0) {
-            free_unit(defender_unit, map, game);
-        }
-        return;
-    }
-
-    
-    Ville* defender_city = map->cases[y_defendant][x_defendant].ville;
-    if (defender_city != NULL) {
-    
-        defender_city->hp -= Max(1, attacker->attack - defender_city->defense);
-        attacker->hp -= Max(0, defender_city->defense - attacker->defense);
-        
-        if (attacker->hp <= 0) {
-            free_unit(attacker, map, game);
-        }
-        if (defender_city->hp <= 0) {
-            city_destroy(game, map, defender_city);
-        }
-    }
-}
-
 void action_barbares(Map* map, Game* game)
 {
-    (void)map;
-    (void)game;
+    for(List* l = game->units; l != NULL; l = l->next){
+        Unit* unit = *(Unit**)l->data;
+        if (unit->ally == 0)
+        {
+            dirige_barbare(unit, map, game);
+        }
+    }
 }
 
 void tour_barbares(Map* map, int N, Game* game)
@@ -226,11 +168,11 @@ void tour_barbares(Map* map, int N, Game* game)
     {
         for (int x = 0; x<Largeur; x++)
         {
-            if (map->cases[x][y].camp != NULL)
+            if (map->cases[y][x].camp != NULL)
             {
                 if (game->nb_barbares_en_vie < 3*N)
                 {
-                    create_barbare(map->cases[x][y].camp, map, game);
+                    create_barbare(map->cases[y][x].camp, map, game);
                 }
             }
         }
@@ -244,5 +186,53 @@ void tour_barbares(Map* map, int N, Game* game)
 void create_barbare(Camp* camp, Map* map, Game* game)
 {
     unit_create(GUERRIER, camp->x, camp->y, map, game);
-    map->cases[camp->x][camp->y].unit->ally = 0;
+    map->cases[camp->y][camp->x].unit->ally = 0;
+}
+
+Point* Find_target_barbare(Game* game, Unit* barbare, Map* map)
+{
+    int min_ville = 99999;
+    Ville* ville_min = NULL;
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* city = *(Ville**)l->data;
+        Noeux* node = AStar(map, city->x, city->y, barbare->x, barbare->y, 99999, 0);
+        if (min_ville >= node->g)
+        {
+            min_ville = node->g;
+            ville_min = city;
+        }    
+    }
+
+    int min_unit = 99999;
+    Unit* unit_min = NULL;
+    for(List* l = game->units; l != NULL; l = l->next){
+        Unit* unit = *(Unit**)l->data;
+        if (unit->ally == 0)
+        {
+            Noeux* node = AStar(map, unit->x, unit->y, barbare->x, barbare->y, 99999, 0);
+            if (min_unit >= node->g)
+            {
+                min_unit = node->g;
+                unit_min = unit;
+            }    
+        }
+    }
+    
+    Point* point= malloc(sizeof(Point));
+    if (min_ville == 99999 && min_unit == 99999)
+    {
+        point->x = barbare->x;
+        point->y = barbare->y;
+    }
+    else if (min_ville <= min_unit)
+    {
+        point->x = ville_min->x;
+        point->y = ville_min->y;
+    }
+    else
+    {
+        point->x = unit_min->x;
+        point->y = unit_min->y;
+    }
+    return point;
 }
