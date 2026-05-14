@@ -186,4 +186,10 @@ void city_expand_recursive(Ville* city, Map* map, Game* game, int y, int x, int 
  */
 void city_shrink_to_size(Ville* city, Map* map, int nouvelle_taille);
 
+/** @brief Convertit un pointeur vers une structure de bâtiments en un entier
+ *  @param batiments La structure de bâtiments à convertir
+ *  @return L'entier représentant les bâtiments
+ */
+int batiment_to_int(Batiments* batiments);
+
 #endif // CITIES_H

@@ -261,6 +261,24 @@ TechNode* FindNode(Tech* t) {
     return NULL;
 }
 
+int save_tech_progress(Game* game){
+    int progress = 0;
+    for (int i = 0; i < NodeCount; i++) {
+        if(nodes[i].tech->status == 0){ //si la technologie est débloquée
+            progress |= (1 << i); //on met le i-ème bit de progress à 1
+        }
+    }
+    return progress;
+}
+
+int get_node_index(Tech* tech) {
+    for (int i = 0; i < NodeCount; i++) {
+        if (nodes[i].tech == tech) {
+            return i;
+        }
+    }
+    return -1; // Retourne -1 si la technologie n'est pas trouvée
+}
 
 
 

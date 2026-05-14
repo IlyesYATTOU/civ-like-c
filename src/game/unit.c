@@ -83,3 +83,10 @@ int entretient_units(Game* game) {
     return total_entretien;
 }
 
+int type_to_int(UnitType type) {
+    switch (type) {
+        case COLON: return 0;
+        case GUERRIER: return 1;
+        default: return -1; // Type inconnu
+    }
+}

@@ -117,6 +117,13 @@ int is_unlocked(Tech* tech);
  */
 int is_unlockable(Tech* tech);
 
+/**
+ * @brief Sauvegarde la progression des technologies débloquées dans le jeu, en utilisant un entier où chaque bit représente l'état d'une technologie (1 pour débloquée, 0 pour bloquée)
+ * @param game Le jeu dont on veut sauvegarder la progression des technologies
+ * @return Un entier représentant la progression des technologies débloquées, où le i-ème bit correspond à l'état de la i-ème technologie dans le tableau nodes
+ */
+int save_tech_progress(Game* game);
+
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
 
 
