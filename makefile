@@ -49,8 +49,7 @@ $(NAME): $(OBJ)
 	$(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
 
 # Compilation des tests
-test: $(GAME_OBJ) tests/test_barbares.c
-	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_map.c $(LDFLAGS) -o $(TEST_NAME)
+test: req test_lists test_technologies test_cities test_unit test_deplacement test_map test_barbares
 
 list.o: src/ressources/list.c
 	$(CC) $(CFLAGS) -c src/ressources/list.c -o list.o
@@ -91,6 +90,20 @@ test_deplacement: test_deplacement.o list.o game.o technologies.o cities.o map.o
 	$(CC) $(TEST_CFLAGS) test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_deplacement
 	./test_deplacement
 
+test_map.o: tests/test_map.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_map.c -o test_map.o
+
+test_map: test_map.o map.o
+	$(CC) $(TEST_CFLAGS) test_map.o map.o $(LDFLAGS) -o test_map
+	./test_map
+
+test_barbares.o: tests/test_barbares.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_barbares.c -o test_barbares.o
+
+test_barbares: test_barbares.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o barbares.o
+	$(CC) $(TEST_CFLAGS) test_barbares.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o barbares.o $(LDFLAGS) -o test_barbares
+	./test_barbares
+
 unit.o: src/game/unit.c
 	$(CC) $(CFLAGS) -c src/game/unit.c -o unit.o
 
@@ -125,4 +138,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re test
+.PHONY: all clean fclean re test req
