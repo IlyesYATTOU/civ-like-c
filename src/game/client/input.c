@@ -429,31 +429,16 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case '\n':
             case '\r':
             case KEY_ENTER:
-                if (DeplacementValide(map, startX, startY, *CurseurX, *CurseurY)) {
-                    CaseAccessible list[Hauteur * Largeur];
-                    int nb = GetAccessibleCases(map, startX, startY, selectedUnit->pm, list);
-                    int valid = 0;
-                    int pmRestants = 0;
-
-                    for (int i = 0; i < nb; i++) {
-                        if (list[i].x == *CurseurX && list[i].y == *CurseurY) {
-                            valid = 1;
-                            pmRestants = list[i].pmRestant;
-                            break;
-                        }
-                    }
-
-                    if (valid || (startX == *CurseurX && startY == *CurseurY)) {
-                        map->cases[selectedUnitY][selectedUnitX].unit = NULL;
-                        selectedUnit->x = *CurseurX;
-                        selectedUnit->y = *CurseurY;
-                        selectedUnit->pm = pmRestants;
-                        map->cases[*CurseurY][*CurseurX].unit = selectedUnit;
-                        
-                        selectedUnitX = -1;
-                        selectedUnitY = -1;
+                if (selectedUnit != NULL && DeplacementValide(map, *CurseurX, *CurseurY)) {
+                    int moveSuccess = MoveUnit(map, selectedUnit, *CurseurX, *CurseurY);
+                    if (moveSuccess) {
+                        SetBottomMessage("Unite deplacee", 20);
                         currentState = STATE_MAP;
+                    } else {
+                        SetBottomMessage("Deplacement impossible", 20);
                     }
+                } else {
+                    SetBottomMessage("Destination invalide", 20);
                 }
                 break;
 

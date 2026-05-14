@@ -9,16 +9,6 @@ typedef struct Camp{
     int y;
 } Camp;
 
-typedef struct Camp{
-    int x;
-    int y;
-} Camp;
-
-typedef struct Camp{
-    int x;
-    int y;
-} Camp;
-
 /**
  * @brief Vérifie s'il y a une ville autour d'une case donnée dans un rayon donné.
  * @param map La carte du jeu.

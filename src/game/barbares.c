@@ -163,7 +163,7 @@ int Max(int a, int b) {
     return b;
 }
 
-// Polyvalent combat function: handles both unit-vs-unit and unit-vs-city
+
 void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
 {
     if (x_attaquant < 0 || x_attaquant >= Largeur || y_attaquant < 0 || y_attaquant >= Hauteur ||
@@ -191,10 +191,10 @@ void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendan
         return;
     }
 
-    // Check if defending target is a city
+    
     Ville* defender_city = map->cases[y_defendant][x_defendant].ville;
     if (defender_city != NULL) {
-        // Unit vs City combat
+    
         defender_city->hp -= Max(1, attacker->attack - defender_city->defense);
         attacker->hp -= Max(0, defender_city->defense - attacker->defense);
         

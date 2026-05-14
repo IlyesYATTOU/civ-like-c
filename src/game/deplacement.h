@@ -27,7 +27,15 @@ typedef struct CaseAccessible {
 int GetAccessibleCases(Map* map, int startX, int startY, int PMmax, CaseAccessible* list);
 
 int distanceHexa(int x1, int y1, int x2, int y2);
-int DeplacementValide(Map* map, int x, int y, int xDest, int yDest);
+
+/**
+ * @brief Vérifie si une case est traversable (dans la carte, pas eau)
+ * @param map Pointeur vers la carte
+ * @param x Coordonnée x
+ * @param y Coordonnée y
+ * @return 1 si la case est traversable, 0 sinon
+ */
+int DeplacementValide(Map* map, int x, int y);
 void GetVoisins(int x, int y, int voisin[6][2]);
 void GetVoisins2(int x, int y, int voisin2[12][2]);
 int CoutTerrain(Terrain terrain);
@@ -59,5 +67,15 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMm
 int ReturnChemin(Noeux* goal, Point path[]); // Remplit le tableau path avec les coordonnées du chemin trouvé, retourne le nombre de points dans le chemin
 void PrintMapChemin(Map* map);
 void AfficherChemin(Noeux* noeux);
+
+/**
+ * @brief Déplace une unité vers une destination en calculant le chemin optimal.
+ * @param map Pointeur vers la carte.
+ * @param unit Pointeur vers l'unité à déplacer.
+ * @param xDest Coordonnée x de la destination.
+ * @param yDest Coordonnée y de la destination.
+ * @return 1 si le déplacement a réussi, 0 sinon.
+ */
+int MoveUnit(Map* map, Unit* unit, int xDest, int yDest);
 
 #endif

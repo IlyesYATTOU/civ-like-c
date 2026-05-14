@@ -34,18 +34,28 @@ int distanceHexa(int x1, int y1, int x2, int y2) {
     return (dx + dy + dz) / 2;
 }
 
-int DeplacementValide(Map* map, int x, int y, int xDest, int yDest) {
-    if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return 0;
-
-    if (map->cases[y][x].TypeDeTerrain == Eau) return 0;
-
-    if (map->cases[y][x].unit != NULL && !(x == xDest && y == yDest)) {
+/**
+ * @brief Vérifie si une case est traversable (dans la carte, pas eau, pas bloquée)
+ * @param map Pointeur vers la carte
+ * @param x Coordonnée x
+ * @param y Coordonnée y
+ * @return 1 si la case est traversable, 0 sinon
+ */
+int DeplacementValide(Map* map, int x, int y)
+{
+    // Vérifier les limites de la carte
+    if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) {
         return 0;
     }
 
+    // Vérifier que ce n'est pas de l'eau (terrain bloquant par défaut)
+    if (map->cases[y][x].TypeDeTerrain == Eau) {
+        return 0;
+    }
+
+    // Case valide et traversable
     return 1;
 }
-
 void GetVoisins(int x, int y, int voisin[6][2]) {
 
     // Odd-q: colonne impaire décalée vers le bas
@@ -134,7 +144,7 @@ Noeux* MinOpenList() {
 
 int GetAccessibleCases(Map* map, int startX, int startY, int PMmax, CaseAccessible* list) {
 
-    if (!DeplacementValide(map, startX, startY, startX, startY)) {
+    if (!DeplacementValide(map, startX, startY)) {
         return 0;
     }
 
@@ -199,7 +209,7 @@ int GetAccessibleCases(Map* map, int startX, int startY, int PMmax, CaseAccessib
             int x = voisins[i][0];
             int y = voisins[i][1];
 
-            if (!DeplacementValide(map, x, y, x, y)) {
+            if (!DeplacementValide(map, x, y)) {
                 continue;
             }
 
@@ -243,7 +253,7 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax) {
         int x = voisins[i][0];
         int y = voisins[i][1];
 
-        if (!DeplacementValide(map, x, y, Xvoulue, Yvoulue)) {
+        if (!DeplacementValide(map, x, y)) {
             continue;
         }
 
@@ -276,8 +286,8 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax) {
 
 Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax) {
 
-    if (!DeplacementValide(map, xStart, yStart, xVoulue, yVoulue)
-        || !DeplacementValide(map, xVoulue, yVoulue, xVoulue, yVoulue)) {
+    if (!DeplacementValide(map, xStart, yStart)
+        || !DeplacementValide(map, xVoulue, yVoulue)) {
         return NULL;
     }
 
@@ -402,4 +412,51 @@ void PrintMapChemin(Map* map) {
 
         printf("\n");
     }
+}
+
+
+int MoveUnit(Map* map, Unit* unit, int xDest, int yDest) {
+
+    if (unit == NULL || map == NULL) {
+        return 0;
+    }
+
+    // Valider que la destination est accessible
+    if (!DeplacementValide(map, xDest, yDest)) {
+        return 0;
+    }
+
+    Noeux* goal = AStar(map, unit->x, unit->y, xDest, yDest, unit->pm);
+
+    if (goal == NULL || goal->g > unit->pm) {
+        return 0;
+    }
+
+    MarquerChemin(goal);
+
+    Point path[Hauteur * Largeur];
+    int pathLength = ReturnChemin(goal, path);
+
+    if (pathLength <= 0) {
+        return 0;
+    }
+
+    // Récupérer l'ancienne position
+    int oldX = unit->x;
+    int oldY = unit->y;
+
+    // Parcourir le chemin du départ à l'arrivée (pathLength-1 à 0 car ReturnChemin retourne le chemin inversé)
+    for (int i = pathLength - 1; i >= 0; i--) {
+        unit->x = path[i].x;
+        unit->y = path[i].y;
+    }
+
+    // Soustraire le coût réel du déplacement (goal->g est le coût total)
+    unit->pm -= goal->g;
+
+    // Mettre à jour les pointeurs de la carte
+    map->cases[oldY][oldX].unit = NULL;
+    map->cases[unit->y][unit->x].unit = unit;
+
+    return 1;
 }

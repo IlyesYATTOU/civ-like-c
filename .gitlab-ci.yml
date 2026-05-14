@@ -10,4 +10,6 @@ tests:
     - main
     - Ncurses
   script:
-    - timeout 1m make test
+    - make req
+    - chmod +x tests/run_all_tests.sh
+    - timeout 5m tests/run_all_tests.sh
