@@ -15,9 +15,9 @@ TESTS=(
 
 #Resultat 
 
-FAILED = ()
-PASSED = ()
-TIMEOUTED = () #le () signifit que c'est un tableau
+FAILED=( )
+PASSED=()
+TIMEOUTED=() #le () signifit que c'est un tableau
 
 echo "nettoyage et build" #echo c'est un print globalement
 
