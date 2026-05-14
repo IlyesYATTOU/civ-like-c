@@ -29,7 +29,7 @@ echo "lancement des tests"
 
 for test in "${TESTS[@]}"; do #pour chaque test dans le tableau TESTS (${@} pour tous les éléments du tableau et les guillemets pour gérer les espaces dans les noms de test)
     echo "Running $test..."
-    timeout 5m "./tests/$test" #lancer le test avec un timeout de 5 minutes
+    timeout 5m "./$test" #lancer le test avec un timeout de 5 minutes
     RESULT=$? #récupérer le code de retour du test #$? pour récupérer le code de retour de la dernière commande exécutée (le test dans ce cas) ()
     if [ $RESULT -eq 0 ]; then #si le test a réussi -eq pour comparer les nombres et $Reulst pour récupérer la valeur de la variable RESULT
         PASSED+=("$test") #ajouter le test à la liste des tests réussis
