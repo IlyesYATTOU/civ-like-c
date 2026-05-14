@@ -1,7 +1,7 @@
 CC = cc
 
 CFLAGS = -Wall -Wextra -Werror -std=c99 -I./src
-TEST_CFLAGS = $(CFLAGS) -I./src/ressources
+TEST_CFLAGS = $(CFLAGS) -I./src/ressources -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200809L
 LDFLAGS = -lmenuw -lncursesw -ltinfo -lm
 
 SRC = src/main.c \
