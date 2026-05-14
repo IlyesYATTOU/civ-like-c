@@ -21,9 +21,11 @@ TIMEOUTED=() #le () signifit que c'est un tableau
 
 echo "nettoyage et build" #echo c'est un print globalement
 
-make clean > /dev/null #pour nettoyer les fichiers de build précédents > /dev/null pour ne pas afficher les messages de nettoyage 
+make clean #pour nettoyer les fichiers de build précédents > /dev/null pour ne pas afficher les messages de nettoyage 
 
-make > /dev/null #pour construire le projet
+make #pour construire le projet
+
+ls 
 
 echo "lancement des tests"
 
