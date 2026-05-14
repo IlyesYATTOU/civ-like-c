@@ -181,7 +181,7 @@ int main() {
         case NewGame:
             break; // Continuer le lancement du jeu
         case LoadGame:
-            load_game(&game, &map, "save.csv");
+            load_game(&game, "save.csv");
             break; 
         case Options:
             break; // TODO: Implémenter les options

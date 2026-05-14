@@ -123,8 +123,9 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 if (*CurseurY < Hauteur - 1) (*CurseurY)++;
                 break;
             
-            case 19:// CTRL + S
-                save_game(game, map, "save.csv");
+            case 'o': // CTRL + S
+            case 'O':
+                save_game(game, "save.csv");
                 SetBottomMessage("Partie sauvegardee", 30);
                 break;
             case 'a':

@@ -261,8 +261,8 @@ TechNode* FindNode(Tech* t) {
     return NULL;
 }
 
-/*
-int save_tech_progress(Game* game){
+
+int save_tech_progress(void){
     int progress = 0;
     for (int i = 0; i < NodeCount; i++) {
         if(nodes[i].tech->status == 0){ //si la technologie est débloquée
@@ -271,7 +271,17 @@ int save_tech_progress(Game* game){
     }
     return progress;
 }
-*/
+
+int load_tech_progress(Game* game, int progress) {
+    for (int i = 0; i < NodeCount; i++) {
+        if (progress & (1 << i)) { // Si le i-ème bit de progress est à 1, la technologie est débloquée
+            game->science_totale = 200; // Donne suffisamment de science pour débloquer la technologie
+            unlock_tech(nodes[i].tech, game);
+        }
+    }
+    return 1; // Succès du chargement de la progression des technologies
+}
+
 int get_node_index(Tech* tech) {
     for (int i = 0; i < NodeCount; i++) {
         if (nodes[i].tech == tech) {
