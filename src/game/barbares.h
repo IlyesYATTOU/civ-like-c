@@ -4,7 +4,6 @@
 #include "unit.h"
 #include "cities.h"
 
-<<<<<<< HEAD
 typedef struct Camp{
     int x;
     int y;
@@ -19,9 +18,6 @@ typedef struct Camp{
  * @return 1 si une ville est trouvée dans le rayon spécifié, 0 sinon.
  * @author Eric Negro
  */
-=======
-
->>>>>>> 42f1c77d91092df4f3195413a270bf0e7cd3785b
 int is_city_around(Map* map, int x, int y, int rayon);
 
 /** 
@@ -48,7 +44,6 @@ void free_result_from_previous_function_lol(int** tabl);
  * @author Eric Negro
  */
 int is_free(Map* map, int x, int y);
-<<<<<<< HEAD
 
 /** 
  * @brief Crée un camp barbare à une position donnée.
@@ -76,8 +71,6 @@ void destroy_camp(int x, int y, Map* map, Game* game);
  * @return Un tableau contenant les coordonnées de la case libre aléatoire.
  * @author Eric Negro
  */
-=======
->>>>>>> 42f1c77d91092df4f3195413a270bf0e7cd3785b
 int* get_random_free_case(Map* map);
 
 /** 
@@ -96,7 +89,6 @@ void create_random_camp(Map* map, Game* game);
  * @author Eric Negro
  */
 void initialise_barbares(Map* map, int N, Game* game);
-<<<<<<< HEAD
 
 /** 
  * @brief Dirige un barbare vers une position donnée.
@@ -126,9 +118,6 @@ void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendan
  * @param game La structure du jeu.
  * @author Eric Negro
  */
-=======
-void dirige_barbare(Unit* barbare, Map* map, Game* game);
->>>>>>> 42f1c77d91092df4f3195413a270bf0e7cd3785b
 void action_barbares(Map* map, Game* game);
 
 /**
