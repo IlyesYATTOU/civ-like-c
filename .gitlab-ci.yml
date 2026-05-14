@@ -4,12 +4,12 @@ stages:
 tests:
   stage: test
 
-  image: gcc:latest
+  image: ubuntu:latest
 
   only:
     - main
     - Ncurses
   script:
     - make req
-    - chmod +x tests/run_all_tests.sh
-    - timeout 5m tests/run_all_tests.sh
+    - chmod +x tests/ExecTest.sh
+    - timeout 5m tests/ExecTest.sh
