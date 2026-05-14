@@ -640,6 +640,38 @@ static void DrawAgricultureAsciiArt(WINDOW* win, int startX) {
     }
 }
 
+static void DrawIrrigationAsciiArt(WINDOW* win, int startX) {
+    static const wchar_t* art[] = {
+        L"⠀⠀⠀⠀⠀⠀⢀⣤⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣦⡀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⢠⡿⠉⢻⡆⠀⠀⠀⠀⢀⡀⠀⠀⠀⠀⣼⠏⠘⣷⡀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⢸⡇⠀⢸⡿⠀⠀⠀⣴⡟⢻⣦⠀⣀⠀⣿⡀⠀⣿⠇⢀⣀⠀⠀⠀",
+        L"⠀⠀⢸⣿⠛⠿⣿⣦⣿⠿⠛⠛⠀⣿⠀⠀⣿⠀⠙⠛⢿⣷⣼⡿⠟⠛⣿⠀⠀⠀",
+        L"⠀⠀⠀⣿⣆⡀⠘⣿⠏⠀⣶⠶⢶⣿⣆⣰⣿⡶⠶⣶⠀⢹⣿⠁⣀⣼⣏⠀⠀⠀",
+        L"⠀⠀⢸⣿⠛⠻⣿⣿⣿⠄⢻⣇⠀⠈⣿⣿⠁⠀⣸⡟⢠⣿⣿⡿⠛⠋⣿⠀⠀⠀",
+        L"⠀⠀⢀⣻⣆⡀⠘⣿⠇⠀⣾⠿⢷⣶⣾⣷⣶⡾⠿⣷⠀⢹⣿⠀⣀⣼⣏⠀⠀⠀",
+        L"⠀⠀⢸⣿⠛⠻⣿⣿⣿⠀⢻⣇⠀⠈⢿⡿⠁⠀⣸⡟⠠⣿⣿⡿⠛⠉⣿⠀⠀⠀",
+        L"⠀⠀⠀⢻⣦⣀⠘⣿⠇⠀⣿⠿⠿⣶⣾⣷⣶⠿⠿⣿⠀⢹⣿⢀⣀⣼⠏⠀⠀⠀",
+        L"⠀⠀⠀⠀⠈⠛⠛⣿⠛⠀⢹⣧⠀⠈⢿⡿⠁⠀⣼⡏⠀⢻⡟⠛⠉⠁⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⣿⠀⠀⠀⠙⠻⠶⢾⡷⠶⠟⠋⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"
+    };
+
+    int art_count = (int)(sizeof(art) / sizeof(art[0]));
+    int win_h = getmaxy(win);
+    int x = startX + 2;
+    int y = win_h - art_count - 2;
+
+    if (y < 1) {
+        y = 1;
+    }
+
+    for (int i = 0; i < art_count && y + i < win_h - 1; i++) {
+        mvwprintw(win, y + i, x, "%ls", art[i]);
+    }
+}
+
 static void DrawCommerceAsciiArt(WINDOW* win, int startX) {
     static const wchar_t* art[] = {
         L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
@@ -793,6 +825,10 @@ void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX, Game* ga
 
     if (selected->tech->name != NULL && strcmp(selected->tech->name, "Agriculture") == 0) {
         DrawAgricultureAsciiArt(win, startX);
+    }
+
+    if (selected->tech->name != NULL && strcmp(selected->tech->name, "Irrigation") == 0) {
+        DrawIrrigationAsciiArt(win, startX);
     }
 
     if (selected->tech->name != NULL && strcmp(selected->tech->name, "Commerce") == 0) {
