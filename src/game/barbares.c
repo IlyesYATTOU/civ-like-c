@@ -135,7 +135,7 @@ void dirige_barbare(Unit* barbare, Map* map, Game* game)
     MoveUnitToDestination(game, map, barbare, target->x, target->y);
 }
 
-int max(int a, int b)
+int Max(int a, int b)
 {
     if (a>b)
     {
@@ -219,8 +219,7 @@ Point* Find_target_barbare(Game* game, Unit* barbare, Map* map)
     }
     
     Point* point= malloc(sizeof(Point));
-    if (min_ville == 99999 && min_unit == 99999)
-    {
+    if (min_ville == 99999 && min_unit == 99999){
         point->x = barbare->x;
         point->y = barbare->y;
     }
@@ -235,4 +234,55 @@ Point* Find_target_barbare(Game* game, Unit* barbare, Map* map)
         point->y = unit_min->y;
     }
     return point;
+}
+
+// Implémentations des fonctions manquantes
+
+void create_camp(int x, int y, Map* map, Game* game)
+{
+    Camp* camp = malloc(sizeof(Camp));
+    if (camp == NULL) return;
+    
+    camp->x = x;
+    camp->y = y;
+    map->cases[y][x].camp = camp;
+    (void)game;
+}
+
+void destroy_camp(int x, int y, Map* map, Game* game)
+{
+    if (map->cases[y][x].camp != NULL) {
+        free(map->cases[y][x].camp);
+        map->cases[y][x].camp = NULL;
+    }
+    (void)game;
+}
+
+void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
+{
+    Unit* attacker = map->cases[y_attaquant][x_attaquant].unit;
+    Unit* defender = map->cases[y_defendant][x_defendant].unit;
+    Ville* city = map->cases[y_defendant][x_defendant].ville;
+    
+    if (attacker == NULL) return;
+    
+    if (defender != NULL) {
+        int damage = attacker->attack - defender->defense;
+        if (damage < 1) damage = 1;
+        
+        defender->hp -= damage;
+        
+        if (defender->hp <= 0) {
+            free_unit(defender, map, game);
+        }
+    } else if (city != NULL) {
+        int damage = attacker->attack - city->defense;
+        if (damage < 1) damage = 1;
+        
+        city->hp -= damage;
+        
+        if (city->hp <= 0) {
+            city->hp = 0;
+        }
+    }
 }

@@ -1,6 +1,8 @@
 #include "deplacement.h"
+#include "barbares.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include "client/render.h"
 
 Noeux Nodes[Hauteur][Largeur];
 Noeux* OpenList[Hauteur * Largeur];
@@ -34,12 +36,25 @@ int distanceHexa(int x1, int y1, int x2, int y2) {
     return (dx + dy + dz) / 2;
 }
 
-int DeplacementValide(Map* map, int x, int y, int xDest, int yDest) {
-    if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return 0;
+int DeplacementValide(Map* map,
+                      int x, int y,
+                      int xDest, int yDest)
+{
+    // Hors de la map
+    if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) {
+        return 0;
+    }
 
-    if (map->cases[y][x].TypeDeTerrain == Eau) return 0;
+    // Terrain infranchissable
+    if (map->cases[y][x].TypeDeTerrain == Eau) {
+        return 0;
+    }
 
-    if (map->cases[y][x].unit != NULL && !(x == xDest && y == yDest)) {
+    // Une unité bloque la case
+    // sauf si c'est la destination finale
+    if (map->cases[y][x].unit != NULL &&
+        !(x == xDest && y == yDest))
+    {
         return 0;
     }
 
@@ -243,10 +258,10 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax, i
         int y = voisins[i][1];
 
         if (!DeplacementValide(map, x, y, Xvoulue, Yvoulue)) continue;
-        if (ClosedList[x][y]) continue;
-        if (map->cases[x][y].unit != NULL && is_ally == map->cases[x][y].unit->ally) continue;
-        Noeux* voisin = &Nodes[x][y];
-
+        if (ClosedList[y][x]) continue;
+        if (map->cases[y][x].unit != NULL && is_ally == map->cases[y][x].unit->ally) continue;
+        
+        int tentative_g = noeux->g + CoutTerrain(map->cases[y][x].TypeDeTerrain);
         Noeux* voisin = &Nodes[y][x];
 
         if (tentative_g > PMmax) continue; // Les PM c'est important !
@@ -268,8 +283,8 @@ void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax, i
 }
 
 Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax, int is_ally) {
-    if (!DeplacementValide(map, xStart, yStart, xVoulue, yVoulue) || !DeplacementValide(map, xVoulue, yVoulue, xVoulue, yVoulue)) {
-        return NULL;
+    if (!DeplacementValide(map, xVoulue, yVoulue,xVoulue, yVoulue)) {
+    return NULL;
     }
 
     OpenListCompteur = 0;
@@ -398,58 +413,58 @@ void PrintMapChemin(Map* map) {
 
 void MoveUnitToCase(Game* game, Map* map, Unit* unit, int x, int y)
 {
+   
     map->cases[y][x].unit = unit;
     map->cases[unit->y][unit->x].unit = NULL;
     unit->x = x;
     unit->y = y;
-    if (map->cases[y][x].camp != NULL)
+    if (map->cases[y][x].camp != NULL && unit->ally == 1)
     {
         destroy_camp(x, y, map, game);
     }
 }
 
-void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, int y_destination)
-{
+void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, int y_destination) {
+    if (unit == NULL || map == NULL || game == NULL) return;
+    if (!DeplacementValide(map, x_destination, y_destination, x_destination, y_destination)) return;
+    
     int x_start = unit->x;
     int y_start = unit->y;
+    
+    if (x_start == x_destination && y_start == y_destination) return;
+    
+    Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, unit->pm, unit->ally);
+    if (node == NULL) return;
+    
     Point chemin[500];
-    Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, 99999, unit->ally);
     int k = ReturnChemin(node, chemin);
-    for (int i = k-2; i >=0;i = i-1 )
-    {
+    if (k <= 1) return;
+    if (k == 3) { SetBottomMessage("kk", 20); }
+
+    for (int i = k - 2; i >= 0; i--) {
         int next_x = chemin[i].x;
         int next_y = chemin[i].y;
-        unit->pm-= CoutTerrain(map->cases[next_y][next_x].TypeDeTerrain);
-        if (unit->pm <0)
-        {
-            break;
-        }
-        if (map->cases[next_y][next_x].unit != NULL)
-        {
+        
+        int cout = CoutTerrain(map->cases[next_y][next_x].TypeDeTerrain);
+        if (unit->pm < cout) break;
+        
+        unit->pm -= cout;
+        
+        if (map->cases[next_y][next_x].unit != NULL && (next_x != x_destination || next_y != y_destination)) {
             fightclub(unit->x, unit->y, next_x, next_y, map, game);
-            if (map->cases[next_y][next_x].unit == NULL)
-            {
+            if (map->cases[next_y][next_x].unit == NULL) {
                 MoveUnitToCase(game, map, unit, next_x, next_y);
-            }
-            else
-            {
+            } else {
                 break;
             }
-        }
-        else if (map->cases[next_y][next_x].ville != NULL && unit->ally == 0)
-        {
+        } else if (map->cases[next_y][next_x].ville != NULL && unit->ally == 0 && (next_x != x_destination || next_y != y_destination)) {
             fightclub(unit->x, unit->y, next_x, next_y, map, game);
-            if (map->cases[next_y][next_x].ville == NULL)
-            {
+            if (map->cases[next_y][next_x].ville == NULL) {
                 MoveUnitToCase(game, map, unit, next_x, next_y);
-            }
-            else
-            {
+            } else {
                 break;
             }
-        }
-        else
-        {
+        } else {
             MoveUnitToCase(game, map, unit, next_x, next_y);
         }
     }

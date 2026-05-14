@@ -319,7 +319,7 @@ void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map) {
         return;
     Unit* u = map->cases[y][x].unit;
     if (u == NULL) return;
-    Noeux* path = AStar(map, x, y, xvoulu, yvoulu, u->pm);
+    Noeux* path = AStar(map, x, y, xvoulu, yvoulu, u->pm, u->ally);
     if (path == NULL) return;
     Point resultpath[Hauteur*Largeur];
     int len = ReturnChemin(path, resultpath);

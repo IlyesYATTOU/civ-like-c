@@ -48,7 +48,7 @@ int ReturnChemin(Noeux* goal, Point path[]); // Remplit le tableau path avec les
 void PrintMapChemin(Map* map);
 void AfficherChemin(Noeux* noeux);
 
-void MoveUnitToCase(Map* map, Unit* unit, int x, int y);
+void MoveUnitToCase(Game* game, Map* map, Unit* unit, int x, int y);
 void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, int y_destination);
 
 #endif

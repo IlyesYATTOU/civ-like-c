@@ -92,13 +92,22 @@ void initialise_barbares(Map* map, int N, Game* game);
 
 /** 
  * @brief Dirige un barbare vers une position donnée.
- * @param x_barbare La coordonnée x de la case où se trouve le barbare.
- * @param y_barbare La coordonnée y de la case où se trouve le barbare.
+ * @param barbare L'unité barbare à diriger.
  * @param map La carte du jeu.
  * @param game La structure du jeu.
  * @author Eric Negro
  */
-void dirige_barbare(int x_barbare, int y_barbare, Map* map, Game* game);
+void dirige_barbare(Unit* barbare, Map* map, Game* game);
+
+/**
+ * @brief Trouve la cible pour un barbare donné.
+ * @param game La structure du jeu.
+ * @param barbare L'unité barbare.
+ * @param map La carte du jeu.
+ * @return Un pointeur vers la cible trouvée.
+ * @author Eric Negro
+ */
+Point* Find_target_barbare(Game* game, Unit* barbare, Map* map);
 
 /**
  * @brief Gère un combat entre deux unités.

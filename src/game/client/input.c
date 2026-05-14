@@ -429,16 +429,12 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case '\n':
             case '\r':
             case KEY_ENTER:
-                if (selectedUnit != NULL && DeplacementValide(map, *CurseurX, *CurseurY)) {
-                    int moveSuccess = MoveUnit(map, selectedUnit, *CurseurX, *CurseurY);
-                    if (moveSuccess) {
-                        SetBottomMessage("Unite deplacee", 20);
-                        currentState = STATE_MAP;
-                    } else {
-                        SetBottomMessage("Deplacement impossible", 20);
-                    }
+                if (selectedUnit != NULL && DeplacementValide(map, *CurseurX, *CurseurY, *CurseurX, *CurseurY)) {
+                    MoveUnitToDestination(game, map, selectedUnit, *CurseurX, *CurseurY);
+                    //SetBottomMessage("Unite deplacee", 20);
+                    currentState = STATE_MAP;
                 } else {
-                    SetBottomMessage("Destination invalide", 20);
+                    SetBottomMessage("Deplacement impossible", 20);
                 }
                 break;
 
