@@ -4,5 +4,6 @@ test_lists
 test_cities
 snow/snow.h
 tests/test_technologies_legacy.c
+tests/test_barbares_snow.c
 test_technologies
 test_unit
