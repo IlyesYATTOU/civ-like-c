@@ -77,6 +77,9 @@ typedef struct _Batiments {
  * @param x l'abscisse x du centre de la ville sur la carte
  * @param y l'ordonnée y du centre de la ville sur la carte
  * @param size la taille actuelle de la ville, déterminée par sa population et utilisée pour calculer les cases qui lui appartiennent
+ * @param is_attacked un booléen indiquant si la ville a été attaquée pendant le tour en cours, utilisé pour appliquer une pénalité de production en cas d'attaque
+ * @param forest nombre de cases forestières présentes dans la ville, utilisées pour calculer la production de nourriture de la ville si la chasse est débloquée
+ * @param batiments une structure contenant des booléens indiquant quels bâtiments sont présents dans la ville
  * @param projet projet en cours de construction dans la ville, s'il y en a un
 */
 typedef struct Ville{
@@ -94,6 +97,7 @@ typedef struct Ville{
     int x;
     int y;
     int size;
+    int forest;
     bool is_attacked;
     Batiments* batiments;
     Projet* projet;

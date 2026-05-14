@@ -7,3 +7,4 @@ tests/test_technologies_legacy.c
 tests/test_barbares_snow.c
 test_technologies
 test_unit
+*.csv
