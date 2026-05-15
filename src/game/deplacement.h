@@ -8,7 +8,7 @@ typedef struct Noeux { //Noeud pour A* qui contient les coordonnées, les coûts
     int g, h, f;
     struct Noeux* parent;
 } Noeux;
-
+    
 extern Noeux Nodes[Hauteur][Largeur];
 extern Noeux* OpenList[Hauteur * Largeur];
 extern int OpenListCompteur;
@@ -28,12 +28,15 @@ Noeux* MinOpenList();
 //  xStart, yStart : coordonnées de départ
 //  xVoulue, yVoulue : coordonnées d'arrivée
 
-void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue);
-Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue);
+void ExploVoisins(Map* map, Noeux* noeux, int Xvoulue, int Yvoulue, int PMmax, int is_ally);
+Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMmax, int is_ally);
 
 //marquage
 void MarquerChemin(Noeux* goal);
 void PrintMapChemin(Map* map);
 void AfficherChemin(Noeux* noeux);
+
+void MoveUnitToCase(Map* map, Unit* unit, int x, int y);
+void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, int y_destination);
 
 #endif

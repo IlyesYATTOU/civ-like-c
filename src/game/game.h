@@ -3,6 +3,7 @@
 #include "../ressources/list.h"
 #include "technologies.h"
 //#include "unit.h"
+//#include "map.h"
 #include <stdbool.h>
 
 typedef enum _Type_Batiment {
@@ -107,6 +108,12 @@ typedef struct Unit{
     int pm_max;
 } Unit;
 
+typedef struct Camp{
+    int x;
+    int y;
+} Camp;
+
+
 /** @brief Représente le jeu lui-même, contenant les informations globales sur l'état du jeu
  * @param tour le numéro du tour actuel
  * @param status le statut du jeu (0 pour en cours, 1 pour victoire, 2 pour défaite)
@@ -138,5 +145,8 @@ void game_end(Game* game);
 void update_or(Game *game);
 void update_population(Game *game);
 void update_science(Game *game);
+void create_camp(int x, int y, Map* map, Game* game);
+void destroy_camp(int x, int y, Map* map, Game* game);
+void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game);
 
 #endif
