@@ -6,3 +6,4 @@ snow/snow.h
 tests/test_technologies_legacy.c
 test_technologies
 test_unit
+tests/test_runner
