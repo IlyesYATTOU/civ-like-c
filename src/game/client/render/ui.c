@@ -198,11 +198,17 @@ void DrawUnitUI(int x, int y, Map* map) {
 
     int menu_y = box_h - 3;
 
-    if (UnitMenuSelection == 0) wattron(unit_win, A_REVERSE);
+    if (u->type == COLON) {
+        if(UnitMenuSelection == 0) wattron(unit_win, A_REVERSE);
+        mvwprintw(unit_win, menu_y -1, 1, "Coloniser");
+        wattroff(unit_win, A_REVERSE);
+    }
+
+    if (UnitMenuSelection == 1) wattron(unit_win, A_REVERSE);
     mvwprintw(unit_win, menu_y, 1, "Se deplacer");
     wattroff(unit_win, A_REVERSE);
 
-    if (UnitMenuSelection == 1) wattron(unit_win, A_REVERSE);
+    if (UnitMenuSelection == 2) wattron(unit_win, A_REVERSE);
     mvwprintw(unit_win, menu_y + 1, 1, "Attaquer");
     wattroff(unit_win, A_REVERSE);
 

@@ -347,7 +347,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
             case KEY_DOWN:
                 UnitMenuSelection++;
-                if (UnitMenuSelection > 1) UnitMenuSelection = 1;
+                if (UnitMenuSelection > 2) UnitMenuSelection = 2;
                 break;
 
             case 27:
@@ -356,8 +356,13 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
             case '\n':
             case KEY_ENTER:
-                if (UnitMenuSelection == 0) currentState = STATE_MOVE;
-                if (UnitMenuSelection == 1) currentState = STATE_ATTACK;
+                if (UnitMenuSelection == 1) currentState = STATE_MOVE;
+                if (UnitMenuSelection == 2) currentState = STATE_ATTACK;
+                if (UnitMenuSelection == 0) {
+                Unit* u = map->cases[selectedUnitY][selectedUnitX].unit;
+                city_create( game, map, u->y , u->x);
+                }
+                currentState = (UnitMenuSelection == 0) ? STATE_MAP : currentState; // Si on a choisi de fortifier, on retourne directement à l'état carte après l'action, sinon on reste dans le menu de l'unité pour choisir la destination ou la cible de l'attaque
                 break;
         }
         break;
