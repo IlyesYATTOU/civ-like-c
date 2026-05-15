@@ -3,7 +3,7 @@
 GameState currentState = STATE_MAP;
 
 
-int UnitMenuSelection = 0;
+int UnitMenuSelection = 1; //ca commence par le menu de déplacement au cas ou que ce soit pas un colon
 int CityMenuSelection = 0; // permet de savoir quel action choisir pour la ville
 int UnitCreationMenuSelection = 0; //permet de faire un choix parmis les unités à créer dans le menu de création d'unité
 int CreateUnitConfirmSelection = 0;

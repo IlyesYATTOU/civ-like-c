@@ -159,6 +159,20 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 }
                 break;
 
+            case 'b':
+            case 'B':
+                if (AdminModeIsEnabled()) {
+                    Map* m = map;
+                    int x = *CurseurX;
+                    int y = *CurseurY;
+                    Ville* v = m->cases[y][x].ville;
+                    v->food_total += 100;
+                    v->production += 100;
+
+                    SetBottomMessage("Admin: +100 nourriture et production pour la ville", 20);
+                }
+                break;
+
             case '\n':
             case KEY_ENTER:
                 if (map->cases[*CurseurY][*CurseurX].unit != NULL) {
@@ -341,8 +355,12 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
         switch (ch) {
 
             case KEY_UP:
-                UnitMenuSelection--;
-                if (UnitMenuSelection < 0) UnitMenuSelection = 0;
+            UnitMenuSelection--;
+            Unit* u = map->cases[selectedUnitY][selectedUnitX].unit;
+                if (u->type != COLON) {
+                    if (UnitMenuSelection <= 0) UnitMenuSelection = 1;
+                    break;
+                }
                 break;
 
             case KEY_DOWN:
