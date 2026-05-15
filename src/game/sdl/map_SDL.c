@@ -3,6 +3,9 @@
 #include <SDL2/SDL_image.h>
 #include <stdio.h>
 #include <math.h>
+#include "../map.h"
+#include "../game.h"
+
 
 int pgcd(int a, int b) {
     while (b!=0) {
@@ -28,15 +31,18 @@ int main(int argc, char* argv[]) {
     int hauteur = atoi(argv[1]);
     int largeur = atoi(argv[2]);
 
-        int x = Largeur / 2;
-    int y = Hauteur / 2;
+
+    Game game;
+    Map map;
+    game_init(&game);
+    generate_map(&map, seed);
+        int x = largeur / 2;
+    int y = hauteur / 2;
 
     unit_create(COLON, x, y, &map, &game);
 
     // --- SHOWCASE DE LA VILLE AVANCEE ---
     city_create(&game, &map, y, x);
-    map.cases[y][x].ville->population = 17; // Augmente la population pour faire grossir la ville
-    city_update_all_sizes(&game, &map); // Met à jour la taille de la ville en fonction de sa population
     map.cases[y][x].ville->population = 0; // Augmente la population pour faire grossir la ville
     game.science_totale = 500;
     unit_create(GUERRIER, x + 10, y, &map, &game); // Ajoute une unité pour montrer les unités à côté de la ville

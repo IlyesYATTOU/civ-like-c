@@ -3,7 +3,7 @@
 #include "../ressources/list.h"
 #include "technologies.h"
 //#include "unit.h"
-//#include "map.h"
+#include "map.h"
 #include <stdbool.h>
 
 typedef enum _Type_Batiment {
