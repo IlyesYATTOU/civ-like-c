@@ -28,7 +28,24 @@ int main(int argc, char* argv[]) {
     int hauteur = atoi(argv[1]);
     int largeur = atoi(argv[2]);
 
-    
+        int x = Largeur / 2;
+    int y = Hauteur / 2;
+
+    unit_create(COLON, x, y, &map, &game);
+
+    // --- SHOWCASE DE LA VILLE AVANCEE ---
+    city_create(&game, &map, y, x);
+    map.cases[y][x].ville->population = 17; // Augmente la population pour faire grossir la ville
+    city_update_all_sizes(&game, &map); // Met à jour la taille de la ville en fonction de sa population
+    map.cases[y][x].ville->population = 0; // Augmente la population pour faire grossir la ville
+    game.science_totale = 500;
+    unit_create(GUERRIER, x + 10, y, &map, &game); // Ajoute une unité pour montrer les unités à côté de la ville
+
+    // On pose quelques unités autour pour l'exemple
+    if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);
+    if (x - 1 >= 0) unit_create(COLON, x - 1, y, &map, &game);
+    // -------------------------------------
+
 
     if (SDL_Init(SDL_INIT_EVERYTHING)!=0) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in init: %s", SDL_GetError());
@@ -56,7 +73,7 @@ int main(int argc, char* argv[]) {
         exit(-1);
     }
 
-    SDL_Texture *textures[7];
+    SDL_Texture *textures[8];
     textures[0] = IMG_LoadTexture(renderer, "static/plaine.png");
     textures[1] = IMG_LoadTexture(renderer, "static/foret.png");
     textures[2] = IMG_LoadTexture(renderer, "static/montagne.png");
@@ -64,6 +81,7 @@ int main(int argc, char* argv[]) {
     textures[4] = IMG_LoadTexture(renderer, "static/desert.png");
     textures[5] = IMG_LoadTexture(renderer, "static/toundra.png");
     textures[6] = IMG_LoadTexture(renderer, "static/hexrouge.png");
+    textures[7] = IMG_LoadTexture(renderer, "static/cities/single_house_yellow.png");
 
     srand(seed);
     int k = closest_to_k_divider(pgcd(largeur,hauteur), 4.5);
@@ -176,6 +194,9 @@ int main(int argc, char* argv[]) {
                 int py = i*(hexh/1.92)-offsety;
                 SDL_Rect dest = {px, py, taille_case, hexh};
                 SDL_RenderCopy(renderer, textures[map[i][j]], NULL, &dest);
+                if (map->cases[i][j].ville) {
+                    SDL_RenderCopy(renderer, textures[7], NULL, &dest);
+                }
                 if (i==selectedy&&j==selectedx) {
                     SDL_RenderCopy(renderer, textures[6], NULL, &dest);
                 }
