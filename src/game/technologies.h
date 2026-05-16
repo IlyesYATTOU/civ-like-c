@@ -23,6 +23,17 @@ typedef struct _Tech Tech;
 // Forward declaration to avoid circular include with game.h
 struct Game;
 
+typedef struct _TechNode {
+    Tech* tech;
+    int depth; 
+    int posY;
+    int visited;
+    int drawn;
+} TechNode;
+
+TechNode* FindNode(Tech* t);
+
+
 //On représente l'arbre des technologies par un graph orienté, lui même représenté par listes d'adjacence.
 
 //Déclaration des fonctions
@@ -40,6 +51,11 @@ Tech* create_root(void);
  *  @return Un pointeur vers la technologie créée, ou NULL si une erreur d'allocation s'est produite
  */
 Tech* create_tech(int cost, char* name, char* des, void (*f)(void));
+
+/** @brief Initialise l'arbre complet des technologies
+ *  @return La racine de l'arbre des technologies
+ */
+Tech* init_tech_tree(void);
 
 /** @brief Ajoute une dépendance entre deux technologies
  *  @param father La technologie dont dépend la seconde technologie
@@ -102,4 +118,21 @@ int is_unlocked(Tech* tech);
 int is_unlockable(Tech* tech);
 
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
+
+
+#define MAX_TECHS 1000
+extern TechNode nodes[MAX_TECHS]; //tableau de tous les noeuds de l'arbre des technologies, pour pouvoir y accéder facilement lors du calcul de la profondeur et de la position en Y de chaque technologie.
+extern int NodeCount; //nombre de noeuds dans l'arbre des technologie
+extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
+extern Tech* current_tech; //technologie actuellement sélectionnée par le joueur.
+extern Tech* ecriture; //technologie d'écriture, qui est utilisée dans plusieurs fonctions de cities.c, donc elle est déclarée en externe pour pouvoir y accéder depuis ce fichier.
+extern Tech* maconnerie;
+extern Tech* agriculture;
+extern Tech* irrigation;
+extern Tech* artisanat; 
+extern Tech* commerce;
+extern Tech* equitation;
+extern Tech* chasse;
+extern Tech* tech_menu_selected; //technologie actuellement sélectionnée dans le menu des technologies, qui peut être différente de current_tech si le joueur a sélectionné une technologie dans le menu mais ne l'a pas encore débloquée.
+
 #endif

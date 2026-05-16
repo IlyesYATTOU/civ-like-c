@@ -9,7 +9,7 @@
  *  @param y L'ordonnée y du centre de la ville
  *  @return 1 si la ville a été créée avec succès, 0 sinon
  */
-int city_create(Game* game, Map* map, int x, int y);
+int city_create(Game* game, Map* map, int y, int x);
 
 
 /** @brief Vérifie si une ville est plus âgée qu'une autre
@@ -26,7 +26,7 @@ int city_is_older(Ville* city1, Ville* city2, Game* game);
  *  @param y L'ordonnée y du centre de la tuile
  *  @return Un pointeur vers la ville trouvée, ou NULL si aucune ville n'est présente à cette position
  */
-Ville* city_get_by_position(Map* map, int x, int y);
+Ville* city_get_by_position(Map* map, int y, int x);
 
 /** @brief Détruit une ville
  *  @param game Le jeu
@@ -47,7 +47,7 @@ int number_of_cities(Game* game);
  *  @param y L'ordonnée y à vérifier
  *  @return 1 si une ville existe à cette position, 0 sinon
  */
-int city_exists(Map* map, int x, int y);
+int city_exists(Map* map, int y, int x);
 
 /** @brief Vérifie si une ville est détruite
  *  @param city La ville à vérifier
@@ -70,7 +70,7 @@ void city_attack(Game* game, Map* map, Ville* city, int damage);
  *  @param map La carte
  *  @param game Le jeu
  */
-void city_add_tile(Ville* city, int x, int y, Map* map, Game* game);
+void city_add_tile(Ville* city, int y, int x, Map* map, Game* game);
 
 /** @brief Ajoute plusieurs cases à une ville
  *  @param city La ville à laquelle ajouter les cases
@@ -88,7 +88,7 @@ void city_add_multiple_tiles(Ville* city, Map* map, int nb, int **voisins, Game*
  *  @param map La carte
  *  @param game Le jeu
  */
-void city_remove_tile(Ville* city, int x, int y, Map* map);
+void city_remove_tile(Ville* city, int y, int x, Map* map);
 
 /** @brief Retire plusieurs cases d'une ville
  *  @param city La ville de laquelle retirer les cases
@@ -165,5 +165,25 @@ void update_gold(Game* game);
 void half_production(Game* game);
 
 int cities_no_production(Game* game);
+
+void city_update_production(Game* game, Map* map, Ville* city);
+void city_update_all_productions(Game* game, Map* map);
+
+/** @brief Étend une ville de manière récursive jusqu'à une distance donnée
+ *  @param city La ville à étendre
+ *  @param map La carte
+ *  @param game Le jeu
+ *  @param y L'ordonnée y du centre de la ville
+ *  @param x L'abscisse x du centre de la ville
+ *  @param distance La distance maximale d'expansion
+ */
+void city_expand_recursive(Ville* city, Map* map, Game* game, int y, int x, int distance);
+
+/** @brief Réduit une ville à une taille spécifique
+ *  @param city La ville à réduire
+ *  @param map La carte
+ *  @param nouvelle_taille La nouvelle taille de la ville
+ */
+void city_shrink_to_size(Ville* city, Map* map, int nouvelle_taille);
 
 #endif // CITIES_H

@@ -1,26 +1,24 @@
 #include <stdlib.h>
 #include "game.h"
 #include "deplacement.h"
+#include <string.h>
 #include "cities.h"
+#include "map.h"
+#include "unit.h"
+
 
 void game_init(Game* game) {
     game->tour = 1;
     game->status = 0; // en cours
     game->nb_ville = 0;
+    game->nb_units = 0;
     game->science_totale = 0;
     game->or_total = 0;
     game->units = NULL;
     game->villes = NULL;
-}
-
-void game_next_turn(Game* game) {
-    if (game->status == 0) {
-        game->tour++;
-    // c'est ici qu'on changera le status si victoire ou defaite
-    update_or(game);
-    update_science(game);
-    update_population(game);
-    }
+    game->nb_unit = 0;
+    game->tech_progress = NULL;
+    game->current_tech = NULL;
 }
 
 void game_end(Game* game) {
@@ -29,15 +27,15 @@ void game_end(Game* game) {
 
 void update_or(Game *game) {
     for(List* l = game->villes; l != NULL; l = l->next){
-        Ville* ville = (Ville*)l->data;
+        Ville* ville = *(Ville**)l->data;
         game->or_total += ville->or_tour;
     }
 }
 
 void update_science(Game *game) {
     for(List* l = game->villes; l != NULL; l = l->next){
-        Ville* ville = (Ville*)l->data;
-        game->science_totale += ville->science_tour;
+        Ville* ville = *(Ville**)l->data;
+        game->science_totale += ville->science_tour*(1+0.1*is_unlocked(ecriture)); // La technologie d'écriture augmente la science produite de 10%
     }
 }
 void destroy_ville(Ville *ville) {
@@ -47,13 +45,13 @@ void destroy_ville(Ville *ville) {
 
 void update_population(Game *game) {
     for(List* l = game->villes; l != NULL; l = l->next){
-        Ville* ville = (Ville*)l->data;
+        Ville* ville = *(Ville**)l->data;
         ville->food_total += ville->food_tour;
         int croissance = 20+10*ville->population;
         int famine = -5*ville->population;
         if (ville->food_total>=croissance) {
             ville->population+=(int)((ville->food_tour)*ville->population)/100;
-            ville->food_tour=0;
+            ville->food_total=0;
         }
         else if (ville->food_total<=famine) {
             if (ville->population>1) {
@@ -63,7 +61,7 @@ void update_population(Game *game) {
                 destroy_ville(ville);
                 return;
             }
-            ville->food_tour=0;
+            ville->food_total=0;
         }
         ville->hp = 10*ville->population;
     }
@@ -87,6 +85,27 @@ void update_population(Game *game) {
 //     }
 // }
 
+
+
+void game_next_turn(Game* game, Map* map) {
+    if (game->status == 0) {
+        game->tour++;
+    // c'est ici qu'on changera le status si victoire ou defaite
+    update_or(game);
+    update_science(game);
+    city_update_all_productions(game, map);
+    city_update_all_defenses(game);
+    city_update_all_healths(game);
+    city_update_all_populations(game, map);
+    city_update_all_sizes(game, map);
+    unlock_current_tech(game);
+    // Restaure les points de mouvement pour toutes les unités
+    for (List* l = game->units; l != NULL; l = l->next) {
+        Unit* unit = *(Unit**)l->data;
+        unit->pm = unit_table[unit->type].pm_max;
+    }
+    }
+}
 
 // void update_science(Game *game) {
 //     for (int i=0;i < game->nb_ville;i++) {
@@ -113,54 +132,3 @@ void update_population(Game *game) {
 //        game->units[i].points = game->units[i].max_points;
 //    }
 //}
-
-void create_camp(int x, int y, Map* map, Game* game)
-{
-    Camp* camp = malloc(sizeof(Camp));
-    camp->x = x;
-    camp->y = y;
-    map->cases[y][x].camp = camp;
-    game->nb_camp_en_vie++;
-}
-
-
-void destroy_camp(int x, int y, Map* map, Game* game)
-{
-    free(map->cases[y][x].camp);
-    game->nb_camp_rase ++;
-    game->or_total+= 5*game->nb_camp_rase;
-    game->nb_camp_en_vie = game->nb_camp_en_vie-1;
-}
-
-void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
-{
-    Unit* attaquant = map->cases[y_attaquant][x_attaquant].unit;
-    if (map->cases[y_defendant][x_defendant].unit != NULL)
-    {
-        Unit* defendant = map->cases[y_defendant][x_defendant].unit;
-        defendant->hp -= max(1, attaquant->attack - defendant->defense);
-        attaquant->hp -= max(0, defendant->attack - attaquant->defense);
-        if (attaquant->hp <=0)
-        {
-            free_unit(attaquant, map, game);
-        }
-        if (defendant->hp <= 0)
-        {
-            free_unit(defendant, map, game);
-        }
-    }
-    else if (map->cases[y_defendant][x_defendant].ville != NULL)
-    {
-        Ville* defendant = map->cases[y_defendant][x_defendant].ville;
-        defendant->hp -= max(1, attaquant->attack - defendant->defense);
-        attaquant->hp -= max(0, defendant->defense - attaquant->defense);
-        if (attaquant->hp <=0)
-        {
-            free_unit(attaquant, map, game);
-        }
-        if (defendant->hp <= 0)
-        {
-            city_destroy(game, map, defendant);
-        }
-    }
-}

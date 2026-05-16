@@ -2,9 +2,18 @@
 #define GAME_H
 #include "../ressources/list.h"
 #include "technologies.h"
-//#include "unit.h"
 #include "map.h"
 #include <stdbool.h>
+
+
+typedef struct Map Map;
+
+typedef enum UnitType {
+    COLON,
+    GUERRIER,
+    NB_UNIT_TYPES // Utile pour connaitre le nombre total d'unités
+} UnitType;
+
 
 typedef enum _Type_Batiment {
     Batiment_Gren,
@@ -44,10 +53,6 @@ typedef struct Projet {
     int entretien;
 } Projet;
 
-typedef enum _Type_unit {
-    Colon,
-    Guerrier
-} Type_unit;
 
 typedef struct _Batiments {
     bool caserne;
@@ -64,13 +69,17 @@ typedef struct _Batiments {
  * @param population la population actuelle de la ville
  * @param production_tour la quantité de production produite par la ville à chaque tour
  * @param science_tour la quantité de science produite par la ville à chaque tour
- * @param or_tour la quantité d'or consommée par la ville à chaque tour
+ * @param or_tour la quantité d'or produite par la ville à chaque tour
+ * @param entretien le coût d'entretien total de la ville en or par tour, calculé en fonction des bâtiments et projets en cours
  * @param id un identifiant unique pour chaque ville, utilisé pour déterminer quelle ville est plus ancienne que l'autre
  * @param hp les points de vie de la ville
  * @param defense les points de défense de la ville, utilisés pour calculer les dégâts subis lors d'une attaque
  * @param x l'abscisse x du centre de la ville sur la carte
  * @param y l'ordonnée y du centre de la ville sur la carte
  * @param size la taille actuelle de la ville, déterminée par sa population et utilisée pour calculer les cases qui lui appartiennent
+ * @param is_attacked un booléen indiquant si la ville a été attaquée pendant le tour en cours, utilisé pour appliquer une pénalité de production en cas d'attaque
+ * @param forest nombre de cases forestières présentes dans la ville, utilisées pour calculer la production de nourriture de la ville si la chasse est débloquée
+ * @param batiments une structure contenant des booléens indiquant quels bâtiments sont présents dans la ville
  * @param projet projet en cours de construction dans la ville, s'il y en a un
 */
 typedef struct Ville{
@@ -88,7 +97,7 @@ typedef struct Ville{
     int x;
     int y;
     int size;
-    int attack;
+    int forest;
     bool is_attacked;
     Batiments* batiments;
     Projet* projet;
@@ -96,10 +105,11 @@ typedef struct Ville{
 
 
 typedef struct Unit{
-    Type_unit type;
+    UnitType type;
     int x; // Position x de l'unité sur la carte
     int y; // Position y de l'unité sur la carte
     int id;
+    char name[32];
     int hp;
     int attack;
     int defense;
@@ -107,12 +117,6 @@ typedef struct Unit{
     int pm;
     int pm_max;
 } Unit;
-
-typedef struct Camp{
-    int x;
-    int y;
-} Camp;
-
 
 /** @brief Représente le jeu lui-même, contenant les informations globales sur l'état du jeu
  * @param tour le numéro du tour actuel
@@ -127,6 +131,7 @@ typedef struct Game {
     int tour; //numero du tour
     int status; //0: en cours, 1: victoire, 2: defaite
     int nb_ville;
+    int nb_units;
     int science_totale;
     int or_total;
     List* units;
@@ -140,13 +145,10 @@ typedef struct Game {
 } Game; 
 
 void game_init(Game* game);
-void game_next_turn(Game* game);
+void game_next_turn(Game* game, Map* map);
 void game_end(Game* game);
 void update_or(Game *game);
 void update_population(Game *game);
 void update_science(Game *game);
-void create_camp(int x, int y, Map* map, Game* game);
-void destroy_camp(int x, int y, Map* map, Game* game);
-void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game);
 
 #endif

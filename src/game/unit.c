@@ -1,12 +1,13 @@
 #include "unit.h"
 #include "game.h"
 #include "map.h"
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
-UnitDef unit_table[UNIT_COUNT] = {
-    [UNIT_COLON] = {50,0,50,0,10,1,2,NULL},
-    [UNIT_GUERRIER] = {40,1,40,15,3,2,3,NULL},
+UnitDef unit_table[NB_UNIT_TYPES] = {
+    [COLON] = {50,0,50,0,10,1,2,NULL},
+    [GUERRIER] = {40,1,40,15,3,2,3,NULL},
 };
 
 int max_unit_id(Game* game) {
@@ -22,7 +23,7 @@ int max_unit_id(Game* game) {
 int unit_create(UnitType type, int x, int y,  Map* map, Game* game) {
     Unit *unit = malloc(sizeof(Unit));
     if (unit == NULL  || map == NULL || game == NULL) return 0;
-    if (type < 0 || type >= UNIT_COUNT) {
+    if (type < 0 || type >= NB_UNIT_TYPES) {
         free(unit);
         return 0;
     }
@@ -33,10 +34,12 @@ int unit_create(UnitType type, int x, int y,  Map* map, Game* game) {
     }
 
     switch (type) {
-        case UNIT_COLON: unit->type = Colon; break;
-        case UNIT_GUERRIER: unit->type = Guerrier; break;
-        default: unit->type = Colon; break;
+        case COLON: unit->type = COLON; break;
+        case GUERRIER: unit->type = GUERRIER; break;
+        default: unit->type = COLON; break;
     }
+
+    snprintf(unit->name, sizeof(unit->name), "%s", type == COLON ? "Colon" : "Guerrier");
 
     unit->hp = unit_table[type].pv;
     unit->attack = unit_table[type].atk;
@@ -53,6 +56,16 @@ int unit_create(UnitType type, int x, int y,  Map* map, Game* game) {
     game->units = create_list(game->units, &unit, sizeof(Unit*));
     return 1;
 }
+
+void unit_create_enemy(UnitType type, int x, int y,  Map* map, Game* game) {
+    if (unit_create(type, x, y, map, game)) {
+        Unit* unit = map->cases[y][x].unit;
+        if (unit != NULL) {
+            unit->ally = 0; // Marque cette unité comme ennemie
+        }
+    }
+}
+
 
 void free_unit(Unit *unit, Map* map, Game* game) {
     if (unit == NULL || map == NULL || game == NULL) return;
