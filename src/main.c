@@ -1,5 +1,7 @@
 #include <ncurses.h>
 #include <locale.h>
+#include <stdlib.h>
+#include <time.h>
 
 #include "game/map.h"
 #include "game/client/render.h"
@@ -101,64 +103,54 @@ void render_frame(Map *map, int x, int y, Game* game) {
 }
 
 static int find_spawn_tile(Map* map, int* out_x, int* out_y) {
+    int land_count = 0;
+
     for (int y = 0; y < Hauteur; y++) {
         for (int x = 0; x < Largeur; x++) {
             if (map->cases[y][x].TypeDeTerrain != Eau) {
-                *out_x = x;
-                *out_y = y;
-                return 1;
+                land_count++;
             }
         }
     }
+
+    if (land_count == 0) {
+        return 0;
+    }
+
+    int target = rand() % land_count;
+    int current = 0;
+
+    for (int y = 0; y < Hauteur; y++) {
+        for (int x = 0; x < Largeur; x++) {
+            if (map->cases[y][x].TypeDeTerrain != Eau) {
+                if (current == target) {
+                    *out_x = x;
+                    *out_y = y;
+                    return 1;
+                }
+                current++;
+            }
+        }
+    }
+
     return 0;
 }
 
-static void setup_initial_state(Map* map, Game* game) {
-    int city_x = 0;
-    int city_y = 0;
+static void setup_initial_state(Map* map, Game* game, int* out_x, int* out_y) {
+    int spawn_x = 0;
+    int spawn_y = 0;
 
-    if (find_spawn_tile(map, &city_x, &city_y)) {
-        if (unit_create(COLON, city_x, city_y, map, game)) {
-            Unit* colon = map->cases[city_y][city_x].unit;
-            if (colon != NULL) {
-                if (city_create(game, map, city_y, city_x)) {
-                    free_unit(colon, map, game);
-                } else {
-                    free_unit(colon, map, game);
-                }
-            }
+    if (find_spawn_tile(map, &spawn_x, &spawn_y)) {
+        unit_create(COLON, spawn_x, spawn_y, map, game);
+        if (out_x != NULL) {
+            *out_x = spawn_x;
         }
-    }
-
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
-            if (x == city_x && y == city_y) {
-                continue;
-            }
-            if (map->cases[y][x].TypeDeTerrain != Eau) {
-                unit_create(GUERRIER, x, y, map, game);
-                break;
-            }
-        }
-        if (map->cases[city_y][city_x].unit != NULL) break;
-    }
-    
-    // Create an enemy unit (red)
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
-            if ((x == city_x && y == city_y) || map->cases[y][x].unit != NULL) {
-                continue;
-            }
-            if (map->cases[y][x].TypeDeTerrain != Eau) {
-                if (unit_create(GUERRIER, x, y, map, game)) {
-                    // Make this unit an enemy
-                    map->cases[y][x].unit->ally = 0;
-                    return;
-                }
-            }
+        if (out_y != NULL) {
+            *out_y = spawn_y;
         }
     }
 }
+
 
 int main() {
     Game game;
@@ -171,8 +163,11 @@ int main() {
     Tech* tech_root = init_tech_tree();
 
     Map map;
+    srand((unsigned)time(NULL));
     generate_map(&map, 32);
-    setup_initial_state(&map, &game);
+    int x = 0;
+    int y = 0;
+    setup_initial_state(&map, &game, &x, &y);
 
     MenuChoice choice = RenderMenuDemarrage();
 
@@ -188,24 +183,6 @@ int main() {
             return 0; // Quitter le jeu
     }
 
-    int x = Largeur / 2;
-    int y = Hauteur / 2;
-
-    unit_create(COLON, x, y, &map, &game);
-
-    // --- SHOWCASE DE LA VILLE AVANCEE ---
-    city_create(&game, &map, y, x);
-    map.cases[y][x].ville->population = 17; // Augmente la population pour faire grossir la ville
-    city_update_all_sizes(&game, &map); // Met à jour la taille de la ville en fonction de sa population
-    map.cases[y][x].ville->population = 0; // Augmente la population pour faire grossir la ville
-    game.science_totale = 500;
-    unit_create(GUERRIER, x + 10, y, &map, &game); // Ajoute une unité pour montrer les unités à côté de la ville
-
-    // On pose quelques unités autour pour l'exemple
-    if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);
-    if (x - 1 >= 0) unit_create(COLON, x - 1, y, &map, &game);
-    // -------------------------------------
-    
     CameraCenter(x, y);
 
 

@@ -421,7 +421,6 @@ void city_complete_project(Game* game, Map* map, Ville* city) {
     if (city == NULL || city->projet == NULL) return; // La ville ou le projet n'existe pas
     if (city->production < city->projet->cout) return; // La ville n'a pas encore produit assez pour compléter le projet
     city->production -= city->projet->cout; // Déduit le coût du projet de la production de la ville
-    city->entretien += city->projet->entretien; // Ajoute l'entretien du projet à l'entretien total de la ville
     switch (city->projet->type) {
     case Projet_Colon: {
         int result_c = unit_create(COLON, city->x, city->y, map, game);
@@ -432,7 +431,6 @@ void city_complete_project(Game* game, Map* map, Ville* city) {
         if (!city->batiments->caserne) return; // La ville n'a pas de caserne
         int result_g = unit_create(GUERRIER, city->x, city->y, map, game);
         if (!result_g) return; // La création de l'unité a échoué
-        city->entretien -= 1;
         break;
     }
     case Projet_Grenier:
