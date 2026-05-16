@@ -10,3 +10,6 @@ test_unit
 *.csv
 makefile_pour_eric
 tests/test_runner
+test_barbares
+test_deplacement
+test_map
