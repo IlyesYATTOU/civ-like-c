@@ -107,6 +107,9 @@ test_barbares: test_barbares.o list.o game.o technologies.o cities.o map.o src/g
 	$(CC) $(TEST_CFLAGS) test_barbares.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o test_render_stub.o $(LDFLAGS) -o test_barbares
 	./test_barbares
 
+sdl : map.o 
+	$(CC) $(CFLAGS) $(GAME_OBJ) src/game/sdl/map_SDL.c $(LDFLAGS) -o $(TEST_NAME) -lSDL2 -lSDL2_image -lSDL2_ttf
+
 unit.o: src/game/unit.c
 	$(CC) $(CFLAGS) -c src/game/unit.c -o unit.o
 
