@@ -18,6 +18,7 @@ typedef struct {
 
 extern UnitDef unit_table[NB_UNIT_TYPES];
 int unit_create(UnitType type, int x, int y,  Map* map, Game* game);
+void unit_create_enemy(UnitType type, int x, int y,  Map* map, Game* game);
 void free_unit(Unit *unit, Map* map, Game* game);
 int entretient_units(Game* game);
 

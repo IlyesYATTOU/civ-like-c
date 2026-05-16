@@ -35,7 +35,7 @@ void update_or(Game *game) {
 void update_science(Game *game) {
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* ville = *(Ville**)l->data;
-        game->science_totale += ville->science_tour;
+        game->science_totale += ville->science_tour*(1+0.1*is_unlocked(ecriture)); // La technologie d'écriture augmente la science produite de 10%
     }
 }
 void destroy_ville(Ville *ville) {
@@ -85,64 +85,6 @@ void update_population(Game *game) {
 //     }
 // }
 
-int is_city_around(Map* map, int x, int y, int rayon)
-{
-    if (map->cases[x][y].ville != NULL)
-    {
-        return 1;
-    }
-    else if (rayon == -1)
-    {
-        return 0;
-    }
-    else
-    {
-        int voisins[6][2];
-        GetVoisins(x, y, voisins);
-        int sum = 0;
-        for (int i = 0; i<6; i++)
-        {
-            sum = sum + is_city_around(map, voisins[i][0], voisins[i][1], rayon-1);
-        }
-        if (sum > 0)
-        {
-            return 1;
-        }
-        else
-        {
-            return 0;
-        }
-    }
-}
-
-int is_free(Map* map, int x, int y)
-{
-    if (map->cases[x][y].TypeDeTerrain == Eau)
-    {
-        return 0;
-    }
-    else
-    {
-
-        return 1; // TODO
-    }
-}
-
-int** get_all_free_case(Map* map)
-{
-    (void)map;
-    int** result = malloc(sizeof(int*) * Hauteur * Largeur); // ça va être sale
-    result[0] = malloc(sizeof(int)); // Taille du tableau
-    for (int i = 0; i<Hauteur; i++)
-    {
-        for (int j = 0; j<Largeur; j++)
-        {
-            // TODO
-        }
-    }
-    return result;
-}
-
 
 
 void game_next_turn(Game* game, Map* map) {
@@ -156,7 +98,7 @@ void game_next_turn(Game* game, Map* map) {
     city_update_all_healths(game);
     city_update_all_populations(game, map);
     city_update_all_sizes(game, map);
-    
+    unlock_current_tech(game);
     // Restaure les points de mouvement pour toutes les unités
     for (List* l = game->units; l != NULL; l = l->next) {
         Unit* unit = *(Unit**)l->data;
@@ -190,54 +132,3 @@ void game_next_turn(Game* game, Map* map) {
 //        game->units[i].points = game->units[i].max_points;
 //    }
 //}
-
-void create_camp(int x, int y, Map* map, Game* game)
-{
-    Camp* camp = malloc(sizeof(Camp));
-    camp->x = x;
-    camp->y = y;
-    map->cases[y][x].camp = camp;
-    game->nb_camp_en_vie++;
-}
-
-
-void destroy_camp(int x, int y, Map* map, Game* game)
-{
-    free(map->cases[y][x].camp);
-    game->nb_camp_rase ++;
-    game->or_total+= 5*game->nb_camp_rase;
-    game->nb_camp_en_vie = game->nb_camp_en_vie-1;
-}
-
-void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
-{
-    Unit* attaquant = map->cases[y_attaquant][x_attaquant].unit;
-    if (map->cases[y_defendant][x_defendant].unit != NULL)
-    {
-        Unit* defendant = map->cases[y_defendant][x_defendant].unit;
-        defendant->hp -= max(1, attaquant->attack - defendant->defense);
-        attaquant->hp -= max(0, defendant->attack - attaquant->defense);
-        if (attaquant->hp <=0)
-        {
-            free_unit(attaquant, map, game);
-        }
-        if (defendant->hp <= 0)
-        {
-            free_unit(defendant, map, game);
-        }
-    }
-    else if (map->cases[y_defendant][x_defendant].ville != NULL)
-    {
-        Ville* defendant = map->cases[y_defendant][x_defendant].ville;
-        defendant->hp -= max(1, attaquant->attack - defendant->defense);
-        attaquant->hp -= max(0, defendant->defense - attaquant->defense);
-        if (attaquant->hp <=0)
-        {
-            free_unit(attaquant, map, game);
-        }
-        if (defendant->hp <= 0)
-        {
-            city_destroy(game, map, defendant);
-        }
-    }
-}

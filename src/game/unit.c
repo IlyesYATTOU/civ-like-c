@@ -57,6 +57,16 @@ int unit_create(UnitType type, int x, int y,  Map* map, Game* game) {
     return 1;
 }
 
+void unit_create_enemy(UnitType type, int x, int y,  Map* map, Game* game) {
+    if (unit_create(type, x, y, map, game)) {
+        Unit* unit = map->cases[y][x].unit;
+        if (unit != NULL) {
+            unit->ally = 0; // Marque cette unité comme ennemie
+        }
+    }
+}
+
+
 void free_unit(Unit *unit, Map* map, Game* game) {
     if (unit == NULL || map == NULL || game == NULL) return;
     map->cases[unit->y][unit->x].unit = NULL;

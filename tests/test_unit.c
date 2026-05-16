@@ -30,11 +30,11 @@ describe(Unit){
     it("creates a unit with the expected parameters") {
         int x = 2;
         int y = 3;
-        int result = unit_create(UNIT_COLON, x, y, map, game);
+        int result = unit_create(COLON, x, y, map, game);
         assert(result == 1, "unit_create should return 1 on success");
         Unit* unit = map->cases[y][x].unit;
         assert(unit != NULL, "A unit should have been created on the map");
-        assert(unit->type == Colon, "The unit type should be Colon");
+        assert(unit->type == COLON, "The unit type should be Colon");
         assert(unit->hp == 50, "The unit hp should be 50");
         assert(unit->attack == 0, "The unit attack should be 0");
         assert(unit->defense == 10, "The unit defense should be 10");
@@ -49,8 +49,8 @@ describe(Unit){
     }
 
     it("handles the deletion of a unit correctly") {
-        unit_create(UNIT_GUERRIER, 4, 5, map, game);
-        unit_create(UNIT_GUERRIER, 6, 7, map, game);
+        unit_create(GUERRIER, 4, 5, map, game);
+        unit_create(GUERRIER, 6, 7, map, game);
         Unit* unit = map->cases[5][4].unit;
         assert(unit != NULL, "A unit should have been created on the map");
         free_unit(unit, map, game);
@@ -60,8 +60,8 @@ describe(Unit){
     }
 
     it("handles maintenance cost calculation correctly") {
-        unit_create(UNIT_COLON, 1, 1, map, game);
-        unit_create(UNIT_GUERRIER, 2, 2, map, game);
+        unit_create(COLON, 1, 1, map, game);
+        unit_create(GUERRIER, 2, 2, map, game);
         int entretien = entretient_units(game);
         assert(entretien == 1, "The total entretien cost should be 1 (0 for Colon and 1 for Guerrier)");
             free_unit(map->cases[1][1].unit, map, game);

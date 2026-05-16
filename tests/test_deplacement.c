@@ -107,7 +107,7 @@ describe(Deplacement) {
 
     it("trouve un chemin simple avec AStar") {
 
-        Noeux* chemin = AStar(map, 0, 0, 2, 2, 50);
+        Noeux* chemin = AStar(map, 0, 0, 2, 2, 50, 1);
 
         assert(chemin != NULL,
             "A* doit trouver un chemin");
@@ -123,7 +123,7 @@ describe(Deplacement) {
 
         map->cases[1][1].TypeDeTerrain = Montagne;
 
-        Noeux* chemin = AStar(map, 0, 0, 2, 2, 50);
+        Noeux* chemin = AStar(map, 0, 0, 2, 2, 50, 1);
 
         assert(chemin != NULL,
             "A* doit trouver un chemin");
@@ -150,7 +150,7 @@ describe(Deplacement) {
         map->cases[0][1].TypeDeTerrain = Montagne;
         map->cases[0][2].TypeDeTerrain = Montagne;
 
-        Noeux* chemin = AStar(map, 0, 0, 0, 3, 50);
+        Noeux* chemin = AStar(map, 0, 0, 0, 3, 50, 1);
 
         assert(chemin != NULL,
             "A* doit trouver un chemin");
@@ -179,7 +179,7 @@ describe(Deplacement) {
 
     it("respecte les points de mouvement maximum") {
 
-        Noeux* chemin = AStar(map, 0, 0, 10, 10, 2);
+        Noeux* chemin = AStar(map, 0, 0, 10, 10, 2, 1);
 
         asserteq_ptr(chemin, NULL,
             "A* ne doit pas trouver un chemin hors PM");
@@ -217,7 +217,7 @@ describe(Deplacement) {
 
         map->cases[0][1].TypeDeTerrain = Eau;
 
-        Noeux* chemin = AStar(map, 0, 0, 2, 0, 50);
+        Noeux* chemin = AStar(map, 0, 0, 2, 0, 50, 1);
 
         assert(chemin != NULL,
             "A* doit contourner l'eau");

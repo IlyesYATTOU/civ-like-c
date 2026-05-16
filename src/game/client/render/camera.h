@@ -13,6 +13,7 @@ extern int cameraViewhTech;
 void CameraInit(int view_w, int view_h);
 void CameraMouvement(int dx, int dy);
 void CameraCenter(int x, int y);
+void CameraCenterCity(int x, int y);
 void CameraSuivi(int cursor_x, int cursor_y);
 void CameraInitTech(int view_w, int view_h);
 void CameraMouvementTech(int dx, int dy);

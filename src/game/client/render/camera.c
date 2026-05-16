@@ -1,4 +1,5 @@
 #include "camera.h"
+#include "../render.h"
 #include "game/map.h"
 #include "../gamestate.h"
 #include "../../technologies.h"
@@ -26,25 +27,7 @@ static void CameraBornee() { // Empêche la caméra de sortir des limites de la 
 }
 
 static void CameraBorneeTech() { // Empêche la caméra de sortir des limites de l'arbre des technologies
-	int TechTreeWidth = 0;
-	int TechTreeHeight = 0;
-
-	for (int i = 0; i < NodeCount; i++) {
-		TechNode *node = &nodes[i];
-		int node_right = node->depth + 1;
-		int node_bottom = node->posY + 1;
-
-		if (node_right > TechTreeWidth) TechTreeWidth = node_right;
-		if (node_bottom > TechTreeHeight) TechTreeHeight = node_bottom;
-	}
-	
-	int max_x = (TechTreeWidth > cameraViewwTech) ? (TechTreeWidth - cameraViewwTech) : 0;
-	int max_y = (TechTreeHeight > cameraViewhTech) ? (TechTreeHeight - cameraViewhTech) : 0;
-
-	if (cameraxTech < 0) cameraxTech = 0;
-	if (camerayTech < 0) camerayTech = 0;
-	if (cameraxTech > max_x) cameraxTech = max_x;
-	if (camerayTech > max_y) camerayTech = max_y;
+	(void)NodeCount;
 }
 
 
@@ -74,6 +57,12 @@ void CameraMouvementTech(int dx, int dy) { //Déplace la caméra de dx et dy pou
 
 void CameraCenter(int x, int y) { //Centre la caméra sur les coordonnées (x, y) puis vérifie les limites
 	camera_x = x - camera_view_w / 2;
+	camera_y = y - camera_view_h / 2;
+	CameraBornee();
+}
+
+void CameraCenterCity(int x, int y) { //Centre la caméra sur les coordonnées (x, y) pour une ville, puis vérifie les limites
+	camera_x = x - camera_view_w / 4;
 	camera_y = y - camera_view_h / 2;
 	CameraBornee();
 }

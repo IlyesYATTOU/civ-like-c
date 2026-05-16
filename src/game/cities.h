@@ -169,6 +169,21 @@ int cities_no_production(Game* game);
 void city_update_production(Game* game, Map* map, Ville* city);
 void city_update_all_productions(Game* game, Map* map);
 
+/** @brief Étend une ville de manière récursive jusqu'à une distance donnée
+ *  @param city La ville à étendre
+ *  @param map La carte
+ *  @param game Le jeu
+ *  @param y L'ordonnée y du centre de la ville
+ *  @param x L'abscisse x du centre de la ville
+ *  @param distance La distance maximale d'expansion
+ */
+void city_expand_recursive(Ville* city, Map* map, Game* game, int y, int x, int distance);
 
+/** @brief Réduit une ville à une taille spécifique
+ *  @param city La ville à réduire
+ *  @param map La carte
+ *  @param nouvelle_taille La nouvelle taille de la ville
+ */
+void city_shrink_to_size(Ville* city, Map* map, int nouvelle_taille);
 
 #endif // CITIES_H
