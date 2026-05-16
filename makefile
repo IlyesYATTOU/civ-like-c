@@ -62,7 +62,7 @@ test_unit: test_unit.o list.o game.o technologies.o cities.o map.o src/game/depl
 	./test_unit
 
 sdl : map.o 
-	$(CC) $(CFLAGS) $(GAME_OBJ) src/game/sdl/map_SDL.c $(LDFLAGS) -o $(TEST_NAME) -lSDL2 -lSDL2_image
+	$(CC) $(CFLAGS) $(GAME_OBJ) src/game/sdl/map_SDL.c $(LDFLAGS) -o $(TEST_NAME) -lSDL2 -lSDL2_image -lSDL2_ttf
 
 unit.o: src/game/unit.c
 	$(CC) $(CFLAGS) -c src/game/unit.c -o unit.o
