@@ -439,7 +439,6 @@ void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, 
     Point chemin[500];
     int k = ReturnChemin(node, chemin);
     if (k <= 1) return;
-    if (k == 3) { SetBottomMessage("kk", 20); }
 
     for (int i = k - 2; i >= 0; i--) {
         int next_x = chemin[i].x;

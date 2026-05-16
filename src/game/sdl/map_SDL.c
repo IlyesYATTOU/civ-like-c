@@ -5,6 +5,8 @@
 #include <math.h>
 #include "../map.h"
 #include "../game.h"
+#include "../cities.h"
+#include "../unit.h"
 
 
 int pgcd(int a, int b) {
@@ -34,10 +36,10 @@ int main(int argc, char* argv[]) {
 
     Game game;
     Map map;
-    
+
     game_init(&game);
     generate_map(&map, seed);
-        int x = largeur / 2;
+    int x = largeur / 2;
     int y = hauteur / 2;
 
     unit_create(COLON, x, y, &map, &game);
@@ -90,24 +92,6 @@ int main(int argc, char* argv[]) {
     textures[6] = IMG_LoadTexture(renderer, "static/hexrouge.png");
     textures[7] = IMG_LoadTexture(renderer, "static/cities/single_house_yellow.png");
 
-    srand(seed);
-    int k = closest_to_k_divider(pgcd(largeur,hauteur), 4.5);
-    double** altitude = generate_perlin_noise(k,largeur, hauteur);
-    double** temperature = generate_perlin_noise(k,largeur, hauteur);
-    double** humidite = generate_perlin_noise(k,largeur, hauteur);
-
-    Terrain** map = malloc(hauteur*sizeof(Terrain*));
-    for (int i =0; i<hauteur;i++) {
-        map[i] = malloc(largeur*sizeof(Terrain));
-        for (int j=0; j<largeur;j++) {
-            map[i][j] = select_biome(altitude[i][j],temperature[i][j], humidite[i][j]);
-        }
-    }
-
-    destroy_double_array(altitude, hauteur);
-    destroy_double_array(temperature, hauteur);
-    destroy_double_array(humidite, hauteur);
-
     int offsetx=0;
     int offsety=0;
     float zoom = 1.0;
@@ -120,7 +104,7 @@ int main(int argc, char* argv[]) {
         int h;
         SDL_GetWindowSize(window, &w,&h);
         int taille_case =(int)(w+largeur-1)/largeur*zoom;
-        SDL_Rect bouton_tech = {10,10,100,40};
+//        SDL_Rect bouton_tech = {10,10,100,40};
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) {
@@ -199,9 +183,22 @@ int main(int argc, char* argv[]) {
                 int hexh= taille_case*3/2;
                 int px = j*(hexw)+(i%2)*(hexw/2)-offsetx;
                 int py = i*(hexh/1.92)-offsety;
-                SDL_Rect dest = {px, py, taille_case, hexh};
-                SDL_RenderCopy(renderer, textures[map[i][j]], NULL, &dest);
-                if (map->cases[i][j].ville) {
+                SDL_Rect dest = {px, py, taille_case, hexh};\
+
+                if (map.cases[i][j].TypeDeTerrain == Plaine) {
+                    SDL_RenderCopy(renderer, textures[0], NULL, &dest);
+                } else if (map.cases[i][j].TypeDeTerrain == Foret) {
+                    SDL_RenderCopy(renderer, textures[1], NULL, &dest);
+                } else if (map.cases[i][j].TypeDeTerrain == Montagne) {
+                    SDL_RenderCopy(renderer, textures[2], NULL, &dest);
+                } else if (map.cases[i][j].TypeDeTerrain == Eau) {
+                    SDL_RenderCopy(renderer, textures[3], NULL, &dest);
+                } else if (map.cases[i][j].TypeDeTerrain == Desert) {
+                    SDL_RenderCopy(renderer, textures[4], NULL, &dest);
+                } else if (map.cases[i][j].TypeDeTerrain == Toundra) {
+                    SDL_RenderCopy(renderer, textures[5], NULL, &dest);
+                }
+                if (map.cases[i][j].ville) {
                     SDL_RenderCopy(renderer, textures[7], NULL, &dest);
                 }
                 if (i==selectedy&&j==selectedx) {
@@ -212,10 +209,6 @@ int main(int argc, char* argv[]) {
         SDL_RenderPresent(renderer);
     }
 
-    for (int i =0; i<hauteur; i++) {
-        free(map[i]);
-    }
-    free(map);
 
     for (int i=0;i<6;i++) {
         SDL_DestroyTexture(textures[i]);
