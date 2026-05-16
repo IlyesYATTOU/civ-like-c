@@ -91,7 +91,7 @@ int main(int argc, char* argv[]) {
     textures[5] = IMG_LoadTexture(renderer, "static/toundra.png");
     textures[6] = IMG_LoadTexture(renderer, "static/hexrouge.png");
     
-    SDL_Texture *CityTexture[3];
+    SDL_Texture *CityTexture[4];
     CityTexture[0] = IMG_LoadTexture(renderer, "static/cities/Maison.png");
     CityTexture[1] = IMG_LoadTexture(renderer, "static/cities/Maison2.png");
     CityTexture[2] = IMG_LoadTexture(renderer, "static/cities/Maison3.png");
