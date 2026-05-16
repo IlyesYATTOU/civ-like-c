@@ -34,6 +34,7 @@ int main(int argc, char* argv[]) {
 
     Game game;
     Map map;
+    
     game_init(&game);
     generate_map(&map, seed);
         int x = largeur / 2;

@@ -246,7 +246,11 @@ Terrain select_biome(double altitude, double temperature, double humidite)
 int closest_to_k_divider(int n, float k)
 {
     int m = (int)(n / k);
+    if (m<=0) {
+        m=1;
+    }
 
+    
     while (n%m!=0)
     {
         m+=1;

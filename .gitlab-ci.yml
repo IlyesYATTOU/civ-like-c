@@ -9,6 +9,7 @@ tests:
   only:
     - main
     - Ncurses
+    - SDL
   script:
     - make req
     - chmod +x tests/ExecTest.sh
