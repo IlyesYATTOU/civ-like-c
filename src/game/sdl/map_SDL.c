@@ -90,7 +90,12 @@ int main(int argc, char* argv[]) {
     textures[4] = IMG_LoadTexture(renderer, "static/desert.png");
     textures[5] = IMG_LoadTexture(renderer, "static/toundra.png");
     textures[6] = IMG_LoadTexture(renderer, "static/hexrouge.png");
-    textures[7] = IMG_LoadTexture(renderer, "static/cities/single_house_yellow.png");
+    
+    SDL_Texture *CityTexture[3];
+    CityTexture[0] = IMG_LoadTexture(renderer, "static/cities/Maison.png");
+    CityTexture[1] = IMG_LoadTexture(renderer, "static/cities/Maison2.png");
+    CityTexture[2] = IMG_LoadTexture(renderer, "static/cities/Maison3.png");
+    CityTexture[3] = IMG_LoadTexture(renderer, "static/cities/Maison4.png");
 
     int offsetx=0;
     int offsety=0;
@@ -183,7 +188,7 @@ int main(int argc, char* argv[]) {
                 int hexh= taille_case*3/2;
                 int px = j*(hexw)+(i%2)*(hexw/2)-offsetx;
                 int py = i*(hexh/1.92)-offsety;
-                SDL_Rect dest = {px, py, taille_case, hexh};\
+                SDL_Rect dest = {px, py, taille_case, hexh};
 
                 if (map.cases[i][j].TypeDeTerrain == Plaine) {
                     SDL_RenderCopy(renderer, textures[0], NULL, &dest);
@@ -198,9 +203,12 @@ int main(int argc, char* argv[]) {
                 } else if (map.cases[i][j].TypeDeTerrain == Toundra) {
                     SDL_RenderCopy(renderer, textures[5], NULL, &dest);
                 }
-                if (map.cases[i][j].ville) {
-                    SDL_RenderCopy(renderer, textures[7], NULL, &dest);
+
+                if (map.cases[j][i].ville != NULL) {
+                    SDL_RenderCopy(renderer, CityTexture[(i + j) % 4], NULL, &dest);
                 }
+
+
                 if (i==selectedy&&j==selectedx) {
                     SDL_RenderCopy(renderer, textures[6], NULL, &dest);
                 }
