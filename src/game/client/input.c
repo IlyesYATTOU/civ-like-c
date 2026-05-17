@@ -19,7 +19,7 @@
 static TechNode* FindNeighborInDirection(TechNode* cur, int dir) {
     if (!cur) return NULL;
     int best = -1;
-    int bestScore = 0x7fffffff;
+    int bestScore = 9235780;
     for (int i = 0; i < NodeCount; i++) {
         TechNode* n = &nodes[i];
         if (n == cur || n->depth == 0) continue;
