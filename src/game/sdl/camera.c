@@ -19,7 +19,7 @@ void camera_center_on(Camera* cam, int x, int y, int screen_w, int screen_h) {
 }
 
 void camera_zoom(Camera* cam, float zoom_factor, int center_x, int center_y) {
-
+    if 
 
     if (cam->zoom > 10.0) {
         cam->zoom = 10.0;
