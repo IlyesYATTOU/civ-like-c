@@ -1,5 +1,5 @@
 #include "camera.h"
-#include "SDL/SDL2.h"
+#include <SDL2/SDL.h>
 
 void camera_init(Camera* cam, int x, int y, float zoom) {
     cam->x = x;
