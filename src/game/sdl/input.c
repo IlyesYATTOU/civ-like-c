@@ -10,7 +10,9 @@
 #include "../unit.h"
 #include "input.h"
 
-void inputs(SDL_Event *event, Input *input, App *app, Camera *camera, int taille_case, int largeur, int hauteur) {
+void inputs(SDL_Event *event, Input *input, App *app, Camera *camera, int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy) {
+
+    (void)input; 
     if (event->type == SDL_QUIT) {
         app->running =0;
     }
@@ -24,16 +26,18 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera, int taille
         break;
         case SDLK_RIGHT: camera_move(camera,20,0);
         break;
-        case (SDLK_KP_PLUS): camera_zoom(camera, 1.1, input->mouse_x, input->mouse_y);
+        case (SDLK_KP_PLUS): 
+        case (SDLK_EQUALS): camera_zoom(camera, 1.1);
         break;
-        case (SDLK_KP_MINUS): camera_zoom(camera, 0.9, input->mouse_x, input->mouse_y);
+        case (SDLK_UNDERSCORE):
+        case (SDLK_KP_MINUS): camera_zoom(camera, 0.9);
     }
         
     }
     if (event->type == SDL_MOUSEBUTTONDOWN) {
         int mindist=-1;
-        int selectedx = (event->button.x+camera->x)/taille_case;
-        int selectedy = (event->button.y +camera->y)/(taille_case*3/2);
+        *selectedx = (event->button.x+camera->x)/taille_case;
+        *selectedy = (event->button.y +camera->y)/(taille_case*3/2);
         for (int i=0;i<hauteur;i++) {
             for (int j =0;j<largeur;j++) {
                 int hexw = taille_case;
@@ -45,8 +49,8 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera, int taille
                 int dist = dx*dx+dy*dy;
                 if (mindist==-1||dist<mindist) {
                     mindist=dist;
-                    selectedx=j;
-                    selectedy=i;
+                    *selectedx=j;
+                    *selectedy=i;
                 }
             }
         }

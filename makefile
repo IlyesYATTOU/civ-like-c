@@ -104,8 +104,8 @@ test_barbares: test_barbares.o list.o game.o technologies.o cities.o map.o src/g
 	$(CC) $(TEST_CFLAGS) test_barbares.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_barbares
 	./test_barbares
 
-sdl : map.o 
-	$(CC) $(CFLAGS) $(GAME_OBJ) src/game/sdl/map_SDL.c $(LDFLAGS) -o $(TEST_NAME) -lSDL2 -lSDL2_image -lSDL2_ttf
+sdl : src/game/sdl/main.o src/game/sdl/render_map.o src/game/sdl/initSDL.o src/game/sdl/camera.o src/game/sdl/input.o $(GAME_OBJ)
+	$(CC) $(CFLAGS) src/game/sdl/main.o src/game/sdl/camera.o src/game/sdl/input.o src/game/sdl/render_map.o src/game/sdl/initSDL.o $(GAME_OBJ) $(LDFLAGS) -lSDL2 -lSDL2_image -lSDL2_ttf -o $(TEST_NAME)
 
 unit.o: src/game/unit.c
 	$(CC) $(CFLAGS) -c src/game/unit.c -o unit.o
@@ -134,7 +134,7 @@ req:
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) $(GAME_OBJ) *.o test_*
+	rm -f $(OBJ) $(GAME_OBJ) src/game/sdl/*.o *.o test_*
 
 fclean: clean
 	rm -f $(NAME) $(TEST_NAME)

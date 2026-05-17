@@ -1,13 +1,6 @@
-#include "../map.h"
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
-#include <SDL2/SDL_ttf.h>
+#include <stdlib.h>
 #include <stdio.h>
-#include <math.h>
-#include "../map.h"
-#include "../game.h"
-#include "../cities.h"
-#include "../unit.h"
+
 #include "initSDL.h"
 
 
@@ -21,6 +14,10 @@ int pgcd(int a, int b) {
 }
 
 int create_window(char* title, App* app) {
+    if (app == NULL) {
+        return 0;
+    }
+
     if (SDL_Init(SDL_INIT_EVERYTHING)!=0) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in init: %s", SDL_GetError());
         exit(-1);
@@ -47,10 +44,13 @@ int create_window(char* title, App* app) {
 
     app->renderer = SDL_CreateRenderer(app->window, -1, SDL_RENDERER_ACCELERATED);
     if (!app->renderer) {
+        app->renderer = SDL_CreateRenderer(app->window, -1, SDL_RENDERER_SOFTWARE);
+    }
+    if (!app->renderer) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in renderer init: %s", SDL_GetError());
         exit(-1);
     }
-
+    
     app->textures[0] = IMG_LoadTexture(app->renderer, "static/tiles/plaine.png");
     app->textures[1] = IMG_LoadTexture(app->renderer, "static/tiles/foret.png");
     app->textures[2] = IMG_LoadTexture(app->renderer, "static/tiles/montagne.png");
@@ -59,9 +59,16 @@ int create_window(char* title, App* app) {
     app->textures[5] = IMG_LoadTexture(app->renderer, "static/tiles/toundra.png");
     app->textures[6] = IMG_LoadTexture(app->renderer, "static/tiles/hexrouge.png");
     app->textures[7] = IMG_LoadTexture(app->renderer, "static/cities/single_house_yellow.png");
+
+    app->running = 1;
+    return 1;
 }
 
 void destroy_sdl(App* app) {
+    if (app == NULL) {
+        return;
+    }
+
     for (int i=0;i<8;i++) {
         SDL_DestroyTexture(app->textures[i]);
     }

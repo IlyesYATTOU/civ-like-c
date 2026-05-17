@@ -1,7 +1,8 @@
-#ifndef render_map_h
-#define render_map_h
+#ifndef RENDER_MAP_H
+#define RENDER_MAP_H
 
-#include <SDL/SDL2.h>
+#include <SDL2/SDL.h>
+
 #include "../map.h"
 #include "../game.h"
 #include "camera.h"
