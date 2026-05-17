@@ -36,6 +36,8 @@ static void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
     if (tech_root != NULL) {
         free_from_root(tech_root);
     }
+
+    free_map_contents(map);
 }
 
 
@@ -104,9 +106,11 @@ void render_frame(Map *map, int x, int y, Game* game) {
 
 static int find_spawn_tile(Map* map, int* out_x, int* out_y) {
     int land_count = 0;
+    int map_height = map->hauteur;
+    int map_width = map->largeur;
 
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
+    for (int y = 0; y < map_height; y++) {
+        for (int x = 0; x < map_width; x++) {
             if (map->cases[y][x].TypeDeTerrain != Eau) {
                 land_count++;
             }
@@ -120,8 +124,8 @@ static int find_spawn_tile(Map* map, int* out_x, int* out_y) {
     int target = rand() % land_count;
     int current = 0;
 
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
+    for (int y = 0; y < map_height; y++) {
+        for (int x = 0; x < map_width; x++) {
             if (map->cases[y][x].TypeDeTerrain != Eau) {
                 if (current == target) {
                     *out_x = x;
@@ -152,7 +156,7 @@ static void setup_initial_state(Map* map, Game* game, int* out_x, int* out_y) {
 }
 
 
-int main() {
+int main(int argc, char* argv[]) {
     Game game;
     game_init(&game);
     setlocale(LC_ALL, "");
@@ -163,8 +167,25 @@ int main() {
     Tech* tech_root = init_tech_tree();
 
     Map map;
-    srand((unsigned)time(NULL));
-    generate_map(&map, 32);
+    map.hauteur = 0;
+    map.largeur = 0;
+    int seed = (int)time(NULL);
+    if (argc >= 3) {
+        int h = atoi(argv[1]);
+        int w = atoi(argv[2]);
+        if (!init_map_size(&map, h, w)) {
+            return 1;
+        }
+    } else {
+        if (!init_map_size(&map, Hauteur, Largeur)) {
+            return 1;
+        }
+    }
+    if (argc >= 4) {
+        seed = atoi(argv[3]);
+    }
+    srand((unsigned)seed);
+    generate_map(&map, seed);
     int x = 0;
     int y = 0;
     setup_initial_state(&map, &game, &x, &y);

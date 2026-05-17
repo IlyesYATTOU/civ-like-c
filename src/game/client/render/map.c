@@ -28,13 +28,13 @@ void DrawMap(Map* map) {
     int start_y = camera_y - 2;
     if (start_y < 0) start_y = 0;
     int end_y = camera_y + camera_view_h + 2;
-    if (end_y > Hauteur) end_y = Hauteur;
+    if (end_y > MapRuntimeHauteur) end_y = MapRuntimeHauteur;
 
     for (int y = end_y - 1; y >= start_y; y--) {
         int start_x = camera_x - 2;
         if (start_x < 0) start_x = 0;
         int end_x = camera_x + camera_view_w + 2;
-        if (end_x > Largeur) end_x = Largeur;
+        if (end_x > MapRuntimeLargeur) end_x = MapRuntimeLargeur;
 
         for (int x = start_x; x < end_x; x++) {
             int sx = HexaEcranX(x);

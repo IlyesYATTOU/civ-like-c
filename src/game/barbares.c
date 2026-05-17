@@ -3,7 +3,9 @@
 
 int is_city_around(Map* map, int x, int y, int rayon)
 {
-    if (x<0 || x >= Largeur || y<0 || y>=Hauteur)
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+    if (x<0 || x >= map_width || y<0 || y>=map_height)
     {
         return 0;
     }
@@ -56,13 +58,15 @@ int is_free(Map* map, int x, int y)
 int** get_all_free_case(Map* map)
 {
 
-    int** result = malloc(sizeof(int*) * Hauteur * Largeur); // ça va être sale
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+    int** result = malloc(sizeof(int*) * map_height * map_width); // ça va être sale
     result[0] = malloc(sizeof(int)); // Taille du tableau
     int k = 1;
 
-    for (int i = 0; i<Hauteur; i++)
+    for (int i = 0; i<map_height; i++)
     {
-        for (int j = 0; j<Largeur; j++)
+        for (int j = 0; j<map_width; j++)
         {
             if (is_free(map, j, i))
             {
@@ -164,9 +168,12 @@ void tour_barbares(Map* map, int N, Game* game)
         create_random_camp(map, game);
     }
     
-    for (int y = 0; y < Hauteur; y++)
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+
+    for (int y = 0; y < map_height; y++)
     {
-        for (int x = 0; x<Largeur; x++)
+        for (int x = 0; x<map_width; x++)
         {
             if (map->cases[y][x].camp != NULL)
             {

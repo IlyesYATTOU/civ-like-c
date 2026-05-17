@@ -17,8 +17,8 @@ int cameraViewhTech = 0;
 
 
 static void CameraBornee() { // Empêche la caméra de sortir des limites de la carte
-	int max_x = (Largeur > camera_view_w) ? (Largeur - camera_view_w) : 0;
-	int max_y = (Hauteur > camera_view_h) ? (Hauteur - camera_view_h) : 0;
+	int max_x = (MapRuntimeLargeur > camera_view_w) ? (MapRuntimeLargeur - camera_view_w) : 0;
+	int max_y = (MapRuntimeHauteur > camera_view_h) ? (MapRuntimeHauteur - camera_view_h) : 0;
 
 	if (camera_x < 0) camera_x = 0;
 	if (camera_y < 0) camera_y = 0;

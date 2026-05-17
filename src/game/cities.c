@@ -84,7 +84,9 @@ int** create_voisins_array3(int y, int x) {
 */
 
 int city_create(Game* game, Map* map, int y, int x) {
-    if (y < 0 || y >= Hauteur || x < 0 || x >= Largeur) {
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+    if (y < 0 || y >= map_height || x < 0 || x >= map_width) {
         return 0; // La position est hors de la carte
     }
     if (map->cases[y][x].ville != NULL || map->cases[y][x].TypeDeTerrain == Eau) {
@@ -157,9 +159,11 @@ void city_destroy(Game* game, Map* map, Ville* city) {
     int x_max = city->x + 3;
 
     if (y_min < 0) y_min = 0;
-    if (y_max >= Hauteur) y_max = Hauteur - 1;
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+    if (y_max >= map_height) y_max = map_height - 1;
     if (x_min < 0) x_min = 0;
-    if (x_max >= Largeur) x_max = Largeur - 1;
+    if (x_max >= map_width) x_max = map_width - 1;
 
     for (int y = y_min; y <= y_max; y++) {
         for (int x = x_min; x <= x_max; x++) {
@@ -196,7 +200,9 @@ void city_attack(Game* game, Map* map, Ville* city, int damage) {
 
 void city_add_tile(Ville* city, int y, int x, Map* map, Game* game) {
     if(city == NULL) return; // La ville n'existe pas
-    if(y < 0 || y >= Hauteur || x < 0 || x >= Largeur) return; // La position est hors de la carte
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+    if(y < 0 || y >= map_height || x < 0 || x >= map_width) return; // La position est hors de la carte
     Ville* current_city = map->cases[y][x].ville;
     if (current_city == city) return; // La case appartient déjà à cette ville
     if (current_city != NULL) {
@@ -249,7 +255,9 @@ void city_add_multiple_tiles(Ville* city, Map* map, int nb, int **voisins, Game*
 
 void city_remove_tile(Ville* city, int y, int x, Map* map) {
     if (city == NULL) return; // La ville n'existe pas
-    if (y < 0 || y >= Hauteur || x < 0 || x >= Largeur) return; // La position est hors de la carte
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+    if (y < 0 || y >= map_height || x < 0 || x >= map_width) return; // La position est hors de la carte
     if (map->cases[y][x].ville == NULL) return; // Il n'y a pas de ville à cette position
     map->cases[y][x].ville = NULL; // Désassocie la ville et la case
     switch (map->cases[y][x].TypeDeTerrain) {
@@ -604,7 +612,9 @@ void city_shrink_to_size(Ville* city, Map* map, int nouvelle_taille) {
         for (int dx = -3; dx <= 3; dx++) {
             int ny = city->y + dy;
             int nx = city->x + dx;
-            if (ny >= 0 && ny < Hauteur && nx >= 0 && nx < Largeur) {
+            int map_height = map_effective_height(map);
+            int map_width = map_effective_width(map);
+            if (ny >= 0 && ny < map_height && nx >= 0 && nx < map_width) {
                 if (map->cases[ny][nx].ville == city) {
                     if (distanceHexa(city->x, city->y, nx, ny) > nouvelle_taille) {
                         city_remove_tile(city, ny, nx, map);

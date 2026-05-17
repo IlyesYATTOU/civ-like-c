@@ -100,7 +100,7 @@ static const char* projet_name(Projet_type p) {
  */
 void AdminModeInspectTile(Map* map, Game* game, int x, int y) {
 	if (!admin_mode_enabled || map == NULL || game == NULL) return;
-	if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return;
+	if (x < 0 || x >= MapRuntimeLargeur || y < 0 || y >= MapRuntimeHauteur) return;
 
 	int win_h = 20;
 	int win_w = 72;
@@ -195,18 +195,18 @@ void AdminModeTeleport(Map* map, int* CurseurX, int* CurseurY) {
     curs_set(1);
 
     int new_x = 0, new_y = 0;
-    mvwprintw(tp_win, 5, 2, "X (0-%d): ", Largeur - 1);
+	mvwprintw(tp_win, 5, 2, "X (0-%d): ", MapRuntimeLargeur - 1);
     wrefresh(tp_win);
     wscanw(tp_win, "%d", &new_x);
 
-    mvwprintw(tp_win, 6, 2, "Y (0-%d): ", Hauteur - 1);
+	mvwprintw(tp_win, 6, 2, "Y (0-%d): ", MapRuntimeHauteur - 1);
     wrefresh(tp_win);
     wscanw(tp_win, "%d", &new_y);
 
     noecho();
     curs_set(0);
 
-    if (new_x >= 0 && new_x < Largeur && new_y >= 0 && new_y < Hauteur) {
+	if (new_x >= 0 && new_x < MapRuntimeLargeur && new_y >= 0 && new_y < MapRuntimeHauteur) {
         Unit* unit = map->cases[*CurseurY][*CurseurX].unit;
         if (unit != NULL) {
             map->cases[*CurseurY][*CurseurX].unit = NULL;

@@ -37,8 +37,14 @@ int main(int argc, char* argv[]) {
 
     Game game;
     Map map;
+    map.hauteur = 0;
+    map.largeur = 0;
 
     game_init(&game);
+    if (!init_map_size(&map, hauteur, largeur)) {
+        fprintf(stderr, "Failed to initialize map of size %d x %d\n", hauteur, largeur);
+        exit(-1);
+    }
     generate_map(&map, seed);
     int x = largeur / 2;
     int y = hauteur / 2;
@@ -49,10 +55,12 @@ int main(int argc, char* argv[]) {
     city_create(&game, &map, y, x);
     map.cases[y][x].ville->population = 0; // Augmente la population pour faire grossir la ville
     game.science_totale = 500;
-    unit_create(GUERRIER, x + 10, y, &map, &game); // Ajoute une unité pour montrer les unités à côté de la ville
+    if (x + 10 < map.largeur) {
+        unit_create(GUERRIER, x + 10, y, &map, &game); // Ajoute une unité pour montrer les unités à côté de la ville
+    }
 
     // On pose quelques unités autour pour l'exemple
-    if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);
+    if (x + 1 < map.largeur) unit_create(GUERRIER, x + 1, y, &map, &game);
     if (x - 1 >= 0) unit_create(COLON, x - 1, y, &map, &game);
     // -------------------------------------
 
@@ -222,6 +230,7 @@ int main(int argc, char* argv[]) {
     }
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
+    free_map_contents(&map);
     return 0;
 }
 

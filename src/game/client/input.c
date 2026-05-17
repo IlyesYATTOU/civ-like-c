@@ -68,7 +68,9 @@ static TechNode* FindNeighborInDirection(TechNode* cur, int dir) {
 
 // Vérifie si une case est valide pour l'attaque (contient un ennemi ou est adjacente à un ennemi)
 static int is_attackable(int x, int y, Map* map) {
-    if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return 0;
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+    if (x < 0 || x >= map_width || y < 0 || y >= map_height) return 0;
     
     // Vérifier si la case elle-même contient un ennemi
     Unit* unit = map->cases[y][x].unit;
@@ -84,7 +86,7 @@ static int is_attackable(int x, int y, Map* map) {
         int adj_x = x + voisins[i][0];
         int adj_y = y + voisins[i][1];
         
-        if (adj_x >= 0 && adj_x < Largeur && adj_y >= 0 && adj_y < Hauteur) {
+        if (adj_x >= 0 && adj_x < map_width && adj_y >= 0 && adj_y < map_height) {
             Unit* adjacent_unit = map->cases[adj_y][adj_x].unit;
             if (adjacent_unit != NULL && adjacent_unit->ally == 0) {
                 return 1;
@@ -111,7 +113,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_RIGHT:
-                if (*CurseurX < Largeur - 1) (*CurseurX)++;
+                if (*CurseurX < map_effective_width(map) - 1) (*CurseurX)++;
                 break;
 
             case KEY_UP:
@@ -119,7 +121,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_DOWN:
-                if (*CurseurY < Hauteur - 1) (*CurseurY)++;
+                if (*CurseurY < map_effective_height(map) - 1) (*CurseurY)++;
                 break;
 
             case 'a':
@@ -414,7 +416,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
             case KEY_RIGHT:
 
-                if (*CurseurX < Largeur - 1) {
+                if (*CurseurX < map_effective_width(map) - 1) {
                     int nextX = *CurseurX + 1;
                     int nextY = *CurseurY;
                     int allow = 0;
@@ -438,7 +440,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_DOWN:
-                if (*CurseurY < Hauteur - 1) {
+                if (*CurseurY < map_effective_height(map) - 1) {
                     int nextX = *CurseurX;
                     int nextY = *CurseurY + 1;
                     int allow = 0;
@@ -487,7 +489,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_RIGHT:
-                if (*CurseurX < Largeur - 1) {
+                if (*CurseurX < map_effective_width(map) - 1) {
                     int nextX = *CurseurX + 1;
                     int nextY = *CurseurY;
                     if (is_attackable(nextX, nextY, map)) {
@@ -507,7 +509,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_DOWN:
-                if (*CurseurY < Hauteur - 1) {
+                if (*CurseurY < map_effective_height(map) - 1) {
                     int nextX = *CurseurX;
                     int nextY = *CurseurY + 1;
                     if (is_attackable(nextX, nextY, map)) {

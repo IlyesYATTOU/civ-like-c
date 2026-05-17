@@ -5,13 +5,40 @@
 #include <time.h>
 #include <math.h>
 
+int init_map_size(Map* map, int hauteur, int largeur)
+{
+    if (map == NULL) return 0;
+    if (hauteur <= 0) hauteur = Hauteur;
+    if (largeur <= 0) largeur = Largeur;
+    if (hauteur > Hauteur) hauteur = Hauteur;
+    if (largeur > Largeur) largeur = Largeur;
+
+    map->hauteur = hauteur;
+    map->largeur = largeur;
+    MapRuntimeHauteur = hauteur;
+    MapRuntimeLargeur = largeur;
+    return 1;
+}
+
+int MapRuntimeHauteur = Hauteur;
+int MapRuntimeLargeur = Largeur;
+
+void free_map_contents(Map* map)
+{
+    if (map == NULL) return;
+    map->hauteur = 0;
+    map->largeur = 0;
+}
+
 void initmap(Map* map) {
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
+    if (map == NULL) return;
+    for (int y = 0; y < map->hauteur; y++) {
+        for (int x = 0; x < map->largeur; x++) {
             map->cases[y][x].TypeDeTerrain = Plaine;
             map->cases[y][x].Ressources = Aucune;
             map->cases[y][x].unit = NULL;
             map->cases[y][x].ville = NULL;
+            map->cases[y][x].camp = NULL;
         }
     }
 }
@@ -220,19 +247,19 @@ Terrain select_biome(double altitude, double temperature, double humidite)
     {
         return Eau;
     }
-    else if (altitude > 0.8)
+    else if (altitude > 0.65)
     {
         return Montagne;
     }
-    else if (temperature < -0.5)
+    else if (temperature < -0.35)
     {
         return Toundra;
     }
-    else if (temperature > 0.2 && humidite < -0.2)
+    else if (temperature > 0.15 && humidite < -0.1)
     {
         return Desert;
     }
-    else if (humidite > 0.4)
+    else if (humidite > 0.25)
     {
         return Foret;
     }
@@ -259,29 +286,34 @@ int closest_to_k_divider(int n, float k)
 }
 
 void generate_map(Map *map, int seed) {
+    if (map == NULL) return;
+    if (map->hauteur <= 0 || map->largeur <= 0) {
+        if (!init_map_size(map, Hauteur, Largeur)) {
+            return;
+        }
+    }
     srand(seed);
-    int k = closest_to_k_divider(Largeur, 4.5);
-    double** altitude_array = generate_perlin_noise(k, Largeur, Hauteur);
-    double** temperature_array = generate_perlin_noise(k, Largeur, Hauteur);
-    double** humidite_array = generate_perlin_noise(k, Largeur, Hauteur);
+    initmap(map);
+    int k = closest_to_k_divider(map->largeur, 4.5);
+    double** altitude_array = generate_perlin_noise(k, map->largeur, map->hauteur);
+    double** temperature_array = generate_perlin_noise(k, map->largeur, map->hauteur);
+    double** humidite_array = generate_perlin_noise(k, map->largeur, map->hauteur);
 
-
-
-    for (int y = 0; y < Hauteur; y++) 
+    for (int y = 0; y < map->hauteur; y++) 
     {
-        for (int x = 0; x < Largeur; x++) 
+        for (int x = 0; x < map->largeur; x++) 
         {
-            
             map->cases[y][x].TypeDeTerrain = select_biome(altitude_array[y][x], temperature_array[y][x], humidite_array[y][x]);
             map->cases[y][x].Ressources = Aucune;
             map->cases[y][x].unit = NULL;
             map->cases[y][x].ville = NULL;
+            map->cases[y][x].camp = NULL;
         }
     }
 
-    destroy_double_array(altitude_array, Hauteur);
-    destroy_double_array(temperature_array, Hauteur);
-    destroy_double_array(humidite_array, Hauteur);
+    destroy_double_array(altitude_array, map->hauteur);
+    destroy_double_array(temperature_array, map->hauteur);
+    destroy_double_array(humidite_array, map->hauteur);
 
 }
 
@@ -313,10 +345,11 @@ int** get_circle(int n, int largeur)
 
 // TODO: Remplacer par le boulot d'Ilyes
 void print_map(Map *map) {
-    for (int y = 0; y < Hauteur; y++) {
+    if (map == NULL) return;
+    for (int y = 0; y < map->hauteur; y++) {
         if (y % 2 == 1) printf(" "); // décalage hex-like
 
-        for (int x = 0; x < Largeur; x++) {
+        for (int x = 0; x < map->largeur; x++) {
             Terrain t = map->cases[y][x].TypeDeTerrain;
 
             int color = 0;
@@ -340,11 +373,12 @@ void print_map(Map *map) {
 }
 
 void destroy_map(Map* map) {
+    if (map == NULL) return;
     struct Ville* freed_cities[Hauteur * Largeur];
     int freed_city_count = 0;
 
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
+    for (int y = 0; y < map->hauteur; y++) {
+        for (int x = 0; x < map->largeur; x++) {
             struct Ville* city = map->cases[y][x].ville;
             int already_freed = 0;
 
@@ -364,5 +398,4 @@ void destroy_map(Map* map) {
             free(map->cases[y][x].unit);
         }
     }
-    free(map);
 }
