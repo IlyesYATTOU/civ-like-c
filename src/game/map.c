@@ -185,7 +185,9 @@ double interpolate(double a0, double a1, double w)
 double** generate_perlin_noise(int distance_between_gradient, int width, int height)
 {
 
-    Vecteur*** array_grad = generate_random_array( (height/distance_between_gradient)+1, (width/distance_between_gradient)+1 );
+    int grad_rows = (height / distance_between_gradient) + 2;
+    int grad_cols = (width / distance_between_gradient) + 2;
+    Vecteur*** array_grad = generate_random_array(grad_rows, grad_cols);
     double** result = malloc(sizeof(double*) * height);
     for (int i = 0; i < height; i++) 
     {
@@ -237,7 +239,7 @@ double** generate_perlin_noise(int distance_between_gradient, int width, int hei
         }
 
     }
-    destroy_vector_array(array_grad, (height/distance_between_gradient)+1, (width/distance_between_gradient)+1);
+    destroy_vector_array(array_grad, grad_rows, grad_cols);
     return result;
 }
 
