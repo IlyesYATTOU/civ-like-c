@@ -1,0 +1,70 @@
+#include "../map.h"
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
+#include <stdio.h>
+#include <math.h>
+#include "../map.h"
+#include "../game.h"
+#include "../cities.h"
+#include "../unit.h"
+#include "initSDL.h"
+
+
+int pgcd(int a, int b) {
+    while (b!=0) {
+        int c=b;
+        b=a%b;
+        a=c;
+    }
+    return a;
+}
+
+int create_window(char* title, App* app) {
+    if (SDL_Init(SDL_INIT_EVERYTHING)!=0) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in init: %s", SDL_GetError());
+        exit(-1);
+    }
+    atexit(SDL_Quit);
+
+    if (IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in image init: %s", IMG_GetError());
+        exit(-1);
+    }
+    atexit(IMG_Quit);
+
+    if (TTF_Init() ==-1) {
+        fprintf(stderr, "Error in ttf : %s", TTF_GetError());
+        exit(-1);
+    }
+    atexit(TTF_Quit);
+
+    app->window = SDL_CreateWindow(title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 800, 600, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+    if (!app->window) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in window init: %s", SDL_GetError());
+        exit(-1);
+    }
+
+    app->renderer = SDL_CreateRenderer(app->window, -1, SDL_RENDERER_ACCELERATED);
+    if (!app->renderer) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in renderer init: %s", SDL_GetError());
+        exit(-1);
+    }
+
+    app->textures[0] = IMG_LoadTexture(app->renderer, "static/tiles/plaine.png");
+    app->textures[1] = IMG_LoadTexture(app->renderer, "static/tiles/foret.png");
+    app->textures[2] = IMG_LoadTexture(app->renderer, "static/tiles/montagne.png");
+    app->textures[3] = IMG_LoadTexture(app->renderer, "static/tiles/eau.png");
+    app->textures[4] = IMG_LoadTexture(app->renderer, "static/tiles/desert.png");
+    app->textures[5] = IMG_LoadTexture(app->renderer, "static/tiles/toundra.png");
+    app->textures[6] = IMG_LoadTexture(app->renderer, "static/tiles/hexrouge.png");
+    app->textures[7] = IMG_LoadTexture(app->renderer, "static/cities/single_house_yellow.png");
+}
+
+void destroy_sdl(App* app) {
+    for (int i=0;i<8;i++) {
+        SDL_DestroyTexture(app->textures[i]);
+    }
+    SDL_DestroyRenderer(app->renderer);
+    SDL_DestroyWindow(app->window);
+}

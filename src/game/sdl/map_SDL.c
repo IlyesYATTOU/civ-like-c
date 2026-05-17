@@ -217,7 +217,7 @@ int main(int argc, char* argv[]) {
     }
 
 
-    for (int i=0;i<6;i++) {
+    for (int i=0;i<8;i++) {
         SDL_DestroyTexture(textures[i]);
     }
     SDL_DestroyRenderer(renderer);
