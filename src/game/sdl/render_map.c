@@ -21,9 +21,7 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
 
             int px = (int)(j * hexw) + (i % 2) * (hexw / 2) - cam->x;
 
-            int py =
-                (int)(i * (hexh / 1.92))
-                - cam->y;
+            int py = (int)(i * (hexh / 1.97)) - cam->y;
 
             SDL_Rect dest = { px, py, hexw, hexh};
 

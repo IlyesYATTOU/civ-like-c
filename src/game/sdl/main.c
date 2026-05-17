@@ -7,6 +7,7 @@
 #include "camera.h"
 #include "input.h"
 #include "render_map.h"
+#include "ui.h"
 #include "../game.h"
 #include "../map.h"
 #include "../cities.h"
@@ -68,6 +69,10 @@ int main(int argc, char* argv[])
     Input input = {0};
     int selectedx = -1;
     int selectedy = -1;
+
+    Citymenu citymenu;
+    Citymenu_Init(&citymenu, &app);
+    
     int running = 1;
 
     int w, h;
@@ -85,14 +90,22 @@ int main(int argc, char* argv[])
                 running = 0;
             }
 
-            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy);
+            int citymenu_was_visible = citymenu.visible;
+            
+            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game);
+            // Ne pas traiter le même clic qui vient d'ouvrir le menu
+            if (citymenu.visible && !(event.type == SDL_MOUSEBUTTONDOWN && !citymenu_was_visible)) {
+                Citymenu_HandleEvent(&event, &citymenu, &map, &game);
+            }
         }
 
         SDL_RenderClear(app.renderer);
         render_map(&app, &map, &cam, selectedx, selectedy);
+        Citymenu_Render(&app, &map, &cam, &citymenu);
         SDL_RenderPresent(app.renderer);
     }
 
+    Citymenu_Destroy(&citymenu);
     destroy_sdl(&app);
     free_map_contents(&map);
     return 0;

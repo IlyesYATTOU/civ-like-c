@@ -58,7 +58,7 @@ int create_window(char* title, App* app) {
     app->textures[4] = IMG_LoadTexture(app->renderer, "static/tiles/desert.png");
     app->textures[5] = IMG_LoadTexture(app->renderer, "static/tiles/toundra.png");
     app->textures[6] = IMG_LoadTexture(app->renderer, "static/tiles/hexrouge.png");
-    app->textures[7] = IMG_LoadTexture(app->renderer, "static/cities/single_house_yellow.png");
+    app->textures[7] = IMG_LoadTexture(app->renderer, "static/cities/buildings/single_house_yellow.png");
 
     app->running = 1;
     return 1;

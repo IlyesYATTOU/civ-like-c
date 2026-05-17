@@ -9,10 +9,14 @@
 #include "../cities.h"
 #include "../unit.h"
 #include "input.h"
+#include "ui.h"
 
-void inputs(SDL_Event *event, Input *input, App *app, Camera *camera, int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy) {
+void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
+    int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy,
+    Map* map, Citymenu* citymenu, Game* game) {
 
     (void)input; 
+    (void)game;
     if (event->type == SDL_QUIT) {
         app->running =0;
     }
@@ -35,24 +39,56 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera, int taille
         
     }
     if (event->type == SDL_MOUSEBUTTONDOWN) {
-        int mindist=-1;
-        *selectedx = (event->button.x+camera->x)/taille_case;
-        *selectedy = (event->button.y +camera->y)/(taille_case*3/2);
-        for (int i=0;i<hauteur;i++) {
-            for (int j =0;j<largeur;j++) {
-                int hexw = taille_case;
-                int hexh= taille_case*3/2;
-                int cx =j*hexw+(i%2)*(hexw/2)+hexw/2;
-                int cy=i*(hexh/1.92)+(hexh/1.5);
-                int dx = event->button.x+camera->x-cx;
-                int dy = event->button.y +camera->y-cy;
-                int dist = dx*dx+dy*dy;
-                if (mindist==-1||dist<mindist) {
-                    mindist=dist;
-                    *selectedx=j;
-                    *selectedy=i;
-                }
+
+    // If city menu is visible, do not change the map selection here.
+    if (citymenu && citymenu->visible) {
+        return;
+    }
+
+    int mx = event->button.x + camera->x;
+    int my = event->button.y + camera->y;
+
+    int mindist = -1;
+
+    for (int i = 0; i < hauteur; i++) {
+        for (int j = 0; j < largeur; j++) {
+
+            int hexw = taille_case;
+            int hexh = taille_case * 3 / 2;
+
+            int cx = j * hexw + (i % 2) * (hexw / 2) + hexw / 2;
+            int cy = i * (hexh / 1.92) + (hexh / 1.52);
+
+            int dx = mx - cx;
+            int dy = my - cy;
+
+            int dist = dx * dx + dy * dy;
+
+            if (mindist == -1 || dist < mindist) {
+                mindist = dist;
+                *selectedx = j;
+                *selectedy = i;
             }
         }
+    } 
+    
+    // Debug: print selection and whether there's a city
+    if (*selectedy < 0 || *selectedy >= hauteur || *selectedx < 0 || *selectedx >= largeur) {
+        printf("Click world=(%d,%d) -> out of bounds selected=(%d,%d)\n", mx, my, *selectedx, *selectedy);
+    } else {
+        int has_city = (map->cases[*selectedy][*selectedx].ville != NULL);
+        printf("Click window=(%d,%d) world=(%d,%d) selected=(%d,%d) has_city=%d\n", event->button.x, event->button.y, mx, my, *selectedx, *selectedy, has_city);
+
+        // logique d'ouverture du menu de la ville
+        if (has_city) {
+            citymenu->visible = 1;
+            citymenu->selected_city = map->cases[*selectedy][*selectedx].ville;
+        } else {
+            citymenu->visible = 0;
+            citymenu->selected_city = NULL;
+        }
+    }
+
     }
 }
+
