@@ -1,6 +1,7 @@
 #include "../map.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
 #include <stdio.h>
 #include <math.h>
 #include "../map.h"
@@ -68,6 +69,12 @@ int main(int argc, char* argv[]) {
     }
     atexit(IMG_Quit);
 
+    if (TTF_Init() ==-1) {
+        fprintf(stderr, "Error in ttf : %s", TTF_GetError());
+        exit(-1);
+    }
+    atexit(TTF_Quit);
+
     SDL_Window *window;
     window = SDL_CreateWindow("Civilization", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 800, 600, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
     if (!window) {
@@ -83,13 +90,13 @@ int main(int argc, char* argv[]) {
     }
 
     SDL_Texture *textures[8];
-    textures[0] = IMG_LoadTexture(renderer, "static/plaine.png");
-    textures[1] = IMG_LoadTexture(renderer, "static/foret.png");
-    textures[2] = IMG_LoadTexture(renderer, "static/montagne.png");
-    textures[3] = IMG_LoadTexture(renderer, "static/eau.png");
-    textures[4] = IMG_LoadTexture(renderer, "static/desert.png");
-    textures[5] = IMG_LoadTexture(renderer, "static/toundra.png");
-    textures[6] = IMG_LoadTexture(renderer, "static/hexrouge.png");
+    textures[0] = IMG_LoadTexture(renderer, "static/tiles/plaine.png");
+    textures[1] = IMG_LoadTexture(renderer, "static/tiles/foret.png");
+    textures[2] = IMG_LoadTexture(renderer, "static/tiles/montagne.png");
+    textures[3] = IMG_LoadTexture(renderer, "static/tiles/eau.png");
+    textures[4] = IMG_LoadTexture(renderer, "static/tiles/desert.png");
+    textures[5] = IMG_LoadTexture(renderer, "static/tiles/toundra.png");
+    textures[6] = IMG_LoadTexture(renderer, "static/tiles/hexrouge.png");
     textures[7] = IMG_LoadTexture(renderer, "static/cities/single_house_yellow.png");
 
     int offsetx=0;
