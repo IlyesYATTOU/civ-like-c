@@ -6,12 +6,75 @@
 #include <string.h>
 
 static TTF_Font* menu_font = NULL;
-static SDL_Texture* parchment_tex = NULL;
+static SDL_Texture* menu_tuile_tex = NULL;
+static SDL_Texture* resources_panel_tex = NULL;
+
+static void render_text_line(SDL_Renderer* renderer, int x, int y, SDL_Color color, const char* text) {
+    if (!menu_font || !renderer || !text) {
+        return;
+    }
+
+    SDL_Surface* surface = TTF_RenderUTF8_Blended(menu_font, text, color);
+    if (!surface) {
+        return;
+    }
+
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+    if (texture) {
+        SDL_Rect dst = { x, y, surface->w, surface->h };
+        SDL_RenderCopy(renderer, texture, NULL, &dst);
+        SDL_DestroyTexture(texture);
+    }
+
+    SDL_FreeSurface(surface);
+}
+
+static void render_resources_panel(App* app, Game* game) {
+    if (!app || !app->renderer) {
+        return;
+    }
+
+    SDL_Renderer* renderer = app->renderer;
+    int w, h;
+    SDL_GetWindowSize(app->window, &w, &h);
+
+    int panel_w = 290;
+    int panel_h = 120;
+    int panel_x = w - panel_w - 16;
+    int panel_y = 16;
+
+    if (panel_x < 0) {
+        panel_x = 0;
+    }
+
+    SDL_Rect panel_rect = { panel_x, panel_y, panel_w, panel_h };
+    if (resources_panel_tex) {
+        SDL_RenderCopy(renderer, resources_panel_tex, NULL, &panel_rect);
+    } else {
+        SDL_SetRenderDrawColor(renderer, 32, 28, 22, 255);
+        SDL_RenderFillRect(renderer, &panel_rect);
+    }
+
+    SDL_Color light = {245, 238, 220, 255};
+    SDL_Color accent = {233, 196, 106, 255};
+
+    render_text_line(renderer, panel_x + 20, panel_y + 16, accent, "Resources");
+    if (game) {
+        char buf[128];
+        snprintf(buf, sizeof(buf), "Or: %d", game->or_total);
+        render_text_line(renderer, panel_x + 20, panel_y + 46, light, buf);
+        snprintf(buf, sizeof(buf), "Science: %d", game->science_totale);
+        render_text_line(renderer, panel_x + 20, panel_y + 68, light, buf);
+        snprintf(buf, sizeof(buf), "Tour: %d", game->tour);
+        render_text_line(renderer, panel_x + 20, panel_y + 90, light, buf);
+    }
+}
 
 int Citymenu_Init(Citymenu* cm, App* app) {
     if (!cm) return 0;
     cm->visible = 0;
     cm->selected_city = NULL;
+    cm->selected_unit = NULL;
     cm->selection = 0;
     cm->list_selection = 0;
     cm->focus = 0;
@@ -23,11 +86,19 @@ int Citymenu_Init(Citymenu* cm, App* app) {
             return 0;
         }
     }
-    if (parchment_tex == NULL && app != NULL && app->renderer != NULL) {
-        parchment_tex = IMG_LoadTexture(app->renderer, "static/Ui/ParcheminLong.png");
-        if (!parchment_tex) {
-            fprintf(stderr, "Warning: failed to load parchment texture: %s\n", IMG_GetError());
-            // not fatal
+    if (menu_tuile_tex == NULL && app != NULL && app->renderer != NULL) {
+        menu_tuile_tex = IMG_LoadTexture(app->renderer, "static/Ui/menuTuileOpen.png");
+        if (!menu_tuile_tex) {
+            menu_tuile_tex = IMG_LoadTexture(app->renderer, "static/Ui/menuTuile.png");
+        }
+        if (!menu_tuile_tex) {
+            fprintf(stderr, "Warning: failed to load tile menu texture: %s\n", IMG_GetError());
+        }
+    }
+    if (resources_panel_tex == NULL && app != NULL && app->renderer != NULL) {
+        resources_panel_tex = IMG_LoadTexture(app->renderer, "static/Ui/resourcesPanel.png");
+        if (!resources_panel_tex) {
+            fprintf(stderr, "Warning: failed to load resources panel texture: %s\n", IMG_GetError());
         }
     }
     return 1;
@@ -39,9 +110,13 @@ void Citymenu_Destroy(Citymenu* cm) {
         TTF_CloseFont(menu_font);
         menu_font = NULL;
     }
-    if (parchment_tex) {
-        SDL_DestroyTexture(parchment_tex);
-        parchment_tex = NULL;
+    if (menu_tuile_tex) {
+        SDL_DestroyTexture(menu_tuile_tex);
+        menu_tuile_tex = NULL;
+    }
+    if (resources_panel_tex) {
+        SDL_DestroyTexture(resources_panel_tex);
+        resources_panel_tex = NULL;
     }
 }
 
@@ -76,11 +151,21 @@ int Citymenu_HandleEvent(SDL_Event* event, Citymenu* cm, Map* map, Game* game) {
             case SDLK_ESCAPE:
                 cm->visible = 0;
                 cm->selected_city = NULL;
+                cm->selected_unit = NULL;
                 return 1;
-                case SDLK_RETURN:
+            case SDLK_RETURN:
             case SDLK_KP_ENTER:
                 // Actions basiques: 0 => produire une unité, 1 => construire un batiment
-                    if (cm->selection == 0) {
+                if (!cm->selected_city) {
+                    if (cm->selected_unit) {
+                        printf("SDL: Unite selectionnee id=%d\n", cm->selected_unit->id);
+                    }
+                    cm->visible = 0;
+                    cm->selected_city = NULL;
+                    cm->selected_unit = NULL;
+                    return 1;
+                }
+                if (cm->selection == 0) {
                     // Placeholder: marquer la ville pour création d'unité
                     // TODO: ouvrir le menu de création d'unité SDL
                     printf("SDL: Demande produire unité pour la ville id=%d\n", cm->selected_city ? cm->selected_city->id : -1);
@@ -89,6 +174,7 @@ int Citymenu_HandleEvent(SDL_Event* event, Citymenu* cm, Map* map, Game* game) {
                 }
                 cm->visible = 0;
                 cm->selected_city = NULL;
+                cm->selected_unit = NULL;
                 return 1;
         }
     }
@@ -96,13 +182,17 @@ int Citymenu_HandleEvent(SDL_Event* event, Citymenu* cm, Map* map, Game* game) {
         if (event->type == SDL_MOUSEBUTTONDOWN) {
             cm->visible = 0;
             cm->selected_city = NULL;
+            cm->selected_unit = NULL;
             return 1;
         }
     return 0;
 }
 
-void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm) {
-    if (!cm || !cm->visible || !cm->selected_city) return;
+void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) {
+    render_resources_panel(app, game);
+
+    if (!cm || !cm->visible || (!cm->selected_city && !cm->selected_unit)) return;
+    if (!app || !app->renderer || !app->window) return;
 
     SDL_Renderer* renderer = app->renderer;
     int w, h;
@@ -112,87 +202,71 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm) {
     (void)cam;
     (void)map;
    
-    int parch_w = 320;
+    int parch_w = 360;
     int parch_h = h - 80;
     int parch_x = 16;
     int parch_y = 40;
 
     SDL_Rect parchRect = { parch_x, parch_y, parch_w, parch_h };
-    if (parchment_tex) {
-        SDL_RenderCopy(renderer, parchment_tex, NULL, &parchRect); // Dessine le parchemin en arrière-plan
+    if (menu_tuile_tex) {
+        SDL_RenderCopy(renderer, menu_tuile_tex, NULL, &parchRect);
     } else {
-        SDL_SetRenderDrawColor(renderer, 210, 180, 140, 255); // Couleur de fond sable
-        SDL_RenderFillRect(renderer, &parchRect); // Dessine un rectangle de fond si la texture n'est pas disponible
+        SDL_SetRenderDrawColor(renderer, 45, 38, 25, 255);
+        SDL_RenderFillRect(renderer, &parchRect);
     }
 
-    // Title: 'Ville'
-    if (menu_font && cm->selected_city) { 
-        SDL_Color dark = {20,20,20,255};
-        SDL_Surface* sTitle = TTF_RenderUTF8_Blended(menu_font, "Ville", dark); // Titre du menu
-        if (sTitle) {
-            SDL_Texture* tTitle = SDL_CreateTextureFromSurface(renderer, sTitle); // Crée une texture à partir de la surface du texte
-            SDL_Rect dst = { parch_x + 20, parch_y + 20, sTitle->w, sTitle->h };
-            SDL_RenderCopy(renderer, tTitle, NULL, &dst);
-            SDL_DestroyTexture(tTitle);
-            SDL_FreeSurface(sTitle);
-        }
+    SDL_Color dark = {20,20,20,255};
+    int line = 0;
 
-        // Stats lines
+    if (cm->selected_city && cm->selected_unit) {
+        render_text_line(renderer, parch_x + 20, parch_y + 20, dark, "Tuile");
+    } else if (cm->selected_city) {
+        render_text_line(renderer, parch_x + 20, parch_y + 20, dark, "Ville");
+    } else {
+        render_text_line(renderer, parch_x + 20, parch_y + 20, dark, "Unite");
+    }
+
+    if (cm->selected_city) {
         char buf[128];
-        int line = 0;
+        line = 1;
+        render_text_line(renderer, parch_x + 20, parch_y + 50, dark, "Ville");
+
         snprintf(buf, sizeof(buf), "Population: %d", cm->selected_city->population);
-        SDL_Surface* s1 = TTF_RenderUTF8_Blended(menu_font, buf, dark);
-        if (s1) {
-            SDL_Texture* t1 = SDL_CreateTextureFromSurface(renderer, s1);
-            SDL_Rect d1 = { parch_x + 20, parch_y + 60 + line * 28, s1->w, s1->h };
-            SDL_RenderCopy(renderer, t1, NULL, &d1);
-            SDL_DestroyTexture(t1);
-            SDL_FreeSurface(s1);
-        }
+        render_text_line(renderer, parch_x + 20, parch_y + 50 + line * 24, dark, buf);
         line++;
 
         snprintf(buf, sizeof(buf), "Nourriture/tour: %d (stock: %d)", cm->selected_city->food_tour, cm->selected_city->food_total);
-        SDL_Surface* s2 = TTF_RenderUTF8_Blended(menu_font, buf, dark);
-        if (s2) {
-            SDL_Texture* t2 = SDL_CreateTextureFromSurface(renderer, s2);
-            SDL_Rect d2 = { parch_x + 20, parch_y + 60 + line * 28, s2->w, s2->h };
-            SDL_RenderCopy(renderer, t2, NULL, &d2);
-            SDL_DestroyTexture(t2);
-            SDL_FreeSurface(s2);
-        }
+        render_text_line(renderer, parch_x + 20, parch_y + 50 + line * 24, dark, buf);
         line++;
 
         snprintf(buf, sizeof(buf), "Production/tour: %d (stock: %d)", cm->selected_city->production_tour, cm->selected_city->production);
-        SDL_Surface* s3 = TTF_RenderUTF8_Blended(menu_font, buf, dark);
-        if (s3) {
-            SDL_Texture* t3 = SDL_CreateTextureFromSurface(renderer, s3);
-            SDL_Rect d3 = { parch_x + 20, parch_y + 60 + line * 28, s3->w, s3->h };
-            SDL_RenderCopy(renderer, t3, NULL, &d3);
-            SDL_DestroyTexture(t3);
-            SDL_FreeSurface(s3);
-        }
+        render_text_line(renderer, parch_x + 20, parch_y + 50 + line * 24, dark, buf);
         line++;
 
         snprintf(buf, sizeof(buf), "Science/tour: %d", cm->selected_city->science_tour);
-        SDL_Surface* s4 = TTF_RenderUTF8_Blended(menu_font, buf, dark);
-        if (s4) {
-            SDL_Texture* t4 = SDL_CreateTextureFromSurface(renderer, s4);
-            SDL_Rect d4 = { parch_x + 20, parch_y + 60 + line * 28, s4->w, s4->h };
-            SDL_RenderCopy(renderer, t4, NULL, &d4);
-            SDL_DestroyTexture(t4);
-            SDL_FreeSurface(s4);
-        }
+        render_text_line(renderer, parch_x + 20, parch_y + 50 + line * 24, dark, buf);
         line++;
 
         snprintf(buf, sizeof(buf), "Or/tour: %d", cm->selected_city->or_tour);
-        SDL_Surface* s5 = TTF_RenderUTF8_Blended(menu_font, buf, dark);
-        if (s5) {
-            SDL_Texture* t5 = SDL_CreateTextureFromSurface(renderer, s5);
-            SDL_Rect d5 = { parch_x + 20, parch_y + 60 + line * 28, s5->w, s5->h };
-            SDL_RenderCopy(renderer, t5, NULL, &d5);
-            SDL_DestroyTexture(t5);
-            SDL_FreeSurface(s5);
-        }
+        render_text_line(renderer, parch_x + 20, parch_y + 50 + line * 24, dark, buf);
+        line++;
+    }
+
+    if (cm->selected_unit) {
+        char buf[128];
+        int unit_base_y = parch_y + 50 + (cm->selected_city ? (line + 1) * 24 : 0);
+
+        render_text_line(renderer, parch_x + 20, unit_base_y, dark, "Unite");
+        snprintf(buf, sizeof(buf), "Nom: %s", cm->selected_unit->name);
+        render_text_line(renderer, parch_x + 20, unit_base_y + 24, dark, buf);
+        snprintf(buf, sizeof(buf), "HP: %d", cm->selected_unit->hp);
+        render_text_line(renderer, parch_x + 20, unit_base_y + 48, dark, buf);
+        snprintf(buf, sizeof(buf), "Attaque: %d", cm->selected_unit->attack);
+        render_text_line(renderer, parch_x + 20, unit_base_y + 72, dark, buf);
+        snprintf(buf, sizeof(buf), "Defense: %d", cm->selected_unit->defense);
+        render_text_line(renderer, parch_x + 20, unit_base_y + 96, dark, buf);
+        snprintf(buf, sizeof(buf), "PM: %d/%d", cm->selected_unit->pm, cm->selected_unit->pm_max);
+        render_text_line(renderer, parch_x + 20, unit_base_y + 120, dark, buf);
     }
 
 }
