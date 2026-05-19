@@ -9,19 +9,17 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
     int w, h;
     SDL_GetWindowSize(app->window, &w, &h);
 
-    int base_case = (w + map->largeur - 1) / map->largeur;
-
-    int taille_case = (int)(base_case * cam->zoom);
+    int taille_case = (int)(((float)w / (float)map->largeur) * cam->zoom);
 
     for (int i = 0; i < map->hauteur; i++) {
         for (int j = 0; j < map->largeur; j++) {
 
             int hexw = taille_case;
-            int hexh = taille_case * 3 / 2;
+            int hexh = taille_case;
 
-            int px = (int)(j * hexw) + (i % 2) * (hexw / 2) - cam->x;
+            int py = (int)(j * hexw) + (i % 2) * (hexw / 2) - cam->y;
 
-            int py = (int)(i * (hexh / 1.97)) - cam->y;
+            int px = (int)(i*(hexh / 1.3)) - cam->x;
 
             SDL_Rect dest = { px, py, hexw, hexh};
 
@@ -56,7 +54,7 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
                 SDL_RenderCopy(renderer, app->textures[7], NULL, &dest);
             }
 
-            if (i == selectedy && j == selectedx) {
+            if (j == selectedy && i == selectedx) {
                 SDL_RenderCopy(renderer, app->textures[6], NULL, &dest);
             }
         }
