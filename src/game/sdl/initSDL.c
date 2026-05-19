@@ -59,6 +59,12 @@ int create_window(char* title, App* app) {
     app->textures[5] = IMG_LoadTexture(app->renderer, "static/tiles/toundra.png");
     app->textures[6] = IMG_LoadTexture(app->renderer, "static/tiles/hexrouge.png");
     app->textures[7] = IMG_LoadTexture(app->renderer, "static/cities/buildings/single_house_yellow.png");
+    
+    
+    app->house_textures[0] = IMG_LoadTexture(app->renderer, "static/cities/Buildings/MAISON/Maison.png");
+    app->house_textures[1] = IMG_LoadTexture(app->renderer, "static/cities/Buildings/MAISON/maison2.png");
+    app->house_textures[2] = IMG_LoadTexture(app->renderer, "static/cities/Buildings/MAISON/maison3.png");
+    app->house_textures[3] = IMG_LoadTexture(app->renderer, "static/cities/Buildings/MAISON/maison4.png");
 
     app->running = 1;
     return 1;
@@ -71,6 +77,9 @@ void destroy_sdl(App* app) {
 
     for (int i=0;i<8;i++) {
         SDL_DestroyTexture(app->textures[i]);
+    }
+    for (int i=0;i<4;i++) {
+        SDL_DestroyTexture(app->house_textures[i]);
     }
     SDL_DestroyRenderer(app->renderer);
     SDL_DestroyWindow(app->window);

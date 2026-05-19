@@ -101,7 +101,7 @@ int main(int argc, char* argv[])
 
         SDL_RenderClear(app.renderer);
         render_map(&app, &map, &cam, selectedx, selectedy);
-        Citymenu_Render(&app, &map, &cam, &citymenu);
+        Citymenu_Render(&app, &map, &cam, &citymenu, &game);
         SDL_RenderPresent(app.renderer);
     }
 

@@ -2,6 +2,14 @@
 
 #include <SDL2/SDL.h>
 
+static void render_texture_preserve_aspect(SDL_Renderer* renderer, SDL_Texture* tex, SDL_Rect dest) {
+    if (!renderer || !tex) return;
+
+    // Render the tile to the full destination area.
+    // The art is expected to be cropped to the logical tile footprint.
+    SDL_RenderCopy(renderer, tex, NULL, &dest);
+}
+
 void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
     
     SDL_Renderer* renderer = app->renderer;
@@ -21,37 +29,39 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
 
             int px = (int)(i*(hexh / 1.3)) - cam->x;
 
-            SDL_Rect dest = { px, py, hexw, hexh};
+            SDL_Rect dest = {px, py, hexw, hexh};
 
             switch (map->cases[i][j].TypeDeTerrain) {
 
                 case Plaine:
-                    SDL_RenderCopy(renderer, app->textures[0], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, app->textures[0], dest);
                     break;
 
                 case Foret:
-                    SDL_RenderCopy(renderer, app->textures[1], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, app->textures[1], dest);
                     break;
 
                 case Montagne:
-                    SDL_RenderCopy(renderer, app->textures[2], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, app->textures[2], dest);
                     break;
 
                 case Eau:
-                    SDL_RenderCopy(renderer, app->textures[3], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, app->textures[3], dest);
                     break;
 
                 case Desert:
-                    SDL_RenderCopy(renderer, app->textures[4], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, app->textures[4], dest);
                     break;
 
                 case Toundra:
-                    SDL_RenderCopy(renderer, app->textures[5], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, app->textures[5], dest);
                     break;
             }
 
-            if (map->cases[i][j].ville != NULL) {
-                SDL_RenderCopy(renderer, app->textures[7], NULL, &dest);
+            if (map->cases[j][i].ville != NULL) {
+                int house_idx = (i + j) % 4;
+                if (house_idx < 0) house_idx += 4;
+                render_texture_preserve_aspect(renderer, app->house_textures[house_idx], dest);
             }
 
             if (j == selectedy && i == selectedx) {

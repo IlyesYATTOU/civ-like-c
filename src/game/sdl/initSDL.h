@@ -9,6 +9,7 @@ typedef struct App {
     SDL_Window* window;
     SDL_Renderer* renderer;
     SDL_Texture* textures[8];
+    SDL_Texture* house_textures[4];
     int running;
 } App;
 
