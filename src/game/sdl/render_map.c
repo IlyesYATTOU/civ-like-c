@@ -17,9 +17,7 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
     int w, h;
     SDL_GetWindowSize(app->window, &w, &h);
 
-    int base_case = (w + map->largeur - 1) / map->largeur;
-
-    int taille_case = (int)(base_case * cam->zoom);
+    int taille_case = (int)(((float)w / (float)map->largeur) * cam->zoom);
 
     for (int i = 0; i < map->hauteur; i++) {
         for (int j = 0; j < map->largeur; j++) {
@@ -27,14 +25,11 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
             int hexw = taille_case;
             int hexh = taille_case;
 
+            int py = (int)(j * hexw) + (i % 2) * (hexw / 2) - cam->y;
 
-            int px = (int)(j * (hexw * 0.75f)) - cam->x;
+            int px = (int)(i*(hexh / 1.3)) - cam->x;
 
-            int py = (int)(i * (hexh * 0.75f) + (j % 2) * (hexh / 2)) - cam->y;
-            
-            SDL_Rect dest = { px, py, hexw, hexh };
-
-
+            SDL_Rect dest = {px, py, hexw, hexh};
 
             switch (map->cases[i][j].TypeDeTerrain) {
 
@@ -63,14 +58,14 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
                     break;
             }
 
-            if (map->cases[i][j].ville != NULL) {
+            if (map->cases[j][i].ville != NULL) {
                 int house_idx = (i + j) % 4;
                 if (house_idx < 0) house_idx += 4;
                 render_texture_preserve_aspect(renderer, app->house_textures[house_idx], dest);
             }
 
-            if (i == selectedy && j == selectedx) {
-                render_texture_preserve_aspect(renderer, app->textures[6], dest);
+            if (j == selectedy && i == selectedx) {
+                SDL_RenderCopy(renderer, app->textures[6], NULL, &dest);
             }
         }
     }

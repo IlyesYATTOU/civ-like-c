@@ -45,8 +45,8 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         return;
     }
 
-    int mx = event->button.x + camera->x;
-    int my = event->button.y + camera->y;
+    int mx = event->button.x;
+    int my = event->button.y;
 
     int mindist = -1;
 
@@ -54,10 +54,10 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         for (int j = 0; j < largeur; j++) {
 
             int hexw = taille_case;
-            int hexh = taille_case * 3 / 2;
+            int hexh = taille_case;
 
-            int cx = j * hexw + (i % 2) * (hexw / 2) + hexw / 2;
-            int cy = i * (hexh / 1.92) + (hexh / 1.52);
+            int cy = j * hexw + (i% 2) * (hexw / 2) + hexw / 2 -camera->y;
+            int cx = i * (hexh / 1.3) + (hexh / 1.5)-camera->x;
 
             int dx = mx - cx;
             int dy = my - cy;
@@ -66,29 +66,27 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
 
             if (mindist == -1 || dist < mindist) {
                 mindist = dist;
-                *selectedx = j;
-                *selectedy = i;
+                *selectedx = i;
+                *selectedy = j;
             }
+            printf("x=%d y=%d\n", *selectedx,*selectedy);
         }
     } 
     
     // Debug: print selection and whether there's a city
     if (*selectedy < 0 || *selectedy >= hauteur || *selectedx < 0 || *selectedx >= largeur) {
-        printf("Click world=(%d,%d) -> out of bounds selected=(%d,%d)\n", mx, my, *selectedx, *selectedy);
+        //printf("Click world=(%d,%d) -> out of bounds selected=(%d,%d)\n", mx, my, *selectedy, *selectedx);
     } else {
         int has_city = (map->cases[*selectedy][*selectedx].ville != NULL);
-        int has_unit = (map->cases[*selectedy][*selectedx].unit != NULL);
-        printf("Click window=(%d,%d) world=(%d,%d) selected=(%d,%d) has_city=%d has_unit=%d\n", event->button.x, event->button.y, mx, my, *selectedx, *selectedy, has_city, has_unit);
+        //printf("Click window=(%d,%d) world=(%d,%d) selected=(%d,%d) has_city=%d\n", event->button.x, event->button.y, mx, my, *selectedy, *selectedx, has_city);
 
-        // logique d'ouverture du menu de la tuile
-        if (has_city || has_unit) {
+        // logique d'ouverture du menu de la ville
+        if (has_city) {
             citymenu->visible = 1;
             citymenu->selected_city = map->cases[*selectedy][*selectedx].ville;
-            citymenu->selected_unit = map->cases[*selectedy][*selectedx].unit;
         } else {
             citymenu->visible = 0;
             citymenu->selected_city = NULL;
-            citymenu->selected_unit = NULL;
         }
     }
 
