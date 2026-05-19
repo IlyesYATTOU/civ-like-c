@@ -125,7 +125,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             
             case 'o': // CTRL + S
             case 'O':
-                save_game(game, "save.csv");
+                save_game(game, map,"save.csv");
                 SetBottomMessage("Partie sauvegardee", 30);
                 break;
             case 'a':

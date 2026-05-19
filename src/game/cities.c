@@ -626,6 +626,7 @@ int force_build(Ville* city, Projet_type type, Game* game) {
 }
 
 int int_to_batiment(int value, Game* game, Ville* city) {
+    if(city == NULL || game == NULL ) return 0;
     if (value & 1) force_build(city, Projet_Caserne, game);
     if (value & 2) force_build(city, Projet_Grenier, game);
     if (value & 4) force_build(city, Projet_Atelier, game);

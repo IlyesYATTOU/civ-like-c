@@ -4,18 +4,18 @@
 #include "unit.h"
 #include <string.h>
 
-int save_game(Game* game, const char* filename) {
+int save_game(Game* game, Map* map, const char* filename) {
     FILE* file = fopen(filename, "w");
     if (file == NULL) {
         return 0; // Échec de l'ouverture du fichier
     }
 
     // Sauvegarder les informations du jeu
-    fprintf(file, "%d,%d,%d,%d,%d,%d\n", game->tour, game->science_totale, game->or_total, game->nb_ville, game->nb_units, get_node_index(game->current_tech));
+    fprintf(file, "GAME,%d,%d,%d,%d,%d,%d,%d\n",map->seed, game->tour, game->science_totale, game->or_total, game->nb_ville, game->nb_units, get_node_index(game->current_tech));
     // Sauvegarder les villes
     for (List* ville = game->villes; ville != NULL; ville = ville->next) {
         Ville* city = *(Ville**)ville->data;
-        fprintf(file, "CITY,%d,%d,%d,%d,%d,%d,%d\n", city->x, city->y, city->population, city->production, city->hp, city->id, city->food_total);
+        fprintf(file, "CITY,%d,%d,%d,%d,%d,%d,%d,%d\n", city->x, city->y, city->population, city->production, city->hp, city->id, city->food_total, batiment_to_int(city->batiments));
     }
     // Sauvegarder les unités
     for (List* unit = game->units; unit != NULL; unit = unit->next) {
@@ -31,7 +31,10 @@ int save_game(Game* game, const char* filename) {
     return 1; // Succès de la sauvegarde
 }
 
-int load_game(Game* game, const char* filename) {
+int load_game(Game* game, Map* map, const char* filename) {
+    if(game == NULL || map == NULL || filename == NULL) {
+        return 0; // Échec du chargement en raison de paramètres invalides
+    }
     FILE* file = fopen(filename, "r");
     if (file == NULL) {
         return 0; // Échec de l'ouverture du fichier
@@ -47,15 +50,8 @@ int load_game(Game* game, const char* filename) {
             int hp = atoi(strtok(NULL, ","));
             int id = atoi(strtok(NULL, ","));
             int food_total = atoi(strtok(NULL, ","));
-            Ville* city = malloc(sizeof(Ville));
-            city->x = x;
-            city->y = y;
-            city->population = population;
-            city->production = production;
-            city->hp = hp;
-            city->id = id;
-            city->food_total = food_total;
-            game->villes = create_list(game->villes, &city, sizeof(Ville*));
+            int batiments = atoi(strtok(NULL, ","));
+            recreate_city(game, map, x, y, population, production, hp, id, food_total, batiments);
         } else if (strcmp(token, "UNIT") == 0) {
             int type = atoi(strtok(NULL, ","));
             int x = atoi(strtok(NULL, ","));
@@ -66,35 +62,66 @@ int load_game(Game* game, const char* filename) {
             int ally = atoi(strtok(NULL, ","));
             int pm = atoi(strtok(NULL, ","));
             int id = atoi(strtok(NULL, ","));
-            Unit* unit = malloc(sizeof(Unit));
-            unit->type = (UnitType)type;
-            unit->x = x;
-            unit->y = y;
-            unit->hp = hp;
-            unit->attack = attack;
-            unit->defense = defense;
-            unit->ally = ally;
-            unit->pm = pm;
-            unit->id = id;
-            game->units = create_list(game->units, &unit, sizeof(Unit*));
+            recreate_unit(game, map, type, x, y, hp, attack, defense, ally, pm, id);
         } else if (strcmp(token, "TECH_PROGRESS") == 0) {
             int progress = atoi(strtok(NULL, ","));
             load_tech_progress(game, progress);
-        } else {
-            // Gérer les autres types de lignes si nécessaire
+        } else if (strcmp(token, "GAME") == 0) {
+            map->seed = atoi(strtok(NULL, ","));
+            game->tour = atoi(strtok(NULL, ","));
+            game->science_totale = atoi(strtok(NULL, ","));
+            game->or_total = atoi(strtok(NULL, ","));
+            game->nb_ville = atoi(strtok(NULL, ","));
+            game->nb_units = atoi(strtok(NULL, ","));
+            int current_tech_index = atoi(strtok(NULL, ","));
+            if (current_tech_index >= 0 && current_tech_index < NodeCount) {
+                game->current_tech = nodes[current_tech_index].tech;
+            } else {
+                game->current_tech = NULL;
+            }
+            generate_map(map, map->seed); // Générer la carte avec la seed sauvegardée pour recréer la même carte
         }
     }
-    return 0;
+    return 1;
 
 }
 
-int load_tech_progress(Game* game, int progress) {
-    for (int i = 0; i < NodeCount; i++) {
-        if (progress & (1 << i)) { // Si le i-ème bit de progress est à 1, la technologie est débloquée
-            game->science_totale = 200; // Donne suffisamment de science pour débloquer la technologie
-            unlock_tech(nodes[i].tech, game);
-        }
+
+int recreate_unit(Game* game, Map* map, int type, int x, int y, int hp, int attack, int defense, int ally, int pm, int id) {
+    if(map == NULL || game == NULL || x < 0 || y < 0 || x >= Largeur || y >= Hauteur || map->cases[y][x].unit != NULL || type < 0 || type >= NB_UNIT_TYPES || hp <= 0 || attack < 0 || defense < 0 || ally < 0 || ally > 1 || pm < 0 || id < 0) {
+        return 0; // Échec de la recréation de l'unité
     }
-    return 1; // Succès du chargement de la progression des technologies
+    Unit* unit = malloc(sizeof(Unit));
+    unit->type = (UnitType)type;
+    unit->x = x;
+    unit->y = y;
+    unit->hp = hp;
+    unit->attack = attack;
+    unit->defense = defense;
+    unit->ally = ally;
+    unit->pm = pm;
+    unit->id = id;
+    game->units = create_list(game->units, &unit, sizeof(Unit*));
+    map->cases[y][x].unit = unit; // Associer l'unité à la case correspondante sur la carte
+    return 1; // Succès de la recréation de l'unité
 }
 
+int recreate_city(Game* game, Map* map, int x, int y, int population, int production, int hp, int id, int food_total, int batiments) {
+    if(map == NULL || game == NULL || x < 0 || y < 0 || x >= Largeur || y >= Hauteur || map->cases[y][x].ville != NULL || population < 0 || production < 0 || hp <= 0 || id < 0 || food_total < 0) {
+        return 0; // Échec de la recréation de la ville
+    }
+    Ville* city = malloc(sizeof(Ville));
+    city->x = x;
+    city->y = y;
+    city->population = population;
+    city->production = production;
+    city->hp = hp;
+    city->id = id;
+    city->food_total = food_total;
+    game->villes = create_list(game->villes, &city, sizeof(Ville*));
+    map->cases[y][x].ville = city; // Associer la ville à la case correspondante sur la carte
+    city->is_attacked = false; // Initialiser le statut d'attaque de la ville
+    int_to_batiment(batiments, game, city); // Convertir l'entier en structure de bâtiments
+    city_update_size(city, map, game); // Mettre à jour la taille de la ville en fonction de sa population
+    return 1; // Succès de la recréation de la ville
+}

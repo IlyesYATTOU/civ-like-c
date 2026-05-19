@@ -192,4 +192,11 @@ void city_shrink_to_size(Ville* city, Map* map, int nouvelle_taille);
  */
 int batiment_to_int(Batiments* batiments);
 
+/** @brief Convertit un entier en une structure de bâtiments et force la construction des bâtiments correspondants dans une ville
+ *  @param value L'entier à convertir
+ *  @param game Le jeu
+ *  @param city La ville dans laquelle construire les bâtiments
+ *  @return 1 si la conversion et la construction ont réussi, 0 sinon
+ */
+int int_to_batiment(int value, Game* game, Ville* city);
 #endif // CITIES_H

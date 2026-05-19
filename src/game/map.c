@@ -256,6 +256,7 @@ int closest_to_k_divider(int n, float k)
 
 void generate_map(Map *map, int seed) {
     srand(seed);
+    map->seed = seed;
     int k = closest_to_k_divider(Largeur, 4.5);
     double** altitude_array = generate_perlin_noise(k, Largeur, Hauteur);
     double** temperature_array = generate_perlin_noise(k, Largeur, Hauteur);

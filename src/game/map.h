@@ -42,6 +42,7 @@ typedef struct Case {
 
 typedef struct Map {
     Case cases[Hauteur][Largeur];
+    int seed; // La seed utilisée pour générer la carte, utile pour la recréer à l'identique
 } Map;
 
 typedef struct Vecteur 

@@ -173,15 +173,15 @@ int main() {
 
     Map map;
     generate_map(&map, 32);
-    setup_initial_state(&map, &game);
 
     MenuChoice choice = RenderMenuDemarrage();
 
     switch (choice) {
         case NewGame:
+            setup_initial_state(&map, &game);
             break; // Continuer le lancement du jeu
         case LoadGame:
-            load_game(&game, "save.csv");
+            load_game(&game,&map, "save.csv");
             break; 
         case Options:
             break; // TODO: Implémenter les options
@@ -193,20 +193,22 @@ int main() {
     int x = Largeur / 2;
     int y = Hauteur / 2;
 
-    unit_create(COLON, x, y, &map, &game);
+    if (choice == NewGame) {
+        unit_create(COLON, x, y, &map, &game);
 
-    // --- SHOWCASE DE LA VILLE AVANCEE ---
-    city_create(&game, &map, y, x);
-    map.cases[y][x].ville->population = 17; // Augmente la population pour faire grossir la ville
-    city_update_all_sizes(&game, &map); // Met à jour la taille de la ville en fonction de sa population
-    map.cases[y][x].ville->population = 0; // Augmente la population pour faire grossir la ville
-    game.science_totale = 500;
-    unit_create(GUERRIER, x + 10, y, &map, &game); // Ajoute une unité pour montrer les unités à côté de la ville
+        // --- SHOWCASE DE LA VILLE AVANCEE ---
+        city_create(&game, &map, y, x);
+        map.cases[y][x].ville->population = 17; // Augmente la population pour faire grossir la ville
+        city_update_all_sizes(&game, &map); // Met à jour la taille de la ville en fonction de sa population
+        map.cases[y][x].ville->population = 0; // Augmente la population pour faire grossir la ville
+        game.science_totale = 500;
+        unit_create(GUERRIER, x + 10, y, &map, &game); // Ajoute une unité pour montrer les unités à côté de la ville
 
-    // On pose quelques unités autour pour l'exemple
-    if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);
-    if (x - 1 >= 0) unit_create(COLON, x - 1, y, &map, &game);
-    // -------------------------------------
+        // On pose quelques unités autour pour l'exemple
+        if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);
+        if (x - 1 >= 0) unit_create(COLON, x - 1, y, &map, &game);
+        // -------------------------------------
+    }
     
     CameraCenter(x, y);
 
