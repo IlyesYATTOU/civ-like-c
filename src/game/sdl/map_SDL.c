@@ -9,6 +9,34 @@
 #include "../cities.h"
 #include "../unit.h"
 
+static void render_texture_preserve_aspect(SDL_Renderer* renderer, SDL_Texture* tex, SDL_Rect dest) {
+    if (!renderer || !tex) return;
+
+    int tw = 0;
+    int th = 0;
+    if (SDL_QueryTexture(tex, NULL, NULL, &tw, &th) != 0 || tw <= 0 || th <= 0) {
+        SDL_RenderCopy(renderer, tex, NULL, &dest);
+        return;
+    }
+
+    float aspect = (float)tw / (float)th;
+    int new_w = dest.w;
+    int new_h = (int)(new_w / aspect);
+
+    if (new_h > dest.h) {
+        new_h = dest.h;
+        new_w = (int)(new_h * aspect);
+    }
+
+    SDL_Rect dst = {
+        dest.x + (dest.w - new_w) / 2,
+        dest.y + (dest.h - new_h) / 2,
+        new_w,
+        new_h
+    };
+
+    SDL_RenderCopy(renderer, tex, NULL, &dst);
+}
 
 int pgcd(int a, int b) {
     while (b!=0) {
@@ -198,26 +226,26 @@ int main(int argc, char* argv[]) {
                 int hexh= taille_case*3/2;
                 int px = j*(hexw)+(i%2)*(hexw/2)-offsetx;
                 int py = i*(hexh/1.92)-offsety;
-                SDL_Rect dest = {px, py, taille_case, hexh};\
+                SDL_Rect dest = {px, py, taille_case, hexh};
 
                 if (map.cases[i][j].TypeDeTerrain == Plaine) {
-                    SDL_RenderCopy(renderer, textures[0], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, textures[0], dest);
                 } else if (map.cases[i][j].TypeDeTerrain == Foret) {
-                    SDL_RenderCopy(renderer, textures[1], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, textures[1], dest);
                 } else if (map.cases[i][j].TypeDeTerrain == Montagne) {
-                    SDL_RenderCopy(renderer, textures[2], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, textures[2], dest);
                 } else if (map.cases[i][j].TypeDeTerrain == Eau) {
-                    SDL_RenderCopy(renderer, textures[3], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, textures[3], dest);
                 } else if (map.cases[i][j].TypeDeTerrain == Desert) {
-                    SDL_RenderCopy(renderer, textures[4], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, textures[4], dest);
                 } else if (map.cases[i][j].TypeDeTerrain == Toundra) {
-                    SDL_RenderCopy(renderer, textures[5], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, textures[5], dest);
                 }
                 if (map.cases[i][j].ville) {
-                    SDL_RenderCopy(renderer, textures[7], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, textures[7], dest);
                 }
                 if (i==selectedy&&j==selectedx) {
-                    SDL_RenderCopy(renderer, textures[6], NULL, &dest);
+                    render_texture_preserve_aspect(renderer, textures[6], dest);
                 }
             }
         }
