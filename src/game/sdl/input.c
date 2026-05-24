@@ -10,35 +10,70 @@
 #include "../unit.h"
 #include "input.h"
 #include "ui.h"
+#include "main_menu.h"
+#include "main.h"
 
 void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
     int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy,
-    Map* map, Citymenu* citymenu, Game* game) {
-
+    Map* map, Citymenu* citymenu, Game* game, Menu *menu, Etat *etat) {
     (void)input; 
     (void)game;
     if (event->type == SDL_QUIT) {
         app->running =0;
     }
     if (event->type == SDL_KEYDOWN) {
+        int mousex;
+        int mousey;
         switch (event->key.keysym.sym) {
         case SDLK_UP: camera_move(camera,0,-20);
         break;
+
         case SDLK_DOWN: camera_move(camera,0,20);
         break;
+
         case SDLK_LEFT: camera_move(camera,-20,0);
         break;
+
         case SDLK_RIGHT: camera_move(camera,20,0);
         break;
-        case (SDLK_KP_PLUS): 
-        case (SDLK_EQUALS): camera_zoom(camera, 1.1);
+
+        case (SDLK_KP_PLUS):
+
+        SDL_GetMouseState(&mousex,&mousey);
+        camera_zoom(camera, 1.1, mousex, mousey);
+        
         break;
+
+        case (SDLK_EQUALS):
+
+        SDL_GetMouseState(&mousex,&mousey);
+        camera_zoom(camera, 1.1, mousex, mousey);
+
+        break;
+
         case (SDLK_UNDERSCORE):
-        case (SDLK_KP_MINUS): camera_zoom(camera, 0.9);
+
+        SDL_GetMouseState(&mousex,&mousey);
+        camera_zoom(camera, 0.9, mousex, mousey);
+        break;
+
+        case (SDLK_KP_MINUS):
+
+        SDL_GetMouseState(&mousex,&mousey);
+        camera_zoom(camera, 0.9, mousex, mousey);
+        break;
     }
         
     }
     if (event->type == SDL_MOUSEBUTTONDOWN) {
+        int x = event->button.x;
+        int y = event->button.y;
+        if (pointbutton(x,y,menu->b_quit)==1) {
+            app->running =0;
+        }
+        if (pointbutton(x,y,menu->b_newgame)==1) {
+            *etat = ETAT_JEU;
+        }
 
     // If city menu is visible, do not change the map selection here.
     if (citymenu && citymenu->visible) {
@@ -69,7 +104,6 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
                 *selectedx = i;
                 *selectedy = j;
             }
-            printf("x=%d y=%d\n", *selectedx,*selectedy);
         }
     } 
     

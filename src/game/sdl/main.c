@@ -2,7 +2,7 @@
 #include <SDL2/SDL_image.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+#include "main.h"
 #include "initSDL.h"
 #include "camera.h"
 #include "input.h"
@@ -74,17 +74,19 @@ int main(int argc, char* argv[])
     Citymenu_Init(&citymenu, &app);
     
     int running = 1;
-
+    Menu menu;
+    menu_init(&menu, &app);
     int w, h;
+    Etat etat = ETAT_MENU;
     while (running && app.running) {
-        SDL_Event event;
-
+    
         SDL_GetWindowSize(app.window, &w, &h);
         int taille_case = (int)(((float)w / (float)map.largeur) * cam.zoom);
         if (taille_case < 1) {
             taille_case = 1;
         }
 
+        SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) {
                 running = 0;
@@ -92,17 +94,25 @@ int main(int argc, char* argv[])
 
             int citymenu_was_visible = citymenu.visible;
             
-            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game);
+            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menu, &etat);
             // Ne pas traiter le même clic qui vient d'ouvrir le menu
             if (citymenu.visible && !(event.type == SDL_MOUSEBUTTONDOWN && !citymenu_was_visible)) {
                 Citymenu_HandleEvent(&event, &citymenu, &map, &game);
             }
         }
-
         SDL_RenderClear(app.renderer);
+        if (etat == ETAT_MENU) {
+            menu_render(&menu, &app);
+        }
+        if (etat == ETAT_JEU) {
+            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menu, &etat);
+            render_map(&app, &map, &cam, selectedx, selectedy);
+        }
+
+        SDL_RenderPresent(app.renderer);
         render_map(&app, &map, &cam, selectedx, selectedy);
         Citymenu_Render(&app, &map, &cam, &citymenu, &game);
-        SDL_RenderPresent(app.renderer);
+        
     }
 
     Citymenu_Destroy(&citymenu);
