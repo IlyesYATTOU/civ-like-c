@@ -113,14 +113,29 @@ int recreate_city(Game* game, Map* map, int x, int y, int population, int produc
     Ville* city = malloc(sizeof(Ville));
     city->x = x;
     city->y = y;
+    city->food_tour = 0;
     city->population = population;
+    city->production_tour = 0;
     city->production = production;
+    city->science_tour = 0;
+    city->or_tour = 0;
+    city->entretien = 0;
     city->hp = hp;
+    city->defense = 10;
     city->id = id;
     city->food_total = food_total;
+    city->size = 1;
+    city->is_attacked = false;
+    city->projet = NULL;
+    city->batiments = malloc(sizeof(Batiments));
+    city->batiments->caserne = false;
+    city->batiments->grenier = false;
+    city->batiments->atelier = false;
+    city->batiments->biblioteque = false;
+    city->batiments->marche = false;
+    city->batiments->muraille = false;
     game->villes = create_list(game->villes, &city, sizeof(Ville*));
     map->cases[y][x].ville = city; // Associer la ville à la case correspondante sur la carte
-    city->is_attacked = false; // Initialiser le statut d'attaque de la ville
     int_to_batiment(batiments, game, city); // Convertir l'entier en structure de bâtiments
     city_update_size(city, map, game); // Mettre à jour la taille de la ville en fonction de sa population
     return 1; // Succès de la recréation de la ville

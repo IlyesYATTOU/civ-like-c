@@ -91,6 +91,13 @@ test_deplacement: test_deplacement.o list.o game.o technologies.o cities.o map.o
 	$(CC) $(CFLAGS) test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_deplacement
 	./test_deplacement
 
+test_sauvegarde.o: tests/test_sauvegarde.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_sauvegarde.c -o test_sauvegarde.o
+
+test_sauvegarde: test_sauvegarde.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/sauvegarde.o
+	$(CC) $(CFLAGS) test_sauvegarde.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/sauvegarde.o $(LDFLAGS) -o test_sauvegarde
+	./test_sauvegarde
+
 unit.o: src/game/unit.c
 	$(CC) $(CFLAGS) -c src/game/unit.c -o unit.o
 
