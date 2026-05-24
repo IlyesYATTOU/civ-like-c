@@ -18,6 +18,6 @@ typedef struct {
 void menu_init(Menu *menu, App *app);
 void menu_render(Menu *menu, App *app);
 int pointbutton(int x, int y, SDL_Rect rect);
-void render_bouton(SDL_Renderer *renderer, TTF_Font *font, SDL_Rect buton, const char *text, App *app);
+void render_bouton(SDL_Renderer *renderer, TTF_Font *font, SDL_Rect buton, const char *text);
 
 #endif
