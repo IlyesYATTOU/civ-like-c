@@ -37,8 +37,8 @@ static inline void draw_city_sprite(int sx, int sy, int map_x, int map_y, Ville*
         if (num_built > 0) {
             int rank = 0;
            
-            for (int cy = (ville->y > 15 ? ville->y - 15 : 0); cy < (ville->y + 15 < Hauteur ? ville->y + 15 : Hauteur); cy++) {
-                for (int cx = (ville->x > 15 ? ville->x - 15 : 0); cx < (ville->x + 15 < Largeur ? ville->x + 15 : Largeur); cx++) {
+            for (int cy = (ville->y > 15 ? ville->y - 15 : 0); cy < (ville->y + 15 < MapRuntimeHauteur ? ville->y + 15 : MapRuntimeHauteur); cy++) {
+                for (int cx = (ville->x > 15 ? ville->x - 15 : 0); cx < (ville->x + 15 < MapRuntimeLargeur ? ville->x + 15 : MapRuntimeLargeur); cx++) {
                     if (map->cases[cy][cx].ville == ville && ((cx + cy) % 2 == 0)) {
                         if (cx == map_x && cy == map_y) {
                             if (rank < num_built) {
@@ -81,7 +81,7 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
     bool is_cursor = border_color != 0;
 
 
-    bool has_unit = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].unit);
+    bool has_unit = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].unit);
     bool is_enemy = has_unit && map->cases[map_y][map_x].unit->ally == 0;
     if (is_enemy) {
         style = COLOR_PAIR(9) | A_BOLD;  // rouge pour les mechants
@@ -116,7 +116,7 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         wattroff(map_win, A_UNDERLINE);
         wattroff(map_win, border_style);
 
-        bool has_ville = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].ville);
+        bool has_ville = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].ville);
 
         wattron(map_win, style);
         if (!has_ville && !has_unit) {
@@ -175,7 +175,7 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         wattroff(map_win, border_style);
         
 
-        bool has_ville = (map && map_x >= 0 && map_x < Largeur && map_y >= 0 && map_y < Hauteur && map->cases[map_y][map_x].ville);
+        bool has_ville = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].ville);
 
         wattron(map_win, style);
         if (!has_ville && !has_unit) {

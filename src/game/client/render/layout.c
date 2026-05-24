@@ -90,8 +90,8 @@ void ComputeLayout() { // Calcule les dimensions de la carte et de l'interface u
 
     if (view_w < 1) view_w = 1;
     if (view_h < 1) view_h = 1;
-    if (view_w > Largeur) view_w = Largeur;
-    if (view_h > Hauteur) view_h = Hauteur;
+    if (view_w > MapRuntimeLargeur) view_w = MapRuntimeLargeur;
+    if (view_h > MapRuntimeHauteur) view_h = MapRuntimeHauteur;
 
     CameraInit(view_w, view_h);
 }

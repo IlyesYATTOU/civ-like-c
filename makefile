@@ -1,6 +1,7 @@
 CC = cc
 
 CFLAGS = -Wall -Wextra -Werror -std=c99 -I./src
+TEST_CFLAGS = $(CFLAGS) -I./src/ressources -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200809L
 LDFLAGS = -lmenuw -lncursesw -ltinfo -lm
 
 SRC = src/main.c \
@@ -49,54 +50,72 @@ $(NAME): $(OBJ)
 	$(CC) $(OBJ) $(LDFLAGS) -o $(NAME)
 
 # Compilation des tests
-test: $(GAME_OBJ) tests/test_barbares.c
-	$(CC) $(CFLAGS) $(GAME_OBJ) tests/test_map.c $(LDFLAGS) -o $(TEST_NAME)
+test: req test_lists test_technologies test_cities test_unit test_deplacement test_map test_barbares
 
 list.o: src/ressources/list.c
 	$(CC) $(CFLAGS) -c src/ressources/list.c -o list.o
 
 test_lists.o: tests/test_lists.c
-	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_lists.c -o test_lists.o
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_lists.c -o test_lists.o
 
 test_lists: test_lists.o list.o
-	$(CC) $(CFLAGS) test_lists.o list.o $(LDFLAGS) -o test_lists
+	$(CC) $(TEST_CFLAGS) test_lists.o list.o $(LDFLAGS) -o test_lists
 	./test_lists
 
 test_technologies.o: tests/test_technologies.c
-	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_technologies.c -o test_technologies.o
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_technologies.c -o test_technologies.o
 
 test_technologies: test_technologies.o list.o technologies.o
-	$(CC) $(CFLAGS) test_technologies.o list.o technologies.o $(LDFLAGS) -o test_technologies
+	$(CC) $(TEST_CFLAGS) test_technologies.o list.o technologies.o $(LDFLAGS) -o test_technologies
 	./test_technologies
 
 test_cities.o: tests/test_cities.c
-	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_cities.c -o test_cities.o
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_cities.c -o test_cities.o
 
 
-test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o
-	$(CC) $(CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_cities
+test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  
+	$(CC) $(TEST_CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_cities
 	./test_cities
 
 test_unit.o: tests/test_unit.c
-	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_unit.c -o test_unit.o
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_unit.c -o test_unit.o
 
-test_unit: test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o
-	$(CC) $(CFLAGS) test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_unit
+test_unit: test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  
+	$(CC) $(TEST_CFLAGS) test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_unit
 	./test_unit
 
 test_deplacement.o: tests/test_deplacement.c
-	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_deplacement.c -o test_deplacement.o
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_deplacement.c -o test_deplacement.o
 
-test_deplacement: test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o
-	$(CC) $(CFLAGS) test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o $(LDFLAGS) -o test_deplacement
+test_deplacement: test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  
+	$(CC) $(TEST_CFLAGS) test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_deplacement
 	./test_deplacement
 
+<<<<<<< HEAD
 test_sauvegarde.o: tests/test_sauvegarde.c
 	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_sauvegarde.c -o test_sauvegarde.o
 
 test_sauvegarde: test_sauvegarde.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/sauvegarde.o
 	$(CC) $(CFLAGS) test_sauvegarde.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/sauvegarde.o $(LDFLAGS) -o test_sauvegarde
 	./test_sauvegarde
+=======
+test_map.o: tests/test_map.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_map.c -o test_map.o
+
+test_map: test_map.o map.o
+	$(CC) $(TEST_CFLAGS) test_map.o map.o $(LDFLAGS) -o test_map
+	./test_map
+
+test_barbares.o: tests/test_barbares.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_barbares.c -o test_barbares.o
+
+test_barbares: test_barbares.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  
+	$(CC) $(TEST_CFLAGS) test_barbares.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_barbares
+	./test_barbares
+
+sdl : src/game/sdl/main.o src/game/sdl/render_map.o src/game/sdl/initSDL.o src/game/sdl/camera.o src/game/sdl/input.o src/game/sdl/ui.o $(GAME_OBJ)
+	$(CC) $(CFLAGS) src/game/sdl/main.o src/game/sdl/camera.o src/game/sdl/input.o src/game/sdl/render_map.o src/game/sdl/initSDL.o src/game/sdl/ui.o $(GAME_OBJ) $(LDFLAGS) -lSDL2 -lSDL2_image -lSDL2_ttf -o $(TEST_NAME)
+>>>>>>> main
 
 unit.o: src/game/unit.c
 	$(CC) $(CFLAGS) -c src/game/unit.c -o unit.o
@@ -113,35 +132,23 @@ map.o: src/game/map.c
 technologies.o: src/game/technologies.c
 	$(CC) $(CFLAGS) -c src/game/technologies.c -o technologies.o
 
-INSTALL_DIR = /usr/local/include/snow
-LINK_DIR = /usr/local/include
-URL_SNOW = https://raw.githubusercontent.com/mortie/snow/master/snow/snow.h
+SNOW_HEADER = src/ressources/snow.h
 
 req:
-	@echo "Installation de Snow dans $(INSTALL_DIR)..."
-	sudo mkdir -p $(INSTALL_DIR)
-	sudo wget $(URL_SNOW) -O $(INSTALL_DIR)/snow.h
-	sudo ln -sf $(INSTALL_DIR)/snow.h $(LINK_DIR)/snow.h
-	@echo "Snow a été installé avec succès !"
-
-# --- Cible de désinstallation ---
-uninstall:
-	@echo "Suppression de Snow..."
-	sudo rm -rf $(INSTALL_DIR)
-	sudo rm -f $(LINK_DIR)/snow.h
-	@echo "Snow a été supprimé."
-
+	@echo "Verification de Snow local..."
+	@test -f $(SNOW_HEADER) || (echo "Erreur: $(SNOW_HEADER) introuvable"; exit 1)
+	@echo "Snow local detecte: $(SNOW_HEADER)"
 
 # Compilation des objets
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) $(GAME_OBJ) *.o test_*
+	rm -f $(OBJ) $(GAME_OBJ) src/game/sdl/*.o *.o test_*
 
 fclean: clean
 	rm -f $(NAME) $(TEST_NAME)
 
 re: fclean all
 
-.PHONY: all clean fclean re test
+.PHONY: all clean fclean re test req

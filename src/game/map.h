@@ -3,14 +3,12 @@
 
 #include <stdlib.h>
 #include "game.h"
-#define Hauteur 50
-#define Largeur 50
+#define Hauteur 100
+#define Largeur 100
 #define PI 3.1415926535
 
 struct Unit;
 struct Ville;
-
-
 
 typedef enum Terrain {
     Plaine,
@@ -43,7 +41,22 @@ typedef struct Case {
 typedef struct Map {
     Case cases[Hauteur][Largeur];
     int seed; // La seed utilisée pour générer la carte, utile pour la recréer à l'identique
+    int hauteur;
+    int largeur;
 } Map;
+
+extern int MapRuntimeHauteur;
+extern int MapRuntimeLargeur;
+
+static inline int map_effective_height(const Map* map)
+{
+    return (map != NULL && map->hauteur > 0) ? map->hauteur : Hauteur;
+}
+
+static inline int map_effective_width(const Map* map)
+{
+    return (map != NULL && map->largeur > 0) ? map->largeur : Largeur;
+}
 
 typedef struct Vecteur 
 {
@@ -53,6 +66,8 @@ typedef struct Vecteur
 
 void print_map(Map* map);
 void initmap(Map* map);
+int init_map_size(Map* map, int hauteur, int largeur);
+void free_map_contents(Map* map);
 void print_double_2Darray(double** array, int hauteur, int largeur);
 void print_Vecteur_2Darray(Vecteur*** array, int hauteur, int largeur);
 int closest_to_k_divider(int n, float k);

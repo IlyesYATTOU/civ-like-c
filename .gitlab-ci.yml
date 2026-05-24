@@ -9,5 +9,8 @@ tests:
   only:
     - main
     - Ncurses
+    - SDL
   script:
-    - timeout 1m make test
+    - make req
+    - chmod +x tests/ExecTest.sh
+    - timeout 5m tests/ExecTest.sh

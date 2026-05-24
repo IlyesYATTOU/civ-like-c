@@ -198,11 +198,17 @@ void DrawUnitUI(int x, int y, Map* map) {
 
     int menu_y = box_h - 3;
 
-    if (UnitMenuSelection == 0) wattron(unit_win, A_REVERSE);
+    if (u->type == COLON) {
+        if(UnitMenuSelection == 0) wattron(unit_win, A_REVERSE);
+        mvwprintw(unit_win, menu_y -1, 1, "Coloniser");
+        wattroff(unit_win, A_REVERSE);
+    }
+
+    if (UnitMenuSelection == 1) wattron(unit_win, A_REVERSE);
     mvwprintw(unit_win, menu_y, 1, "Se deplacer");
     wattroff(unit_win, A_REVERSE);
 
-    if (UnitMenuSelection == 1) wattron(unit_win, A_REVERSE);
+    if (UnitMenuSelection == 2) wattron(unit_win, A_REVERSE);
     mvwprintw(unit_win, menu_y + 1, 1, "Attaquer");
     wattroff(unit_win, A_REVERSE);
 
@@ -319,7 +325,7 @@ void DrawMoveOverlay(int x, int y, int xvoulu, int yvoulu, Map* map) {
         return;
     Unit* u = map->cases[y][x].unit;
     if (u == NULL) return;
-    Noeux* path = AStar(map, x, y, xvoulu, yvoulu, u->pm);
+    Noeux* path = AStar(map, x, y, xvoulu, yvoulu, u->pm, u->ally);
     if (path == NULL) return;
     Point resultpath[Hauteur*Largeur];
     int len = ReturnChemin(path, resultpath);
@@ -640,6 +646,38 @@ static void DrawAgricultureAsciiArt(WINDOW* win, int startX) {
     }
 }
 
+static void DrawIrrigationAsciiArt(WINDOW* win, int startX) {
+    static const wchar_t* art[] = {
+        L"⠀⠀⠀⠀⠀⠀⢀⣤⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣦⡀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⢠⡿⠉⢻⡆⠀⠀⠀⠀⢀⡀⠀⠀⠀⠀⣼⠏⠘⣷⡀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⢸⡇⠀⢸⡿⠀⠀⠀⣴⡟⢻⣦⠀⣀⠀⣿⡀⠀⣿⠇⢀⣀⠀⠀⠀",
+        L"⠀⠀⢸⣿⠛⠿⣿⣦⣿⠿⠛⠛⠀⣿⠀⠀⣿⠀⠙⠛⢿⣷⣼⡿⠟⠛⣿⠀⠀⠀",
+        L"⠀⠀⠀⣿⣆⡀⠘⣿⠏⠀⣶⠶⢶⣿⣆⣰⣿⡶⠶⣶⠀⢹⣿⠁⣀⣼⣏⠀⠀⠀",
+        L"⠀⠀⢸⣿⠛⠻⣿⣿⣿⠄⢻⣇⠀⠈⣿⣿⠁⠀⣸⡟⢠⣿⣿⡿⠛⠋⣿⠀⠀⠀",
+        L"⠀⠀⢀⣻⣆⡀⠘⣿⠇⠀⣾⠿⢷⣶⣾⣷⣶⡾⠿⣷⠀⢹⣿⠀⣀⣼⣏⠀⠀⠀",
+        L"⠀⠀⢸⣿⠛⠻⣿⣿⣿⠀⢻⣇⠀⠈⢿⡿⠁⠀⣸⡟⠠⣿⣿⡿⠛⠉⣿⠀⠀⠀",
+        L"⠀⠀⠀⢻⣦⣀⠘⣿⠇⠀⣿⠿⠿⣶⣾⣷⣶⠿⠿⣿⠀⢹⣿⢀⣀⣼⠏⠀⠀⠀",
+        L"⠀⠀⠀⠀⠈⠛⠛⣿⠛⠀⢹⣧⠀⠈⢿⡿⠁⠀⣼⡏⠀⢻⡟⠛⠉⠁⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⣿⠀⠀⠀⠙⠻⠶⢾⡷⠶⠟⠋⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+        L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"
+    };
+
+    int art_count = (int)(sizeof(art) / sizeof(art[0]));
+    int win_h = getmaxy(win);
+    int x = startX + 2;
+    int y = win_h - art_count - 2;
+
+    if (y < 1) {
+        y = 1;
+    }
+
+    for (int i = 0; i < art_count && y + i < win_h - 1; i++) {
+        mvwprintw(win, y + i, x, "%ls", art[i]);
+    }
+}
+
 static void DrawCommerceAsciiArt(WINDOW* win, int startX) {
     static const wchar_t* art[] = {
         L"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
@@ -793,6 +831,10 @@ void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX, Game* ga
 
     if (selected->tech->name != NULL && strcmp(selected->tech->name, "Agriculture") == 0) {
         DrawAgricultureAsciiArt(win, startX);
+    }
+
+    if (selected->tech->name != NULL && strcmp(selected->tech->name, "Irrigation") == 0) {
+        DrawIrrigationAsciiArt(win, startX);
     }
 
     if (selected->tech->name != NULL && strcmp(selected->tech->name, "Commerce") == 0) {

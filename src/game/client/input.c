@@ -20,7 +20,7 @@
 static TechNode* FindNeighborInDirection(TechNode* cur, int dir) {
     if (!cur) return NULL;
     int best = -1;
-    int bestScore = 0x7fffffff;
+    int bestScore = 9235780;
     for (int i = 0; i < NodeCount; i++) {
         TechNode* n = &nodes[i];
         if (n == cur || n->depth == 0) continue;
@@ -69,7 +69,9 @@ static TechNode* FindNeighborInDirection(TechNode* cur, int dir) {
 
 // Vérifie si une case est valide pour l'attaque (contient un ennemi ou est adjacente à un ennemi)
 static int is_attackable(int x, int y, Map* map) {
-    if (x < 0 || x >= Largeur || y < 0 || y >= Hauteur) return 0;
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+    if (x < 0 || x >= map_width || y < 0 || y >= map_height) return 0;
     
     // Vérifier si la case elle-même contient un ennemi
     Unit* unit = map->cases[y][x].unit;
@@ -85,7 +87,7 @@ static int is_attackable(int x, int y, Map* map) {
         int adj_x = x + voisins[i][0];
         int adj_y = y + voisins[i][1];
         
-        if (adj_x >= 0 && adj_x < Largeur && adj_y >= 0 && adj_y < Hauteur) {
+        if (adj_x >= 0 && adj_x < map_width && adj_y >= 0 && adj_y < map_height) {
             Unit* adjacent_unit = map->cases[adj_y][adj_x].unit;
             if (adjacent_unit != NULL && adjacent_unit->ally == 0) {
                 return 1;
@@ -112,7 +114,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_RIGHT:
-                if (*CurseurX < Largeur - 1) (*CurseurX)++;
+                if (*CurseurX < map_effective_width(map) - 1) (*CurseurX)++;
                 break;
 
             case KEY_UP:
@@ -120,7 +122,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_DOWN:
-                if (*CurseurY < Hauteur - 1) (*CurseurY)++;
+                if (*CurseurY < map_effective_height(map) - 1) (*CurseurY)++;
                 break;
             
             case 'o': // CTRL + S
@@ -162,6 +164,20 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case 'I':
                 if (AdminModeIsEnabled()) {
                     AdminModeInspectTile(map, game, *CurseurX, *CurseurY);
+                }
+                break;
+
+            case 'b':
+            case 'B':
+                if (AdminModeIsEnabled()) {
+                    Map* m = map;
+                    int x = *CurseurX;
+                    int y = *CurseurY;
+                    Ville* v = m->cases[y][x].ville;
+                    v->food_total += 100;
+                    v->production += 100;
+
+                    SetBottomMessage("Admin: +100 nourriture et production pour la ville", 20);
                 }
                 break;
 
@@ -290,19 +306,13 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
                 {
                     UnitType type = (UnitCreationMenuSelection == 0) ? COLON : GUERRIER;
-                    int cost = unit_table[type].cost;
-
-                    if (game->or_total < cost) {
-                        SetBottomMessage("Pas assez d'or pour creer cette unite", 30);
-                        break;
-                    }
-
-                    if (unit_create(type, selectedCityX, selectedCityY, map, game)) {
-                        game->or_total -= cost;
-                        SetBottomMessage(type == COLON ? "Colon produit" : "Guerrier produit", 20);
-                        currentState = STATE_CITY_MENU;
-                    } else {
-                        SetBottomMessage("Creation impossible", 20);
+                    
+                    if (type == COLON) {
+                        city_add_project(map->cases[selectedCityY][selectedCityX].ville, Projet_Colon);
+                        SetBottomMessage("Colon en cours de formation", 20);
+                    } else if (type == GUERRIER) {
+                        city_add_project(map->cases[selectedCityY][selectedCityX].ville, Projet_Guerrier);
+                            SetBottomMessage("Guerrier en cours de formation", 20);
                     }
                 }
                 break;
@@ -353,13 +363,17 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
         switch (ch) {
 
             case KEY_UP:
-                UnitMenuSelection--;
-                if (UnitMenuSelection < 0) UnitMenuSelection = 0;
+            UnitMenuSelection--;
+            Unit* u = map->cases[selectedUnitY][selectedUnitX].unit;
+                if (u->type != COLON) {
+                    if (UnitMenuSelection <= 0) UnitMenuSelection = 1;
+                    break;
+                }
                 break;
 
             case KEY_DOWN:
                 UnitMenuSelection++;
-                if (UnitMenuSelection > 1) UnitMenuSelection = 1;
+                if (UnitMenuSelection > 2) UnitMenuSelection = 2;
                 break;
 
             case 27:
@@ -368,8 +382,13 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
             case '\n':
             case KEY_ENTER:
-                if (UnitMenuSelection == 0) currentState = STATE_MOVE;
-                if (UnitMenuSelection == 1) currentState = STATE_ATTACK;
+                if (UnitMenuSelection == 1) currentState = STATE_MOVE;
+                if (UnitMenuSelection == 2) currentState = STATE_ATTACK;
+                if (UnitMenuSelection == 0) {
+                Unit* u = map->cases[selectedUnitY][selectedUnitX].unit;
+                city_create( game, map, u->y , u->x);
+                }
+                currentState = (UnitMenuSelection == 0) ? STATE_MAP : currentState; // Si on a choisi de fortifier, on retourne directement à l'état carte après l'action, sinon on reste dans le menu de l'unité pour choisir la destination ou la cible de l'attaque
                 break;
         }
         break;
@@ -403,7 +422,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
 
             case KEY_RIGHT:
 
-                if (*CurseurX < Largeur - 1) {
+                if (*CurseurX < map_effective_width(map) - 1) {
                     int nextX = *CurseurX + 1;
                     int nextY = *CurseurY;
                     int allow = 0;
@@ -427,7 +446,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_DOWN:
-                if (*CurseurY < Hauteur - 1) {
+                if (*CurseurY < map_effective_height(map) - 1) {
                     int nextX = *CurseurX;
                     int nextY = *CurseurY + 1;
                     int allow = 0;
@@ -441,31 +460,12 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case '\n':
             case '\r':
             case KEY_ENTER:
-                if (DeplacementValide(map, startX, startY, *CurseurX, *CurseurY)) {
-                    CaseAccessible list[Hauteur * Largeur];
-                    int nb = GetAccessibleCases(map, startX, startY, selectedUnit->pm, list);
-                    int valid = 0;
-                    int pmRestants = 0;
-
-                    for (int i = 0; i < nb; i++) {
-                        if (list[i].x == *CurseurX && list[i].y == *CurseurY) {
-                            valid = 1;
-                            pmRestants = list[i].pmRestant;
-                            break;
-                        }
-                    }
-
-                    if (valid || (startX == *CurseurX && startY == *CurseurY)) {
-                        map->cases[selectedUnitY][selectedUnitX].unit = NULL;
-                        selectedUnit->x = *CurseurX;
-                        selectedUnit->y = *CurseurY;
-                        selectedUnit->pm = pmRestants;
-                        map->cases[*CurseurY][*CurseurX].unit = selectedUnit;
-                        
-                        selectedUnitX = -1;
-                        selectedUnitY = -1;
-                        currentState = STATE_MAP;
-                    }
+                if (selectedUnit != NULL && DeplacementValide(map, *CurseurX, *CurseurY, *CurseurX, *CurseurY)) {
+                    MoveUnitToDestination(game, map, selectedUnit, *CurseurX, *CurseurY);
+                    //SetBottomMessage("Unite deplacee", 20);
+                    currentState = STATE_MAP;
+                } else {
+                    SetBottomMessage("Deplacement impossible", 20);
                 }
                 break;
 
@@ -495,7 +495,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_RIGHT:
-                if (*CurseurX < Largeur - 1) {
+                if (*CurseurX < map_effective_width(map) - 1) {
                     int nextX = *CurseurX + 1;
                     int nextY = *CurseurY;
                     if (is_attackable(nextX, nextY, map)) {
@@ -515,7 +515,7 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
                 break;
 
             case KEY_DOWN:
-                if (*CurseurY < Hauteur - 1) {
+                if (*CurseurY < map_effective_height(map) - 1) {
                     int nextX = *CurseurX;
                     int nextY = *CurseurY + 1;
                     if (is_attackable(nextX, nextY, map)) {

@@ -1,5 +1,7 @@
 #include <ncurses.h>
 #include <locale.h>
+#include <stdlib.h>
+#include <time.h>
 
 #include "game/map.h"
 #include "game/client/render.h"
@@ -35,6 +37,8 @@ static void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
     if (tech_root != NULL) {
         free_from_root(tech_root);
     }
+
+    free_map_contents(map);
 }
 
 
@@ -102,66 +106,58 @@ void render_frame(Map *map, int x, int y, Game* game) {
 }
 
 static int find_spawn_tile(Map* map, int* out_x, int* out_y) {
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
+    int land_count = 0;
+    int map_height = map->hauteur;
+    int map_width = map->largeur;
+
+    for (int y = 0; y < map_height; y++) {
+        for (int x = 0; x < map_width; x++) {
             if (map->cases[y][x].TypeDeTerrain != Eau) {
-                *out_x = x;
-                *out_y = y;
-                return 1;
+                land_count++;
             }
         }
     }
+
+    if (land_count == 0) {
+        return 0;
+    }
+
+    int target = rand() % land_count;
+    int current = 0;
+
+    for (int y = 0; y < map_height; y++) {
+        for (int x = 0; x < map_width; x++) {
+            if (map->cases[y][x].TypeDeTerrain != Eau) {
+                if (current == target) {
+                    *out_x = x;
+                    *out_y = y;
+                    return 1;
+                }
+                current++;
+            }
+        }
+    }
+
     return 0;
 }
 
-static void setup_initial_state(Map* map, Game* game) {
-    int city_x = 0;
-    int city_y = 0;
+static void setup_initial_state(Map* map, Game* game, int* out_x, int* out_y) {
+    int spawn_x = 0;
+    int spawn_y = 0;
 
-    if (find_spawn_tile(map, &city_x, &city_y)) {
-        if (unit_create(COLON, city_x, city_y, map, game)) {
-            Unit* colon = map->cases[city_y][city_x].unit;
-            if (colon != NULL) {
-                if (city_create(game, map, city_y, city_x)) {
-                    free_unit(colon, map, game);
-                } else {
-                    free_unit(colon, map, game);
-                }
-            }
+    if (find_spawn_tile(map, &spawn_x, &spawn_y)) {
+        unit_create(COLON, spawn_x, spawn_y, map, game);
+        if (out_x != NULL) {
+            *out_x = spawn_x;
         }
-    }
-
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
-            if (x == city_x && y == city_y) {
-                continue;
-            }
-            if (map->cases[y][x].TypeDeTerrain != Eau) {
-                unit_create(GUERRIER, x, y, map, game);
-                break;
-            }
-        }
-        if (map->cases[city_y][city_x].unit != NULL) break;
-    }
-    
-    // Create an enemy unit (red)
-    for (int y = 0; y < Hauteur; y++) {
-        for (int x = 0; x < Largeur; x++) {
-            if ((x == city_x && y == city_y) || map->cases[y][x].unit != NULL) {
-                continue;
-            }
-            if (map->cases[y][x].TypeDeTerrain != Eau) {
-                if (unit_create(GUERRIER, x, y, map, game)) {
-                    // Make this unit an enemy
-                    map->cases[y][x].unit->ally = 0;
-                    return;
-                }
-            }
+        if (out_y != NULL) {
+            *out_y = spawn_y;
         }
     }
 }
 
-int main() {
+
+int main(int argc, char* argv[]) {
     Game game;
     game_init(&game);
     setlocale(LC_ALL, "");
@@ -172,13 +168,33 @@ int main() {
     Tech* tech_root = init_tech_tree();
 
     Map map;
-    generate_map(&map, 32);
+    map.hauteur = 0;
+    map.largeur = 0;
+    int seed = (int)time(NULL);
+    if (argc >= 3) {
+        int h = atoi(argv[1]);
+        int w = atoi(argv[2]);
+        if (!init_map_size(&map, h, w)) {
+            return 1;
+        }
+    } else {
+        if (!init_map_size(&map, Hauteur, Largeur)) {
+            return 1;
+        }
+    }
+    if (argc >= 4) {
+        seed = atoi(argv[3]);
+    }
+    srand((unsigned)seed);
+    generate_map(&map, seed);
+    int x = 0;
+    int y = 0;
+    setup_initial_state(&map, &game, &x, &y);
 
     MenuChoice choice = RenderMenuDemarrage();
 
     switch (choice) {
         case NewGame:
-            setup_initial_state(&map, &game);
             break; // Continuer le lancement du jeu
         case LoadGame:
             load_game(&game,&map, "save.csv");
@@ -190,26 +206,6 @@ int main() {
             return 0; // Quitter le jeu
     }
 
-    int x = Largeur / 2;
-    int y = Hauteur / 2;
-
-    if (choice == NewGame) {
-        unit_create(COLON, x, y, &map, &game);
-
-        // --- SHOWCASE DE LA VILLE AVANCEE ---
-        city_create(&game, &map, y, x);
-        map.cases[y][x].ville->population = 17; // Augmente la population pour faire grossir la ville
-        city_update_all_sizes(&game, &map); // Met à jour la taille de la ville en fonction de sa population
-        map.cases[y][x].ville->population = 0; // Augmente la population pour faire grossir la ville
-        game.science_totale = 500;
-        unit_create(GUERRIER, x + 10, y, &map, &game); // Ajoute une unité pour montrer les unités à côté de la ville
-
-        // On pose quelques unités autour pour l'exemple
-        if (x + 1 < Largeur) unit_create(GUERRIER, x + 1, y, &map, &game);
-        if (x - 1 >= 0) unit_create(COLON, x - 1, y, &map, &game);
-        // -------------------------------------
-    }
-    
     CameraCenter(x, y);
 
 
