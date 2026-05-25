@@ -100,13 +100,14 @@ int main(int argc, char* argv[])
                 Citymenu_HandleEvent(&event, &citymenu, &map, &game);
             }
         }
+        SDL_SetRenderDrawColor(app.renderer,0,0,0,255);
         SDL_RenderClear(app.renderer);
         if (etat == ETAT_MENU) {
             menu_render(&menu, &app);
         }
         if (etat == ETAT_JEU) {
-            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menu, &etat);
             render_map(&app, &map, &cam, selectedx, selectedy);
+            Citymenu_Render(&app, &map, &cam, &citymenu, &game);
         }
 
         SDL_RenderPresent(app.renderer);

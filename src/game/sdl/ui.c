@@ -182,14 +182,15 @@ int Citymenu_Init(Citymenu* cm, App* app) {
 
     if (app != NULL && app->renderer != NULL) {
         if (menu_tuile_tex == NULL) {
-            menu_tuile_tex = IMG_LoadTexture(app->renderer, "static/Ui/menuTuileOpen.png");
+            menu_tuile_tex = IMG_LoadTexture(app->renderer, "static/ui/menuTuileOpen.png");
             if (!menu_tuile_tex) {
-                menu_tuile_tex = IMG_LoadTexture(app->renderer, "static/Ui/menuTuile.png");
+                fprintf(stderr,"Erreur menu Tuile %s\n", IMG_GetError());
+                menu_tuile_tex = IMG_LoadTexture(app->renderer, "static/ui/menuTuile.png");
             }
         }
 
         if (resources_panel_tex == NULL) {
-            resources_panel_tex = IMG_LoadTexture(app->renderer, "static/Ui/resourcesPanel.png");
+            resources_panel_tex = IMG_LoadTexture(app->renderer, "static/ui/resourcesPanel.png");
         }
     }
 
@@ -294,11 +295,13 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
     };
 
     if (menu_tuile_tex) {
-        render_texture_preserve_aspect(renderer, menu_tuile_tex, parchRect);
+        SDL_SetRenderDrawColor(renderer,45,38,25,255);
+        render_texture_preserve_aspect(renderer,menu_tuile_tex,parchRect);
     } else {
         SDL_SetRenderDrawColor(renderer, 45, 38, 25, 255);
         SDL_RenderFillRect(renderer, &parchRect);
     }
+    SDL_SetRenderDrawColor(renderer,0,0,0,255);
 
     SDL_Color dark = {20,20,20,255};
 

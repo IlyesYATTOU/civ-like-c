@@ -68,11 +68,14 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
     if (event->type == SDL_MOUSEBUTTONDOWN) {
         int x = event->button.x;
         int y = event->button.y;
-        if (pointbutton(x,y,menu->b_quit)==1) {
-            app->running =0;
-        }
-        if (pointbutton(x,y,menu->b_newgame)==1) {
-            *etat = ETAT_JEU;
+        if (*etat == ETAT_MENU) {
+            if (pointbutton(x,y,menu->b_quit)==1) {
+                app->running =0;
+            }
+            if (pointbutton(x,y,menu->b_newgame)==1) {
+                *etat = ETAT_JEU;
+            }
+            return;
         }
 
     // If city menu is visible, do not change the map selection here.
