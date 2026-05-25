@@ -656,3 +656,17 @@ int int_to_batiment(int value, Game* game, Ville* city) {
     if (value & 32) force_build(city, Projet_Muraille, game);
     return 1;
 }
+
+int turn_with_ten_cities = 0;
+
+int city_victory(Game* game){
+    if (number_of_cities(game) >= 10) {
+        turn_with_ten_cities++;
+        if (turn_with_ten_cities >= 5) {
+            return 1; // Victoire si le joueur a au moins 10 villes pendant 5 tours consécutifs
+        }
+    } else {
+        turn_with_ten_cities = 0; // Réinitialise le compteur si le joueur redescend en dessous de 10 villes
+    }
+    return 0; // Pas encore de victoire
+}

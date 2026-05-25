@@ -3,6 +3,7 @@
 #include "../src/game/game.h"
 #include "../src/game/deplacement.h"
 #include "../src/game/unit.h"
+#include "../src/game/sauvegarde.h"
 #include <signal.h>
 #include <snow.h>
 
@@ -17,6 +18,7 @@ describe(Ville){
         game = calloc(1, sizeof(Game));
         map = calloc(1, sizeof(Map));
         game_init(game);
+        init_map_size(map, 60, 60);
         generate_map(map, 67);
     }
 
@@ -261,6 +263,21 @@ describe(Ville){
         assert(city->batiments->caserne == false, "Caserne building should not be completed if production is insufficient");
         asserteq_int(city->production, 50, "City production should not be reduced if the project is not completed");
         asserteq_int(entretien_cities(game), 0, "City entretien should be 0 if no projects are completed");
+    }
+    it("Grants victory after enough cities have been protected for 5 turns"){
+        int n;
+        for(int i = 0; i < 10; i++){
+            n = recreate_city(game, map, 5 + 5*i, 5, 15, 100, 10, i, 100, 0);
+            assert(n == 1, "City should be created successfully");
+        }
+        asserteq_int(number_of_cities(game), 10, "There should be 10 cities in the game");
+        for(int turn = 0; turn < 5; turn++){
+            if (turn == 4) {
+                asserteq_int(city_victory(game), 1, "Player should achieve victory after maintaining 10 cities for 5 turns");
+            } else {
+                asserteq_int(city_victory(game), 0, "Player should not achieve victory before maintaining 10 cities for 5 turns");
+            }
+        }
     }
 }
 

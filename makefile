@@ -73,8 +73,8 @@ test_cities.o: tests/test_cities.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_cities.c -o test_cities.o
 
 
-test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  
-	$(CC) $(TEST_CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_cities
+test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  src/game/sauvegarde.o
+	$(CC) $(TEST_CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  src/game/sauvegarde.o $(LDFLAGS) -o test_cities
 	./test_cities
 
 test_unit.o: tests/test_unit.c

@@ -199,4 +199,12 @@ int batiment_to_int(Batiments* batiments);
  *  @return 1 si la conversion et la construction ont réussi, 0 sinon
  */
 int int_to_batiment(int value, Game* game, Ville* city);
+
+/** @brief Vérifie si le joueur a remporté la victoire territoriale en ayant au moins 10 villes pendant 5 tours consécutifs
+ *  @param game Le jeu
+ *  @return 1 si le joueur a remporté la victoire, 0 sinon
+ */
+int city_victory(Game* game);
+
+extern int turn_with_ten_cities;
 #endif // CITIES_H
