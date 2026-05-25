@@ -134,6 +134,7 @@ int city_create(Game* game, Map* map, int y, int x) {
     int** voisins = create_voisins_array(y, x);
     city_add_multiple_tiles(new_city, map, 6, voisins, game); // Associe la ville aux cases entourant la ville
     map->cases[y][x].unit = NULL; // Assure qu'il n'y a pas d'unité sur la case de la ville
+    free_unit(unit,map, game); // Détruit le colon qui a servi à créer la ville
     free_voisins_array(voisins, 6); // Libère la mémoire allouée pour les voisins
     return 1; // Succès de la création de la ville
 }
@@ -217,7 +218,7 @@ void city_add_tile(Ville* city, int y, int x, Map* map, Game* game) {
     switch (map->cases[y][x].TypeDeTerrain) {
     case Plaine:
         city->production_tour += 1;
-        city->food_tour += 3;
+        city->food_tour += 2;
         break;
     case Foret:
         city->production_tour += 2;
@@ -263,7 +264,7 @@ void city_remove_tile(Ville* city, int y, int x, Map* map) {
     switch (map->cases[y][x].TypeDeTerrain) {
     case Plaine:
         city->production_tour -= 1;
-        city->food_tour -= 3;
+        city->food_tour -= 2;
         break;
     case Foret:
         city->production_tour -= 2;

@@ -11,7 +11,7 @@ int save_game(Game* game, Map* map, const char* filename) {
     }
 
     // Sauvegarder les informations du jeu
-    fprintf(file, "GAME,%d,%d,%d,%d,%d,%d,%d\n",map->seed, game->tour, game->science_totale, game->or_total, game->nb_ville, game->nb_units, get_node_index(game->current_tech));
+    fprintf(file, "GAME,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",map->seed,map->hauteur,map->largeur, game->tour, game->science_totale, game->or_total, game->nb_ville, game->nb_units, get_node_index(game->current_tech));
     // Sauvegarder les villes
     for (List* ville = game->villes; ville != NULL; ville = ville->next) {
         Ville* city = *(Ville**)ville->data;
@@ -67,7 +67,10 @@ int load_game(Game* game, Map* map, const char* filename) {
             int progress = atoi(strtok(NULL, ","));
             load_tech_progress(game, progress);
         } else if (strcmp(token, "GAME") == 0) {
-            map->seed = atoi(strtok(NULL, ","));
+            int seed = atoi(strtok(NULL, ","));
+            int hauteur = atoi(strtok(NULL, ","));
+            int largeur = atoi(strtok(NULL, ","));
+            init_map_size(map, hauteur, largeur); // Initialiser la taille de la carte avant de charger les villes et unités
             game->tour = atoi(strtok(NULL, ","));
             game->science_totale = atoi(strtok(NULL, ","));
             game->or_total = atoi(strtok(NULL, ","));
@@ -79,9 +82,11 @@ int load_game(Game* game, Map* map, const char* filename) {
             } else {
                 game->current_tech = NULL;
             }
-            generate_map(map, map->seed); // Générer la carte avec la seed sauvegardée pour recréer la même carte
+            map->seed = seed;
+            generate_map(map, seed); // Générer la carte avec la seed sauvegardée pour recréer la même carte
         }
     }
+    fclose(file);
     return 1;
 
 }
@@ -124,7 +129,7 @@ int recreate_city(Game* game, Map* map, int x, int y, int population, int produc
     city->defense = 10;
     city->id = id;
     city->food_total = food_total;
-    city->size = 1;
+    city->size = 0; // La taille de la ville sera mise à jour en fonction de sa population
     city->is_attacked = false;
     city->projet = NULL;
     city->batiments = malloc(sizeof(Batiments));
@@ -135,7 +140,7 @@ int recreate_city(Game* game, Map* map, int x, int y, int population, int produc
     city->batiments->marche = false;
     city->batiments->muraille = false;
     game->villes = create_list(game->villes, &city, sizeof(Ville*));
-    map->cases[y][x].ville = city; // Associer la ville à la case correspondante sur la carte
+    city_add_tile(city, y, x, map, game); // Associe la ville à sa propre case
     int_to_batiment(batiments, game, city); // Convertir l'entier en structure de bâtiments
     city_update_size(city, map, game); // Mettre à jour la taille de la ville en fonction de sa population
     return 1; // Succès de la recréation de la ville

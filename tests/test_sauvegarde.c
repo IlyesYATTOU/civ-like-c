@@ -32,7 +32,7 @@ describe(Sauvegarde) {
     }
 
     it("saves and loads the game state correctly") {
-        // Set up some game state
+        // Création d'une unité et d'une ville pour tester la sauvegarde
         unit_create(COLON, 5, 5, map, game);
         city_create(game, map, 5, 5);
         Ville* city = city_get_by_position(map, 5, 5);
@@ -40,27 +40,34 @@ describe(Sauvegarde) {
         city_update_size(city, map, game);
         unit_create(GUERRIER, 6, 5, map, game);
 
-        // Save the game state
+        // Sauvegarde du jeu
         int save_result = save_game(game, map, "test_save.csv");
         assert(save_result == 1, "Game should be saved successfully");
 
-        // Create new empty game state to load into
+        // Création d'un nouvel état de jeu vide pour le chargement
         Game loaded_game;
         Map loaded_map;
         memset(&loaded_game, 0, sizeof(Game));
         memset(&loaded_map, 0, sizeof(Map));
         generate_map(&loaded_map, 67); // Generate a new map to load onto
 
-        // Load the game state
+        // Chargement de la sauvegarde
         int load_result = load_game(&loaded_game, &loaded_map, "test_save.csv");
         assert(load_result == 1, "Game should be loaded successfully");
 
-        // Verify loaded state matches original state
+        // Comparaison de l'état chargé avec l'état original
+        assert(loaded_game.tour == game->tour, "Loaded game should have the same turn number");
+        assert(loaded_game.nb_ville == game->nb_ville, "Loaded game should have the same number of cities");
+        assert(loaded_game.nb_units == game->nb_units, "Loaded game should have the same number of units");
+        assert(loaded_game.science_totale == game->science_totale, "Loaded game should have the same total science");
+        assert(loaded_game.or_total == game->or_total, "Loaded game should have the same total gold");
+        // Vérification de la ville chargée
         Ville* loaded_city = city_get_by_position(&loaded_map, 5, 5);
         assert(loaded_city != NULL, "Loaded city should exist at (5, 5)");
         assert(loaded_city->population == 20, "Loaded city should have correct population");
         assert(loaded_city->size == city->size, "Loaded city should have correct size");
         
+        // Vérification de l'unité chargée
         Unit* loaded_unit = loaded_map.cases[5][6].unit;
         assert(loaded_unit != NULL && loaded_unit->type == GUERRIER && loaded_unit->x == 6 && loaded_unit->y == 5, "Loaded unit should match the original unit");
     }
@@ -71,9 +78,6 @@ describe(Sauvegarde) {
         Ville* city = city_get_by_position(map, 5, 5);
         city->population = 20;
         city_update_size(city, map, game);
-        unit_create(GUERRIER, 6, 5, map, game);
-        unit_create(GUERRIER, 5, 6, map, game);
-
         // Save the game state
         int save_result = save_game(game, map, "test_save.csv");
         assert(save_result == 1, "Game should be saved successfully");

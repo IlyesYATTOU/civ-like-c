@@ -31,6 +31,7 @@ describe(Ville){
     }
 
     it("creates a city at the specified location") {
+        assert(game->units == NULL, "Game should have no units at the start of the test");
         unit_create(COLON, 5, 5, map, game);
         assert(map->cases[5][5].unit != NULL, "There should be a unit at (5, 5)");
         int result = city_create(game, map, 5, 5);
@@ -40,6 +41,8 @@ describe(Ville){
         assert(city->x == 5 && city->y == 5, "City should be at the correct position");
         assert(map->cases[5][5].ville == city, "Map case should reference the created city");
         assert(map->cases[5][5].unit == NULL, "Unit should be removed from the map case after city creation");
+        assert(game->villes != NULL, "Game should reference the created city in its list of cities");
+        assert(game->units == NULL, "Game should have no units after city creation");
     }
 
     it("does not create a city if there is no colon") {

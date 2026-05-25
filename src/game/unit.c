@@ -90,3 +90,24 @@ int type_to_int(UnitType type) {
         default: return -1; // Type inconnu
     }
 }
+
+int int_to_type(int value) {
+    switch (value) {
+    case 0:
+        return COLON;
+    case 1:
+        return GUERRIER;
+    default:
+        return -1; // Valeur inconnue
+    }
+}
+
+int no_colon(Game* game) {
+    for (List* l = game->units; l != NULL; l = l->next) {
+        Unit* unit = *(Unit**)l->data;
+        if (unit->type == COLON) {
+            return 0; // Il y a au moins un colon
+        }
+    }
+    return 1; // Il n'y a aucun colon
+}

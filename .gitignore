@@ -13,3 +13,4 @@ tests/test_runner
 test_barbares
 test_deplacement
 test_map
+test_sauvegarde
