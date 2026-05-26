@@ -2,6 +2,7 @@
 #include "cities.h"
 #include "technologies.h"
 #include "unit.h"
+#include "barbares.h"
 #include <string.h>
 
 int save_game(Game* game, Map* map, const char* filename) {
@@ -26,7 +27,13 @@ int save_game(Game* game, Map* map, const char* filename) {
     fprintf(file, "TECH_PROGRESS,%d\n", save_tech_progress());
 
     // TODO: Sauvegarder les autres éléments du jeu (projets en cours, bâtiments, etc.)
-
+    for (int i =0; i<map->hauteur; i++) {
+        for (int j=0; j<map->largeur; j++) {
+            if (map->cases[i][j].camp != NULL) {
+                fprintf(file, "CAMP,%d,%d\n", j, i); // Sauvegarder les camps barbares avec leurs coordonnées
+            }
+        }
+    }
     fclose(file);
     return 1; // Succès de la sauvegarde
 }
@@ -84,11 +91,14 @@ int load_game(Game* game, Map* map, const char* filename) {
             }
             map->seed = seed;
             generate_map(map, seed); // Générer la carte avec la seed sauvegardée pour recréer la même carte
-        }
+        } else if (strcmp(token, "CAMP") == 0) {
+            int x = atoi(strtok(NULL, ","));
+            int y = atoi(strtok(NULL, ","));
+            create_camp(x, y, map, game); // Recréer les camps barbares à leurs positions sauvegardées
+        } 
     }
     fclose(file);
     return 1;
-
 }
 
 

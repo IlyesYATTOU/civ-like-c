@@ -4,6 +4,7 @@
 #include "../src/game/deplacement.h"
 #include "../src/game/unit.h"
 #include "../src/game/sauvegarde.h"
+#include "../src/game/barbares.h"
 #include <signal.h>
 #include <snow.h>
 
@@ -82,24 +83,43 @@ describe(Sauvegarde) {
         int save_result = save_game(game, map, "test_save.csv");
         assert(save_result == 1, "Game should be saved successfully");
         // Create new empty game state to load into
-        Game loaded_game;
-        Map loaded_map;
-        memset(&loaded_game, 0, sizeof(Game));
-        memset(&loaded_map, 0, sizeof(Map));
-        generate_map(&loaded_map, 67); // Generate a new map to load onto
+        Game* loaded_game = malloc(sizeof(Game));
+        Map* loaded_map = malloc(sizeof(Map));
+
+        generate_map(loaded_map, 67); // Generate a new map to load onto
         // Load the game state
-        int load_result = load_game(&loaded_game, &loaded_map, "test_save.csv");
+        int load_result = load_game(loaded_game, loaded_map, "test_save.csv");
         assert(load_result == 1, "Game should be loaded successfully");
         // Verify loaded city has correct size and tiles
-        Ville* loaded_city = city_get_by_position(&loaded_map, 5, 5);
+        Ville* loaded_city = city_get_by_position(loaded_map, 5, 5);
         assert(loaded_city != NULL, "Loaded city should exist at (5, 5)");
         assert(loaded_city->population == 20, "Loaded city should have correct population");
         assert(loaded_city->size == city->size, "Loaded city should have correct size");
         // Check that the tiles around the city are correctly assigned to the city
-        Ville* city_tile1 = city_get_by_position(&loaded_map, 5, 6);
-        Ville* city_tile2 = city_get_by_position(&loaded_map, 6, 5);
+        Ville* city_tile1 = city_get_by_position(  loaded_map, 5, 6);
+        Ville* city_tile2 = city_get_by_position(loaded_map, 6, 5);
         assert(city_tile1 == loaded_city, "Tile at (5, 6) should belong to the loaded city");
         assert(city_tile2 == loaded_city, "Tile at (6, 5) should belong to the loaded city");
+    }
+    it("restores barbarian camps correctly when loading") {
+        // Create some barbarian camps on the map
+        create_camp(3, 4, map, game);
+        create_camp(6, 7, map, game);
+        assert(map->cases[4][3].camp != NULL, "Barbarian camp should be created at (3, 4)");
+        assert(map->cases[7][6].camp != NULL, "Barbarian camp should be created at (6, 7)");
+        // Save the game state
+        int save_result = save_game(game, map, "test_save.csv");
+        assert(save_result == 1, "Game should be saved successfully");
+        // Create new empty game state to load into
+        Game* loaded_game = malloc(sizeof(Game));
+        Map* loaded_map = malloc(sizeof(Map));
+        generate_map(loaded_map, 67); // Generate a new map to load onto
+        // Load the game state
+        int load_result = load_game(loaded_game, loaded_map, "test_save.csv");
+        assert(load_result == 1, "Game should be loaded successfully");
+        // Verify that the barbarian camps are restored at the correct locations
+        assert(loaded_map->cases[4][3].camp != NULL, "Barbarian camp should be restored at (3, 4)");
+        assert(loaded_map->cases[7][6].camp != NULL, "Barbarian camp should be restored at (6, 7)");
     }
 }
 
