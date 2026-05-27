@@ -16,7 +16,6 @@ typedef struct {
 } MenuDem;
 
 typedef struct {
-    SDL_Texture* background;
     SDL_Texture* title;
     SDL_Rect b_resume;
     SDL_Rect b_save;

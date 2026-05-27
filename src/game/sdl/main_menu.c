@@ -1,10 +1,10 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_ttf.h>
-#include "main_MenuDem.h"
+#include "main_menu.h"
 #include "initSDL.h"
 
 void MenuDem_init(MenuDem *MenuDem, App *app) {
-    MenuDem->background = IMG_LoadTexture(app->renderer, "static/images/MenuDem_background.png");
+    MenuDem->background = IMG_LoadTexture(app->renderer, "static/images/Menu_background.png");
     MenuDem->font = TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf", 32);
     int w,h;
     SDL_GetWindowSize(app->window, &w,&h);
@@ -25,8 +25,6 @@ void MenuDem_init(MenuDem *MenuDem, App *app) {
 }
 
 void InitMenuPause(MenuPause *MenuPause, App *app) {
-
- MenuPause->background = IMG_LoadTexture(app->renderer, "static/images/MenuPause_background.png");
     MenuPause->font = TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf", 32);
     int w,h;
     SDL_GetWindowSize(app->window, &w,&h);
@@ -85,7 +83,8 @@ void MenuDem_render(MenuDem *MenuDem, App *app) {
 }
 
 void RenderMenuPause(MenuPause *MenuPause, App *app) {
-
+(void)MenuPause;
+(void)app;
 }
 
 int pointbutton(int x, int y, SDL_Rect rect) {

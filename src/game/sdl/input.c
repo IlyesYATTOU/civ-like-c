@@ -15,7 +15,7 @@
 
 void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
     int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy,
-    Map* map, Citymenu* citymenu, Game* game, Menu *menu, Etat *etat) {
+    Map* map, Citymenu* citymenu, Game* game, MenuDem *menu, Etat *etat) {
     (void)input; 
     (void)game;
     if (event->type == SDL_QUIT) {
@@ -78,8 +78,11 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
             return;
         }
 
-    // If city menu is visible, do not change the map selection here.
+    // If the city menu is visible, let it consume button clicks first.
     if (citymenu && citymenu->visible) {
+        if (event->type == SDL_MOUSEBUTTONDOWN && Citymenu_HandleEvent(event, citymenu, map, game)) {
+            return;
+        }
         return;
     }
 

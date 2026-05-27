@@ -15,6 +15,6 @@ typedef struct input {
     int mouse_y;
 } Input;
 
-void inputs(SDL_Event *event, Input *input, App *app, Camera *camera, int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy, Map* map, Citymenu* citymenu, Game* game, Menu *menu, Etat *etat);
+void inputs(SDL_Event *event, Input *input, App *app, Camera *camera, int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy, Map* map, Citymenu* citymenu, Game* game, MenuDem *menu, Etat *etat);
 
 #endif

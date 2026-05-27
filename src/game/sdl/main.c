@@ -84,12 +84,12 @@ int main(int argc, char* argv[])
     int selectedx = -1;
     int selectedy = -1;
 
-    Citymenu citymenu;
+    Citymenu citymenu = {0};
     Citymenu_Init(&citymenu, &app);
     
     int running = 1;
-    Menu menu;
-    menu_init(&menu, &app);
+    MenuDem menuDem;
+    MenuDem_init(&menuDem, &app);
     int w, h;
     Etat etat = ETAT_MENU;
     Mix_PlayMusic(music_menu,-1);
@@ -107,18 +107,15 @@ int main(int argc, char* argv[])
                 running = 0;
             }
 
-            int citymenu_was_visible = citymenu.visible;
+        
             
-            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menu, &etat);
+            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menuDem, &etat);
             // Ne pas traiter le même clic qui vient d'ouvrir le menu
-            if (citymenu.visible && !(event.type == SDL_MOUSEBUTTONDOWN && !citymenu_was_visible)) {
-                Citymenu_HandleEvent(&event, &citymenu, &map, &game);
-            }
         }
         SDL_SetRenderDrawColor(app.renderer,0,0,0,255);
         SDL_RenderClear(app.renderer);
         if (etat == ETAT_MENU) {
-            menu_render(&menu, &app);
+            MenuDem_render(&menuDem, &app);
         }
         if (etat == ETAT_JEU) {
             render_map(&app, &map, &cam, selectedx, selectedy);
