@@ -1,5 +1,6 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <SDL2/SDL_mixer.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "main.h"
@@ -45,6 +46,19 @@ int main(int argc, char* argv[])
 
     generate_map(&map, seed);
 
+    Mix_OpenAudio(48000,MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 1024);
+    Mix_VolumeMusic(50);
+    Mix_Music *music_jeu = Mix_LoadMUS("static/music/Marketplace.mp3");
+    Mix_Music *music_menu = Mix_LoadMUS("static/music/Castle-Road.mp3");
+
+    if (!music_jeu||!music_menu|| Mix_OpenAudio(48000, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 1024)<0) {
+        printf("Erreur init music\n");
+        exit(-1);
+    }
+
+
+
+
     int x = largeur / 2;
     int y = hauteur / 2;
 
@@ -78,6 +92,7 @@ int main(int argc, char* argv[])
     menu_init(&menu, &app);
     int w, h;
     Etat etat = ETAT_MENU;
+    Mix_PlayMusic(music_menu,-1);
     while (running && app.running) {
     
         SDL_GetWindowSize(app.window, &w, &h);
@@ -108,6 +123,7 @@ int main(int argc, char* argv[])
         if (etat == ETAT_JEU) {
             render_map(&app, &map, &cam, selectedx, selectedy);
             Citymenu_Render(&app, &map, &cam, &citymenu, &game);
+
         }
 
         SDL_RenderPresent(app.renderer);
@@ -117,6 +133,8 @@ int main(int argc, char* argv[])
     }
 
     Citymenu_Destroy(&citymenu);
+    Mix_FreeMusic(music_jeu);
+    Mix_CloseAudio();
     destroy_sdl(&app);
     free_map_contents(&map);
     return 0;
