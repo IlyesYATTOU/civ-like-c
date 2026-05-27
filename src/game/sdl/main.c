@@ -13,6 +13,7 @@
 #include "../map.h"
 #include "../cities.h"
 #include "../unit.h"
+#include "interface_map.h"
 
 int main(int argc, char* argv[])
 {
@@ -33,6 +34,7 @@ int main(int argc, char* argv[])
 
     Game game;
     Map map;
+    Interface interface;
 
     game_init(&game);
 
@@ -47,7 +49,7 @@ int main(int argc, char* argv[])
     generate_map(&map, seed);
 
     Mix_OpenAudio(48000,MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 1024);
-    Mix_VolumeMusic(50);
+    Mix_VolumeMusic(30);
     Mix_Music *music_jeu = Mix_LoadMUS("static/music/Marketplace.mp3");
     Mix_Music *music_menu = Mix_LoadMUS("static/music/Castle-Road.mp3");
 
@@ -90,15 +92,31 @@ int main(int argc, char* argv[])
     int running = 1;
     MenuDem menuDem;
     MenuDem_init(&menuDem, &app);
+    interface_init(&interface,&app);
     int w, h;
     Etat etat = ETAT_MENU;
+    Etat etat_ancien = ETAT_MENU;
     Mix_PlayMusic(music_menu,-1);
+
+
+    int running = 1;
     while (running && app.running) {
     
         SDL_GetWindowSize(app.window, &w, &h);
         int taille_case = (int)(((float)w / (float)map.largeur) * cam.zoom);
         if (taille_case < 1) {
             taille_case = 1;
+        }
+
+        if (etat!=etat_ancien) {
+            Mix_HaltMusic();
+            if (etat == ETAT_JEU) {
+                Mix_PlayMusic(music_jeu,-1);
+            }
+            if (etat == ETAT_MENU) {
+                Mix_PlayMusic(music_menu,-1);
+            }
+            etat_ancien=etat;
         }
 
         SDL_Event event;
@@ -109,7 +127,7 @@ int main(int argc, char* argv[])
 
         
             
-            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menuDem, &etat);
+            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menuDem, &etat, &interface);
             // Ne pas traiter le même clic qui vient d'ouvrir le menu
         }
         SDL_SetRenderDrawColor(app.renderer,0,0,0,255);
@@ -120,7 +138,7 @@ int main(int argc, char* argv[])
         if (etat == ETAT_JEU) {
             render_map(&app, &map, &cam, selectedx, selectedy);
             Citymenu_Render(&app, &map, &cam, &citymenu, &game);
-
+            interface_render(&interface, &app);
         }
 
         SDL_RenderPresent(app.renderer);

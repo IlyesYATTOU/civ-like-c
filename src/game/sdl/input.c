@@ -12,10 +12,11 @@
 #include "ui.h"
 #include "main_menu.h"
 #include "main.h"
+#include "interface_map.h"
 
 void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
     int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy,
-    Map* map, Citymenu* citymenu, Game* game, MenuDem *menu, Etat *etat) {
+    Map* map, Citymenu* citymenu, Game* game, MenuDem *menu, Etat *etat, Interface *interface) {
     (void)input; 
     (void)game;
     if (event->type == SDL_QUIT) {
@@ -44,14 +45,14 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         
         break;
 
-        case (SDLK_EQUALS):
+        case (SDLK_p):
 
         SDL_GetMouseState(&mousex,&mousey);
         camera_zoom(camera, 1.1, mousex, mousey);
 
         break;
 
-        case (SDLK_UNDERSCORE):
+        case (SDLK_m):
 
         SDL_GetMouseState(&mousex,&mousey);
         camera_zoom(camera, 0.9, mousex, mousey);
@@ -62,6 +63,9 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         SDL_GetMouseState(&mousex,&mousey);
         camera_zoom(camera, 0.9, mousex, mousey);
         break;
+
+        case (SDLK_n):
+        game_next_turn(game,map);
     }
         
     }
@@ -76,6 +80,11 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
                 *etat = ETAT_JEU;
             }
             return;
+        }
+        if (*etat == ETAT_JEU) {
+            if (pointbutton(x,y,interface->b_tour)==1) {
+                game_next_turn(game,map);
+            }
         }
 
     // If the city menu is visible, let it consume button clicks first.
