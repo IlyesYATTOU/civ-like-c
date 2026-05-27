@@ -515,7 +515,7 @@ int entretien_cities(Game* game) {
 
 int tour_sans_prod = 0;
 
-void update_gold(Game* game) {
+void update_gold(Game* game, Map* map) {
     int total_or = 0;
     for (List* l = game->villes; l != NULL; l = l->next) {
         Ville* city = *(Ville**)l->data;
@@ -527,7 +527,9 @@ void update_gold(Game* game) {
         int unit_count = get_list_size(game->units);
         if (unit_count > 0) {
             Unit* sacrifice = *(Unit**)get_from_list(game->units, rand() % unit_count);
-            free_unit(sacrifice, NULL, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
+            free_unit(sacrifice, map, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
+        } else {
+            half_production(game);
         }
     }
     if (tour_sans_prod >= 5) {
@@ -538,7 +540,7 @@ void update_gold(Game* game) {
 void half_production(Game* game) {
     for (List* l = game->villes; l != NULL; l = l->next) {
         Ville* city = *(Ville**)l->data;
-        city->production_tour /= 2; // Réduit de moitié la production de chaque ville
+        city->production /= 2; // Réduit de moitié la production de chaque ville
     }
 }
 

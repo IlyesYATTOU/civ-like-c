@@ -160,7 +160,7 @@ void city_update_all_healths(Game* game);
 
 int entretien_cities(Game* game);
 
-void update_gold(Game* game);
+void update_gold(Game* game, Map* map);
 
 void half_production(Game* game);
 

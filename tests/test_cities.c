@@ -19,7 +19,7 @@ describe(Ville){
         map = calloc(1, sizeof(Map));
         game_init(game);
         init_map_size(map, 60, 60);
-        generate_map(map, 67);
+        generate_map(map, 67); // La seed 67 a été choisi pour l'ensemble des tests car on sait qu'elle n'a pas de case d'eau en (5,5), ce qui bloquerai la création de ville
     }
 
     after_each() {
@@ -62,16 +62,15 @@ describe(Ville){
     }
 
     it("destroys a city if its population drops to 0") {
-        // Place a colon at (5, 5) and create a city
         unit_create(COLON, 5, 5, map, game);
         int result = city_create(game, map, 5, 5);
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 5, 5);
         assert(city != NULL, "City should be retrievable by position");
-        city->population = 1; // Set population to 1
-        city->food_total = 0; // Set food to 0 to trigger destruction
+        city->population = 1;
+        city->food_total = 0;
         city->food_tour = 0;
-        city_update_population(game, map, city); // Update population which should trigger destruction
+        city_update_population(game, map, city); // Met à jour la population, ce qui devrait la faire tomber à 0 et détruire la ville
         asserteq_ptr(city_get_by_position(map, 5, 5), NULL, "City should no longer be retrievable at this position");
     }
     it("updates city size based on population") {
@@ -144,18 +143,16 @@ describe(Ville){
         assert(result2 == 0, "City should not be created if there is already a city at the location");
     }
     it("handles out of bounds correctly when updating city size") {
-        // Place a colon at (0, 0) and create a city
         unit_create(COLON, 0, 0, map, game);
         int result = city_create(game, map, 0, 0);
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 0, 0);
         assert(city != NULL, "City should be retrievable by position");
-        city->population = 15; // Set population to 15
-        city_update_size(city, map, game); // Update size which should set size to 2 without crashing
+        city->population = 15;
+        city_update_size(city, map, game);
         assert(city->size == 2, "City size should be updated to 2 for population of 15 even at the edge of the map");
     }
     it("does not create a city within 4 tiles of another city") {
-        // Place a colon at (5, 5) and create a city
         unit_create(COLON, 5, 5, map, game);
         int result = city_create(game, map, 5, 5);
         assert(result == 1, "City should be created successfully");
@@ -278,6 +275,27 @@ describe(Ville){
                 asserteq_int(city_victory(game), 0, "Player should not achieve victory before maintaining 10 cities for 5 turns");
             }
         }
+    }
+    it("handles random unit deletion and worker strike when gold falls to 0") {
+        asserteq_ptr(game->units, NULL, "No units");
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        unit_create(COLON, 6, 5, map, game);
+        assert(game->units != NULL, "There should be one unit to sacrifice");
+        Unit* unit = map->cases[5][6].unit;
+        assert(unit != NULL, "The unit should be placed on the map before gold update");
+        Ville* city = city_get_by_position(map, 5, 5);
+        game->or_total = 1;
+        city->entretien = 2; 
+        city->production = 50;
+        city->production_tour = 0;
+        update_gold(game, map); 
+        asserteq_ptr(game->units, NULL, "No units left");
+        asserteq_ptr(map->cases[5][6].unit, NULL, "The only unit should be removed from the map");
+        asserteq_int(city->production, 50, "City production shouldn't have been halved yet");
+        asserteq_int(game->or_total, 0, "City gold should be reduced to 0");
+        update_gold(game, map);
+        asserteq_int(city->production, 25, "City production should be halved during a worker strike");
     }
 }
 
