@@ -182,7 +182,7 @@ int Citymenu_Init(Citymenu* cm, App* app) {
 
     if (app != NULL && app->renderer != NULL) {
         if (menu_tuile_tex == NULL) {
-            menu_tuile_tex = IMG_LoadTexture(app->renderer, "static/ui/menuTuileOpen.png");
+            menu_tuile_tex = IMG_LoadTexture(app->renderer, "static/ui/menuTuile.png");
             if (!menu_tuile_tex) {
                 fprintf(stderr,"Erreur menu Tuile %s\n", IMG_GetError());
                 menu_tuile_tex = IMG_LoadTexture(app->renderer, "static/ui/menuTuile.png");
