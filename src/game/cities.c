@@ -188,11 +188,13 @@ int city_exists(Map* map, int y, int x) {
 }
 
 int city_is_destroyed(Ville* city) {
-    return city->hp <= 0 || city->population <= 0;
+    return city == NULL || city->hp <= 0 || city->population <= 0;
 }
 
 void city_attack(Game* game, Map* map, Ville* city, int damage) {
+    if (city == NULL) return;
     city->hp -= damage;
+    if (city->hp < 0) city->hp = 0; // Prevent negative HP values
     city->is_attacked = true; // Marque la ville comme ayant été attaquée ce tour-ci
     if (city_is_destroyed(city)) {
         city_destroy(game, map, city);
@@ -524,13 +526,19 @@ void update_gold(Game* game, Map* map) {
     game->or_total += total_or - entretien_cities(game) - entretient_units(game);
     if (game->or_total <= 0) {
         game->or_total = 0;
-        int unit_count = get_list_size(game->units);
-        if (unit_count > 0) {
-            Unit* sacrifice = *(Unit**)get_from_list(game->units, rand() % unit_count);
-            free_unit(sacrifice, map, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
+        List* allies = unit_ally_list(game);
+        int unit_count = get_list_size(allies);
+            if (unit_count > 0) {
+                int idx = rand() % unit_count;
+                void* pdata = get_from_list(allies, idx);
+                Unit* sacrifice = NULL;
+                if (pdata != NULL) sacrifice = *(Unit**)pdata;
+                free_unit(sacrifice, map, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
         } else {
             half_production(game);
+            cities_no_production(game);
         }
+        free_list(allies);
     }
     if (tour_sans_prod >= 5) {
         game->status = 2; // Défaite si le joueur n'a plus de production pendant 5 tours consécutifs

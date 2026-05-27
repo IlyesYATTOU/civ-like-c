@@ -207,4 +207,5 @@ int int_to_batiment(int value, Game* game, Ville* city);
 int city_victory(Game* game);
 
 extern int turn_with_ten_cities;
+extern int tour_sans_prod;
 #endif // CITIES_H

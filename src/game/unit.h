@@ -44,4 +44,18 @@ int int_to_type(int value);
  *  @author Louis Bernamont
  */
 int no_colon(Game* game);
+
+/** @brief Compte le nombre d'unités alliées dans le jeu
+ *  @param game Le jeu à analyser
+ *  @return Le nombre d'unités alliées
+ *  @author Louis Bernamont
+ */
+int unit_amount_of_allies(Game* game);
+
+/** @brief Renvoie la liste des unités alliées dans le jeu
+ *  @param game Le jeu à analyser
+ *  @return La liste des unités alliées
+ *  @author Louis Bernamont
+ */
+List* unit_ally_list(Game* game);
 #endif

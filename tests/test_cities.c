@@ -297,6 +297,26 @@ describe(Ville){
         update_gold(game, map);
         asserteq_int(city->production, 25, "City production should be halved during a worker strike");
     }
+    it("handles game loss condition when gold is 0 and there are no units to sacrifice for 5 turns") {
+        game->or_total = 0;
+        tour_sans_prod = 0;
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->entretien = 2; 
+        city->production = 0;
+        city->production_tour = 0;
+        game->status = 0; 
+        for(int turn = 0; turn < 5; turn++){
+            update_gold(game, map);
+            if (turn == 4) {
+                asserteq_int(tour_sans_prod, 5, "Player should have maintained 0 gold with no units for 5 turns");
+                asserteq_int(game->status, 2, "Player should lose the game after maintaining 0 gold with no units for 5 turns");
+            } else {
+                asserteq_int(game->status, 0, "Player should not lose the game before maintaining 0 gold with no units for 5 turns");
+            }
+        }
+    }
 }
 
 snow_main();

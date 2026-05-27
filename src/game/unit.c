@@ -22,7 +22,7 @@ int max_unit_id(Game* game) {
 
 int unit_create(UnitType type, int x, int y,  Map* map, Game* game) {
     Unit *unit = malloc(sizeof(Unit));
-    if (unit == NULL  || map == NULL || game == NULL) return 0;
+    if (unit == NULL  || map == NULL || game == NULL || x >= map->largeur || y >= map->hauteur || x < 0 || y < 0) return 0;
     if (type < 0 || type >= NB_UNIT_TYPES) {
         free(unit);
         return 0;
@@ -44,8 +44,8 @@ int unit_create(UnitType type, int x, int y,  Map* map, Game* game) {
     unit->hp = unit_table[type].pv;
     unit->attack = unit_table[type].atk;
     unit->defense = unit_table[type].def;
-    unit->pm = unit_table[type].pm;
-    unit->pm_max = unit_table[type].pm_max;
+    unit->pm = unit_table[type].pm+ is_unlocked(equitation);
+    unit->pm_max = unit_table[type].pm_max + is_unlocked(equitation);
 
     unit->x = x;
     unit->y = y;
@@ -63,13 +63,23 @@ void unit_create_enemy(UnitType type, int x, int y,  Map* map, Game* game) {
         if (unit != NULL) {
             unit->ally = 0; // Marque cette unité comme ennemie
         }
+        unit->pm -= is_unlocked(equitation); // Les barbares n'ont pas l'équitation
+        unit->pm_max -= is_unlocked(equitation);
     }
 }
 
 
 void free_unit(Unit *unit, Map* map, Game* game) {
-    if (unit == NULL || map == NULL || game == NULL) return;
-    map->cases[unit->y][unit->x].unit = NULL;
+    if (unit == NULL || game == NULL) return;
+    if (map != NULL) {
+        int mh = map_effective_height(map);
+        int mw = map_effective_width(map);
+        if (unit->y >= 0 && unit->y < mh && unit->x >= 0 && unit->x < mw) {
+            map->cases[unit->y][unit->x].unit = NULL;
+        } else {
+            (void)0;
+        }
+    }
     game->units = remove_from_list(game->units, &unit, sizeof(Unit*));
     free(unit);
 }
@@ -78,7 +88,9 @@ int entretient_units(Game* game) {
     int total_entretien = 0;
     for (List* l = game->units; l != NULL; l = l->next) {
         Unit* unit = *(Unit**)l->data;
-        total_entretien += unit_table[unit->type].entretien;
+        if (unit->ally == 1) {
+            total_entretien += unit_table[unit->type].entretien;
+        }
     }
     return total_entretien;
 }
@@ -110,4 +122,26 @@ int no_colon(Game* game) {
         }
     }
     return 1; // Il n'y a aucun colon
+}
+
+int unit_amount_of_allies(Game* game) {
+    int count = 0;
+    for (List* l = game->units; l != NULL; l = l->next) {
+        Unit* unit = *(Unit**)l->data;
+        if (unit->ally == 1) {
+            count++;
+        }
+    }
+    return count;
+}
+
+List* unit_ally_list(Game* game) {
+    List* allies = NULL;
+    for (List* l = game->units; l != NULL; l = l->next) {
+        Unit* unit = *(Unit**)l->data;
+        if (unit->ally == 1) {
+            allies = create_list(allies, &unit, sizeof(Unit*));
+        }
+    }
+    return allies;
 }

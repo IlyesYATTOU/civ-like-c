@@ -245,36 +245,38 @@ Point* Find_target_barbare(Game* game, Unit* barbare, Map* map)
 
 // Implémentations des fonctions manquantes
 
-void create_camp(int x, int y, Map* map, Game* game)
-{
+void create_camp(int x, int y, Map* map, Game* game){
+    if (map == NULL || game == NULL) return;
+    if (x < 0 || x >= map->largeur || y < 0 || y >= map->hauteur) return; // Parametres invalides
+    if (map->cases[y][x].camp != NULL) return; // Case déjà occupée
     Camp* camp = malloc(sizeof(Camp));
     if (camp == NULL) return;
     
     camp->x = x;
     camp->y = y;
     map->cases[y][x].camp = camp;
-    (void)game;
+    game->nb_camp_en_vie++;
 }
 
-void destroy_camp(int x, int y, Map* map, Game* game)
-{
-    if (map->cases[y][x].camp != NULL) {
-        free(map->cases[y][x].camp);
-        map->cases[y][x].camp = NULL;
-    }
-    (void)game;
+void destroy_camp(int x, int y, Map* map, Game* game){
+    if (map == NULL || game == NULL) return;
+    if (x < 0 || x >= map->largeur || y < 0 || y >= map->hauteur) return; // Parametres invalides
+    if (map->cases[y][x].camp == NULL) return; // Case non occupée
+    free(map->cases[y][x].camp);
+    map->cases[y][x].camp = NULL;
+    game->nb_camp_en_vie--;
 }
 
-void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game)
-{
+void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendant, Map* map, Game* game){
+    if(map == NULL || game == NULL || x_attaquant < 0 || x_attaquant >= map->largeur || y_attaquant < 0 || y_attaquant >= map->hauteur || x_defendant < 0 || x_defendant >= map->largeur || y_defendant < 0 || y_defendant >= map->hauteur) return;
     Unit* attacker = map->cases[y_attaquant][x_attaquant].unit;
     Unit* defender = map->cases[y_defendant][x_defendant].unit;
     Ville* city = map->cases[y_defendant][x_defendant].ville;
-    
+    int damage = 0;
     if (attacker == NULL) return;
     
     if (defender != NULL) {
-        int damage = attacker->attack - defender->defense;
+        damage = attacker->attack - defender->defense;
         if (damage < 1) damage = 1;
         
         defender->hp -= damage;
@@ -283,13 +285,9 @@ void fightclub(int x_attaquant, int y_attaquant, int x_defendant, int y_defendan
             free_unit(defender, map, game);
         }
     } else if (city != NULL) {
-        int damage = attacker->attack - city->defense;
+        damage = attacker->attack;
         if (damage < 1) damage = 1;
         
-        city->hp -= damage;
-        
-        if (city->hp <= 0) {
-            city->hp = 0;
-        }
+        city_attack(game, map, city, damage);
     }
 }
