@@ -64,6 +64,16 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
                 render_texture_preserve_aspect(renderer, app->house_textures[house_idx], dest);
             }
 
+            if (map->cases[j][i].unit != NULL) {
+                dest = (SDL_Rect){px, py + hexh/4, hexw, hexh};
+                if (map->cases[j][i].unit->type == GUERRIER || map->cases[j][i].unit->ally == 1) {
+                    render_texture_preserve_aspect(renderer, app->unit_textures[0], dest);
+
+                } else if (map->cases[j][i].unit->type == GUERRIER || map->cases[j][i].unit->ally == 0) {
+                    render_texture_preserve_aspect(renderer, app->unit_textures[1], dest);
+                }
+            }
+
             if (j == selectedy && i == selectedx) {
                 SDL_RenderCopy(renderer, app->textures[6], NULL, &dest);
             }

@@ -66,6 +66,11 @@ int create_window(char* title, App* app) {
     app->house_textures[2] = IMG_LoadTexture(app->renderer, "static/cities/Buildings/MAISON/maison3.png");
     app->house_textures[3] = IMG_LoadTexture(app->renderer, "static/cities/Buildings/MAISON/maison4.png");
 
+
+    app->unit_textures[0] = IMG_LoadTexture(app->renderer, "static/units/Guerrier.png");
+    app->unit_textures[1] = IMG_LoadTexture(app->renderer, "static/units/GuerrierBarbare.png");
+
+
     app->running = 1;
     return 1;
 }
