@@ -268,7 +268,7 @@ describe(Ville){
     it("Grants victory after enough cities have been protected for 5 turns"){
         int n;
         for(int i = 0; i < 10; i++){
-            n = recreate_city(game, map, 5 + 5*i, 5, 15, 100, 10, i, 100, 0);
+            n = recreate_city(game, map, 5 + 5*i, 5, 15, 100, 10, i, 100, 0, 0);
             assert(n == 1, "City should be created successfully");
         }
         asserteq_int(number_of_cities(game), 10, "There should be 10 cities in the game");
