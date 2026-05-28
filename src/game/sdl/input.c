@@ -126,17 +126,12 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
     if (*selectedy < 0 || *selectedy >= hauteur || *selectedx < 0 || *selectedx >= largeur) {
         //printf("Click world=(%d,%d) -> out of bounds selected=(%d,%d)\n", mx, my, *selectedy, *selectedx);
     } else {
-        int has_city = (map->cases[*selectedy][*selectedx].ville != NULL);
-        //printf("Click window=(%d,%d) world=(%d,%d) selected=(%d,%d) has_city=%d\n", event->button.x, event->button.y, mx, my, *selectedy, *selectedx, has_city);
-
-        // logique d'ouverture du menu de la ville
-        if (has_city) {
-            citymenu->visible = 1;
-            citymenu->selected_city = map->cases[*selectedy][*selectedx].ville;
-        } else {
-            citymenu->visible = 0;
-            citymenu->selected_city = NULL;
-        }
+        // logique d'ouverture du menu: on affiche pour tout clic valide sur la carte
+        citymenu->visible = 1;
+        citymenu->selected_city = map->cases[*selectedy][*selectedx].ville;
+        citymenu->selected_unit = map->cases[*selectedy][*selectedx].unit;
+        // On réinitialise l'état du menu sur "MAIN" quand on clique sur une tuile
+        Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
     }
 
     }

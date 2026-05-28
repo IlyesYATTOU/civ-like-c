@@ -13,8 +13,17 @@ typedef enum {
     CITYMENU_ACTION_NONE,
     CITYMENU_ACTION_TRAIN_UNIT,
     CITYMENU_ACTION_BUILDING,
+    CITYMENU_ACTION_UNITS,
+    CITYMENU_ACTION_MOVE_UNIT,
+    CITYMENU_ACTION_ATTACK_UNIT,
+    CITYMENU_ACTION_BACK,
     CITYMENU_ACTION_CLOSE
 } CitymenuAction;
+
+typedef enum {
+    CITYMENU_STATE_MAIN,
+    CITYMENU_STATE_UNITS
+} CitymenuState;
 
 typedef struct CitymenuButton {
     SDL_Rect rect;
@@ -26,7 +35,9 @@ typedef struct CitymenuButton {
 
 typedef struct Citymenu {
     int visible;
+    CitymenuState state;
     Ville *selected_city;
+    Unit *selected_unit;
     CitymenuAction selection;
     SDL_Rect panel;
     TTF_Font *font;
@@ -40,6 +51,8 @@ int Citymenu_Init(Citymenu *cm, App *app);
 void Citymenu_Destroy(Citymenu *cm);
 
 void Citymenu_AddButton(Citymenu *cm, const char *label, CitymenuAction action);
+
+void Citymenu_SetState(Citymenu* cm, CitymenuState state);
 
 int Citymenu_HandleEvent(
     SDL_Event *event,
