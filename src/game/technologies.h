@@ -2,6 +2,7 @@
 #define tech_
 #include "../ressources/list.h"
 
+struct Game;
 /** @brief Structure représentant une technologie 
  * @param name : nom de la technologie
  * @param description : description de la technologie
@@ -17,11 +18,11 @@ struct _Tech{
     int cost; 
     int status; 
     List* sons;
-    void (*f)(void); 
+    void (*f)(struct Game *); 
 };
 typedef struct _Tech Tech;
 // Forward declaration to avoid circular include with game.h
-struct Game;
+
 
 /** @brief Structure représentant un nœud dans l'arbre des technologies
  * @param tech : pointeur vers la technologie associée
@@ -65,7 +66,7 @@ Tech* create_root(void);
  *  @return Un pointeur vers la technologie créée, ou NULL si une erreur d'allocation s'est produite
  *  @author Louis Bernamont
  */
-Tech* create_tech(int cost, char* name, char* des, void (*f)(void));
+Tech* create_tech(int cost, char* name, char* des, void (*f)(struct Game *));
 
 /** @brief Initialise l'arbre complet des technologies
  *  @return La racine de l'arbre des technologies

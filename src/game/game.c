@@ -94,12 +94,12 @@ void game_next_turn(Game* game, Map* map) {
     if (game->status == 0) {
         game->tour++;
     // c'est ici qu'on changera le status si victoire ou defaite
-    update_or(game);
+    update_gold(game, map);
     update_science(game);
     city_update_all_productions(game, map);
+    city_update_all_populations(game, map);
     city_update_all_defenses(game);
     city_update_all_healths(game);
-    city_update_all_populations(game, map);
     city_update_all_sizes(game, map);
     unlock_current_tech(game);
     // Restaure les points de mouvement pour toutes les unités

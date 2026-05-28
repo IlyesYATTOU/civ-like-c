@@ -92,6 +92,27 @@ describe(Unit){
         asserteq_int(a, 0,"Shouldn't create a unit with an invalid type");
         asserteq_ptr(game->units,NULL,"The game shouldn\'t haveany units in memory");
     }
+    it("doesn\'t create a unit on an occupied tile"){
+        unit_create(COLON, 2, 2, map, game);
+        int a = unit_create(GUERRIER, 2, 2, map, game);
+        asserteq_int(a, 0,"Shouldn't create a unit on an occupied tile");
+        asserteq_int(map->cases[2][2].unit->type, COLON, "The original unit should still be on the tile");
+        asserteq_int(list_size(game->units), 1, "There should only be one unit in the game");
+    }
+    it("increases the pm of units when equitation is unlocked"){
+        init_tech_tree();
+        unit_create(COLON, 1, 1, map, game);
+        game->science_totale = 500;
+        unlock_tech(equitation, game);
+        unit_create(GUERRIER, 2, 2, map, game);
+        Unit* colon = map->cases[1][1].unit;
+        Unit* guerrier = map->cases[2][2].unit;
+        asserteq_int(guerrier->pm, 3, "The Guerrier unit should have its pm increased to 3");
+        asserteq_int(guerrier->pm_max, 4, "The Guerrier unit should have its pm_max increased to 4");
+        asserteq_int(colon->pm, 2, "The Colon unit should have its pm increased to 2");
+        asserteq_int(colon->pm_max, 3, "The Colon unit should have its pm_max increased to 3");
+        
+    }
 
 }
 
