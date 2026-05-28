@@ -4,7 +4,7 @@
 #include "initSDL.h"
 
 void MenuDem_init(MenuDem *MenuDem, App *app) {
-    MenuDem->background = IMG_LoadTexture(app->renderer, "static/images/Menu_background.png");
+    MenuDem->background = IMG_LoadTexture(app->renderer, "static/images/menu_background.png");
     MenuDem->font = TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf", 32);
     int w,h;
     SDL_GetWindowSize(app->window, &w,&h);

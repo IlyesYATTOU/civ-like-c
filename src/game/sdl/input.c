@@ -77,6 +77,7 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         if (*etat == ETAT_JEU) {
             if (pointbutton(x,y,interface->b_tour)==1) {
                 game_next_turn(game,map);
+                return;
             }
         }
 
