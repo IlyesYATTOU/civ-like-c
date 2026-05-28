@@ -54,6 +54,19 @@ describe(Barbares){
         asserteq_int(city->hp, 0, "City should have 0 HP after being attacked by a barbarian with 15 attack and 10 defense");
         asserteq_ptr(map->cases[5][5].ville, NULL, "City should be destroyed and removed from the map");
     }
+    it("doesn\'t allow an ally to attack a city") {
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = map->cases[5][5].ville;
+        city->defense = 10;
+        city->hp = 10; // Set initial health
+        create_camp(6, 5, map, game);
+        create_barbare(map->cases[5][6].camp, map, game);
+        map->cases[5][6].unit->ally = 1; // Make the barbarian an ally
+        fightclub(6, 5, 5, 5, map, game);
+        asserteq_int(city->hp, 10, "City should still have 10 HP after being attacked by an allied unit");
+        asserteq_ptr(map->cases[5][5].ville, city, "City should not be destroyed and should still be on the map");
+    }
 }
 
 snow_main();

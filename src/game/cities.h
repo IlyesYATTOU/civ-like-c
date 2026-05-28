@@ -200,6 +200,14 @@ int batiment_to_int(Batiments* batiments);
  */
 int int_to_batiment(int value, Game* game, Ville* city);
 
+/** @brief Force la construction d'un projet dans une ville
+ *  @param city La ville dans laquelle construire le projet
+ *  @param type Le type de projet à construire
+ *  @param game Le jeu
+ *  @return 1 si le projet a été construit avec succès, 0 sinon
+ */
+int force_build(Ville* city, Projet_type type, Game* game);
+
 /** @brief Vérifie si le joueur a remporté la victoire territoriale en ayant au moins 10 villes pendant 5 tours consécutifs
  *  @param game Le jeu
  *  @return 1 si le joueur a remporté la victoire, 0 sinon
@@ -208,4 +216,5 @@ int city_victory(Game* game);
 
 extern int turn_with_ten_cities;
 extern int tour_sans_prod;
+extern bool strike;
 #endif // CITIES_H

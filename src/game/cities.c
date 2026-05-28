@@ -648,22 +648,32 @@ int batiment_to_int(Batiments* batiments) {
 }
 
 int force_build(Ville* city, Projet_type type, Game* game) {
+    if(city == NULL || game == NULL) return 0;
     int prod = city->production;
     city_add_project(city, type);
-    city->production = city->projet->cout; // Force la production de la ville pour compléter le projet au prochain tour
+    city->production = 500; // Force la production de la ville pour compléter le projet au prochain tour
     city_complete_project(game, NULL, city); 
     city->production = prod; 
     return 1; 
 }
 
 int int_to_batiment(int value, Game* game, Ville* city) {
-    if(city == NULL || game == NULL ) return 0;
+    if(city == NULL || game == NULL) return 0;
+    int ecriture_status = ecriture->status;
+    int commerce_status = commerce->status;
+    int maconnerie_status = maconnerie->status;
+    ecriture->status = 0;
+    commerce->status = 0;
+    maconnerie->status = 0;   
     if (value & 1) force_build(city, Projet_Caserne, game);
     if (value & 2) force_build(city, Projet_Grenier, game);
     if (value & 4) force_build(city, Projet_Atelier, game);
     if (value & 8) force_build(city, Projet_Biblioteque, game);
     if (value & 16) force_build(city, Projet_Marche, game);
     if (value & 32) force_build(city, Projet_Muraille, game);
+    ecriture->status = ecriture_status;
+    commerce->status = commerce_status;
+    maconnerie->status = maconnerie_status;
     return 1;
 }
 

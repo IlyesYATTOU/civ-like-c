@@ -5,6 +5,7 @@
 #include "../src/game/unit.h"
 #include "../src/game/sauvegarde.h"
 #include "../src/game/barbares.h"
+#include "../src/game/cities.h"
 #include <signal.h>
 #include <snow.h>
 
@@ -120,6 +121,38 @@ describe(Sauvegarde) {
         // Verify that the barbarian camps are restored at the correct locations
         assert(loaded_map->cases[4][3].camp != NULL, "Barbarian camp should be restored at (3, 4)");
         assert(loaded_map->cases[7][6].camp != NULL, "Barbarian camp should be restored at (6, 7)");
+    }
+    it("recreates city buildings successfully when loading") {
+        // Create a city and add some buildings to it
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->population = 20;
+        city_update_size(city, map, game);
+        force_build(city, Projet_Caserne, game);
+        force_build(city, Projet_Grenier, game);
+        force_build(city, Projet_Atelier, game);
+        force_build(city, Projet_Biblioteque, game);
+        force_build(city, Projet_Marche, game);
+        force_build(city, Projet_Muraille, game);
+        assert(city->batiments->atelier == true, "City should have an atelier before saving");
+        assert(batiment_to_int(city->batiments) == 63, "City should have all buildings (bitmask 63) before saving");
+        // Save the game state
+        int save_result = save_game(game, map, "test_save.csv");
+        assert(save_result == 1, "Game should be saved successfully");
+        // Create new empty game state to load into
+        Game* loaded_game = malloc(sizeof(Game));
+        Map* loaded_map = malloc(sizeof(Map));
+        generate_map(loaded_map, 67); // Generate a new map to load onto
+        // Load the game state
+        int load_result = load_game(loaded_game, loaded_map, "test_save.csv");
+        assert(load_result == 1, "Game should be loaded successfully");
+        // Verify that the city's buildings are restored correctly
+        Ville* loaded_city = city_get_by_position(loaded_map, 5, 5);
+        assert(loaded_city != NULL, "Loaded city should exist at (5, 5)");
+        assert(loaded_city->batiments->atelier == true, "Loaded city should have an atelier");
+        assert(batiment_to_int(loaded_city->batiments) == 63, "Loaded city should have all buildings (bitmask 63)");
+        assert(entretien_cities(loaded_game) == 8, "Loaded city should have the same total maintenance cost as the original city");
     }
 }
 
