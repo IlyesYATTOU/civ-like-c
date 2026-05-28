@@ -9,6 +9,26 @@ static void Citymenu_Layout(Citymenu* cm, App* app) {
     float scale_x = (float)w / 800.0f;
     float scale_y = (float)h / 600.0f;
 
+    if (cm->state == CITYMENU_STATE_UNITS) {
+        cm->panel = (SDL_Rect){ 0, 0, w, h };
+        
+        int button_w = (int)(200 * scale_x);
+        int button_h = (int)(50 * scale_y);
+        int gap = (int)(15 * scale_y);
+
+        if (cm->button_count > 0) {
+            // Bouton Creer a gauche
+            cm->buttons[0].rect = (SDL_Rect){ w / 4 - button_w / 2, h / 2, button_w, button_h };
+            
+            // Autres boutons a droite
+            int right_start_y = h / 2 - button_h;
+            for (int i = 1; i < cm->button_count; i++) {
+                cm->buttons[i].rect = (SDL_Rect){ 3 * w / 4 - button_w / 2, right_start_y + (i-1)*(button_h + gap), button_w, button_h };
+            }
+        }
+        return;
+    }
+
     int x1 = (int)(60 * scale_x);
     int y1 = (int)(500 * scale_y); 
     int x2 = (int)(204 * scale_x);
@@ -100,15 +120,17 @@ void Citymenu_SetState(Citymenu* cm, CitymenuState state) {
     cm->button_count = 0;
     
     if (state == CITYMENU_STATE_MAIN) {
-        Citymenu_AddButton(cm, "U", CITYMENU_ACTION_TRAIN_UNIT);
+        Citymenu_AddButton(cm, "U", CITYMENU_ACTION_UNITS);
         Citymenu_AddButton(cm, "B", CITYMENU_ACTION_BUILDING);
-        Citymenu_AddButton(cm, "Unites", CITYMENU_ACTION_UNITS);
         Citymenu_AddButton(cm, "Fermer", CITYMENU_ACTION_CLOSE);
-    } else if (state == CITYMENU_STATE_UNITS) {
-        Citymenu_AddButton(cm, "D", CITYMENU_ACTION_MOVE_UNIT);
+    } else if (state == CITYMENU_STATE_UNITS) {        Citymenu_AddButton(cm, "D", CITYMENU_ACTION_MOVE_UNIT);
         Citymenu_AddButton(cm, "A", CITYMENU_ACTION_ATTACK_UNIT);
         Citymenu_AddButton(cm, "Retour", CITYMENU_ACTION_BACK);
         Citymenu_AddButton(cm, "Fermer", CITYMENU_ACTION_CLOSE);
+    } else if (state == CITYMENU_STATE_MOVE) {
+        Citymenu_AddButton(cm, "Annuler", CITYMENU_ACTION_UNITS);
+    } else if (state == CITYMENU_STATE_ATTACK) {
+        Citymenu_AddButton(cm, "Annuler", CITYMENU_ACTION_UNITS);
     }
 }
 
@@ -124,10 +146,16 @@ int Citymenu_Init(Citymenu* cm, App* app)
     cm->selection = CITYMENU_ACTION_NONE;
     cm->panel = (SDL_Rect){0, 0, 0, 0};
     cm->font = NULL;
-    cm->background = NULL; 
+    cm->background = NULL;
+    cm->main_sprite = NULL;
 
     cm->background = IMG_LoadTexture(app->renderer, "static/ui/menuTuile.png");
     if (cm->background == NULL) {
+        return 0;
+    }
+
+    cm->main_sprite = IMG_LoadTexture(app->renderer, "static/ui/main_sprite.png");
+    if (cm->main_sprite == NULL) {
         return 0;
     }
 
@@ -151,6 +179,11 @@ void Citymenu_Destroy(Citymenu* cm)
     if (cm->background != NULL) {
         SDL_DestroyTexture(cm->background);
         cm->background = NULL;
+    }
+
+    if (cm->main_sprite != NULL) {
+        SDL_DestroyTexture(cm->main_sprite);
+        cm->main_sprite = NULL;
     }
 
     if (cm->font != NULL) {
@@ -262,16 +295,15 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
 
     SDL_Renderer* renderer = app->renderer;
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-    render_background(renderer, cm->background);
 
-    SDL_SetRenderDrawColor(renderer, 43, 33, 33, 100);
-    SDL_RenderFillRect(renderer, &cm->panel);
-
-    SDL_SetRenderDrawColor(renderer, 43, 43, 43, 100);
-    SDL_RenderDrawRect(renderer, &cm->panel);
+    if (cm->state == CITYMENU_STATE_UNITS) {
+        render_background(renderer, cm->main_sprite);
+    } else {
+        render_background(renderer, cm->background);
+    }
 
     SDL_Color white = {255, 255, 255, 255};
-    SDL_Color muted = {220, 220, 220, 255};
+    SDL_Color muted = {150, 150, 150, 150};
     char buf[128];
 
     int w, h;
@@ -279,30 +311,92 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
     float scale_x = (float)w / 800.0f;
     float scale_y = (float)h / 600.0f;
 
-    if (cm->state == CITYMENU_STATE_UNITS) {
-        render_text(renderer, cm->font, cm->panel.x + (int)(scale_x), cm->panel.y + (int)(20 * scale_y), white, "Menu Unite");
+    if (cm->state == CITYMENU_STATE_MOVE) {
+        render_text(renderer, cm->font, cm->panel.x + (int)(scale_x), cm->panel.y + (int)(20 * scale_y), white, "Deplacement");
+        render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(70 * scale_y), white, "Selectionnez une");
+        render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(95 * scale_y), white, "case de destination");
+    } else if (cm->state == CITYMENU_STATE_ATTACK) {
+        render_text(renderer, cm->font, cm->panel.x + (int)(scale_x), cm->panel.y + (int)(20 * scale_y), white, "Attaque");
+        render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(70 * scale_y), white, "Selectionnez un");
+        render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(95 * scale_y), white, "ennemi a attaquer");
+    
+    } else if (cm->state == CITYMENU_STATE_UNITS) {
+
+        // =========================
+        // DEBUG ZONES UI
+        // =========================
+
+        SDL_Rect left_zone = {
+            528,
+            527,
+            935,
+            130
+        };
+
+        SDL_Rect right_zone = {
+            w / 2 + w / 12,
+            h / 8,
+            w / 3,
+            h - (h / 4)
+        };
+
+        // Fond transparent
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+
+        // Zone gauche
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 120);
+        SDL_RenderFillRect(renderer, &left_zone);
+
+        // Contour gauche
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+        SDL_RenderDrawRect(renderer, &left_zone);
+
+        // Zone droite
+        SDL_SetRenderDrawColor(renderer, 0, 255, 0, 120);
+        SDL_RenderFillRect(renderer, &right_zone);
+
+        // Contour droite
+        SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+        SDL_RenderDrawRect(renderer, &right_zone);
+        // Ligne jaune au milieu
+        SDL_SetRenderDrawColor(renderer, 255, 255, 0, 255);
+        SDL_RenderDrawLine(renderer, w / 2, h/8, w / 2, h-h/8);
+        
+        // =========================
+        // Fin debug zones UI
+        //  =========================
+
+
+        // Côté gauche (Création)
+        render_text(renderer, cm->font, w / 4 - (int)(50 * scale_x), (int)(100 * scale_y), white, "Creer Unite");
+
+        // Côté droit (Informations et Actions)
+        int right_x = 3 * w / 4 - (int)(100 * scale_x);
+        int text_y = (int)(100 * scale_y);
+
+        render_text(renderer, cm->font, right_x - 70, text_y, white, "Menu Unite");
 
         if (cm->selected_unit != NULL) {
-            render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(50 * scale_y), white, "Unite :");
+            render_text(renderer, lowerFont, right_x - 60, text_y + (int)(40 * scale_y), white, "Unite selectionnee :");
 
             const char* unit_name = (cm->selected_unit->type == COLON) ? "Colon" : "Guerrier";
             snprintf(buf, sizeof(buf), "Type : %s", unit_name);
-            render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(70 * scale_y), white, buf);
+            render_text(renderer, lowerFont, right_x - 60, text_y + (int)(70 * scale_y), white, buf);
             
             snprintf(buf, sizeof(buf), "HP : %d", cm->selected_unit->hp);
-            render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(90 * scale_y), muted, buf);
+            render_text(renderer, lowerFont, right_x - 60, text_y + (int)(95 * scale_y), muted, buf);
 
             snprintf(buf, sizeof(buf), "Attaque : %d", cm->selected_unit->attack);
-            render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(110 * scale_y), muted, buf);
+            render_text(renderer, lowerFont, right_x - 60, text_y + (int)(120 * scale_y), muted, buf);
 
             snprintf(buf, sizeof(buf), "Defense : %d", cm->selected_unit->defense);
-            render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(130 * scale_y), muted, buf);
+            render_text(renderer, lowerFont, right_x - 60, text_y + (int)(145 * scale_y), muted, buf);
 
             snprintf(buf, sizeof(buf), "PM : %d / %d", cm->selected_unit->pm, cm->selected_unit->pm_max);
-            render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(150 * scale_y), muted, buf);
+            render_text(renderer, lowerFont, right_x - 60, text_y + (int)(170 * scale_y), muted, buf);
         
         } else {
-            render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(50 * scale_y), white, "Aucune unite");
+            render_text(renderer, lowerFont, right_x - 60, text_y + (int)(70 * scale_y), white, "Aucune unite selectionnee");
         }
     } else {
         render_text(renderer, cm->font, cm->panel.x + (int)(scale_x), cm->panel.y + (int)(20 * scale_y), white, "Informations");
@@ -314,23 +408,31 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
             snprintf(buf, sizeof(buf), "Population : %d", cm->selected_city->population);
             render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(70 * scale_y), white, buf);
 
-            snprintf(buf, sizeof(buf), "Production : %d", cm->selected_city->production_tour);
+            snprintf(buf, sizeof(buf), "Production : %d", cm->selected_city->production);
             render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(90 * scale_y), muted, buf);
 
-            snprintf(buf, sizeof(buf), "Defense : %d", cm->selected_city->defense);
+            snprintf(buf, sizeof(buf), "Nourriture : %d", cm->selected_city->food_total);
             render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(110 * scale_y), muted, buf);
 
             // Batiments
             render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(130 * scale_y), white, "Batiments :");
             if (cm->selected_city->batiments) {
                 char bat_buf[256] = "";
-                if (cm->selected_city->batiments->caserne) strcat(bat_buf, "Caserne ");
-                if (cm->selected_city->batiments->grenier) strcat(bat_buf, "Grenier ");
-                if (cm->selected_city->batiments->atelier) strcat(bat_buf, "Atelier ");
-                if (cm->selected_city->batiments->biblioteque) strcat(bat_buf, "Biblio ");
-                if (cm->selected_city->batiments->marche) strcat(bat_buf, "Marche ");
-                if (cm->selected_city->batiments->muraille) strcat(bat_buf, "Muraille ");
-                if (bat_buf[0] == '\0') strcpy(bat_buf, "Aucun");
+                int count = 0;
+
+                if (cm->selected_city->batiments->caserne) { if (count == 0) strcpy(bat_buf, "Caserne"); count++; }
+                if (cm->selected_city->batiments->grenier) { if (count == 0) strcpy(bat_buf, "Grenier"); count++; }
+                if (cm->selected_city->batiments->atelier) { if (count == 0) strcpy(bat_buf, "Atelier"); count++; }
+                if (cm->selected_city->batiments->biblioteque) { if (count == 0) strcpy(bat_buf, "Biblio"); count++; }
+                if (cm->selected_city->batiments->marche) { if (count == 0) strcpy(bat_buf, "Marche"); count++; }
+                if (cm->selected_city->batiments->muraille) { if (count == 0) strcpy(bat_buf, "Muraille"); count++; }
+
+                if (count == 0) {
+                    strcpy(bat_buf, "Aucun");
+                } else if (count > 1) {
+                    strcat(bat_buf, "...");
+                }
+                
                 render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(150 * scale_y), muted, bat_buf);
             } else {
                 render_text(renderer, lowerFont, cm->panel.x + (int)(20 * scale_x), cm->panel.y + (int)(150 * scale_y), muted, "Aucun");
@@ -395,9 +497,18 @@ int Citymenu_HandleEvent(SDL_Event* event, Citymenu* cm, Map* map, Game* game)
                 Citymenu_SetState(cm, CITYMENU_STATE_UNITS);
             } else if (cm->buttons[i].action == CITYMENU_ACTION_BACK) {
                 Citymenu_SetState(cm, CITYMENU_STATE_MAIN);
+            } else if (cm->buttons[i].action == CITYMENU_ACTION_MOVE_UNIT) {
+                Citymenu_SetState(cm, CITYMENU_STATE_MOVE);
+            } else if (cm->buttons[i].action == CITYMENU_ACTION_ATTACK_UNIT) {
+                Citymenu_SetState(cm, CITYMENU_STATE_ATTACK);
             }
             return 1;
         }
+    }
+
+    // Si le clic est dans le panel mais pas sur un bouton, on le consomme quand même pour ne pas cliquer à travers le menu
+    if (SDL_PointInRect(&point, &cm->panel)) {
+        return 1;
     }
 
     return 0;

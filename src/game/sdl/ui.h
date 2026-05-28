@@ -22,7 +22,9 @@ typedef enum {
 
 typedef enum {
     CITYMENU_STATE_MAIN,
-    CITYMENU_STATE_UNITS
+    CITYMENU_STATE_UNITS,
+    CITYMENU_STATE_MOVE,
+    CITYMENU_STATE_ATTACK
 } CitymenuState;
 
 typedef struct CitymenuButton {
@@ -44,6 +46,7 @@ typedef struct Citymenu {
     CitymenuButton buttons[CITYMENU_MAX_BUTTONS];
     int button_count;
     SDL_Texture* background;
+    SDL_Texture* main_sprite;
 } Citymenu;
 
 int Citymenu_Init(Citymenu *cm, App *app);

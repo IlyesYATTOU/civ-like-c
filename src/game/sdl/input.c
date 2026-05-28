@@ -4,10 +4,11 @@
 #include <SDL2/SDL_ttf.h>
 #include <stdio.h>
 #include <math.h>
-#include "../map.h"
 #include "../game.h"
 #include "../cities.h"
 #include "../unit.h"
+#include "../deplacement.h"
+#include "../barbares.h"
 #include "input.h"
 #include "ui.h"
 #include "main_menu.h"
@@ -59,6 +60,12 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
 
         case (SDLK_n):
         game_next_turn(game,map);
+        break;
+
+        case SDLK_F12:
+        SDL_GetMouseState(&mousex, &mousey);
+        printf("DEBUG UI - Position de la souris : X = %d, Y = %d\n", mousex, mousey);
+        break;
     }
         
     }
@@ -86,7 +93,7 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         if (event->type == SDL_MOUSEBUTTONDOWN && Citymenu_HandleEvent(event, citymenu, map, game)) {
             return;
         }
-        return;
+        // Pas de second "return;" ici, ce qui permet de cliquer à côté du menu pour changer de case
     }
 
     int mx = event->button.x;
@@ -120,12 +127,42 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
     if (*selectedy < 0 || *selectedy >= hauteur || *selectedx < 0 || *selectedx >= largeur) {
         //printf("Click world=(%d,%d) -> out of bounds selected=(%d,%d)\n", mx, my, *selectedy, *selectedx);
     } else {
-        // logique d'ouverture du menu: on affiche pour tout clic valide sur la carte
-        citymenu->visible = 1;
-        citymenu->selected_city = map->cases[*selectedy][*selectedx].ville;
-        citymenu->selected_unit = map->cases[*selectedy][*selectedx].unit;
-        // On réinitialise l'état du menu sur "MAIN" quand on clique sur une tuile
-        Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
+        if (citymenu->state == CITYMENU_STATE_MOVE && citymenu->selected_unit != NULL) {
+            Unit* u = citymenu->selected_unit;
+            if (DeplacementValide(map, *selectedx, *selectedy, *selectedx, *selectedy)) {
+               MoveUnitToDestination(game, map, u, *selectedx, *selectedy);
+               printf("Ordre de deplacement envoye vers la case (%d, %d)\n", *selectedy, *selectedx);
+            } else {
+               printf("Deplacement impossible vers (%d, %d)\n", *selectedy, *selectedx);
+            }
+
+            // Une fois le deplacement gere, on referme/reset le menu
+            citymenu->visible = 0;
+            Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
+        } else if (citymenu->state == CITYMENU_STATE_ATTACK && citymenu->selected_unit != NULL) {
+            
+            Unit* u = citymenu->selected_unit;
+            // Verifier que la case de destination contient un ennemi
+            if (map->cases[*selectedy][*selectedx].unit != NULL && map->cases[*selectedy][*selectedx].unit->ally == 0) {
+               // Pour l'attaque, on peut utiliser des coordonnees ajdacentes.
+               // TODO: Verifier is_attackable comme dans ncurses si necessaire
+               fightclub(u->x, u->y, *selectedx, *selectedy, map, game);
+               printf("Attaque effectuee sur la case (%d, %d)\n", *selectedy, *selectedx);
+            } else {
+                printf("Attaque impossible sur (%d, %d)\n", *selectedy, *selectedx);
+            }
+
+            // Une fois l'attaque geree, on referme/reset le menu
+            citymenu->visible = 0;
+            Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
+        } else {
+            // logique d'ouverture du menu: on affiche pour tout clic valide sur la carte
+            citymenu->visible = 1;
+            citymenu->selected_city = map->cases[*selectedy][*selectedx].ville;
+            citymenu->selected_unit = map->cases[*selectedy][*selectedx].unit;
+            // On réinitialise l'état du menu sur "MAIN" quand on clique sur une tuile
+            Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
+        }
     }
 
     }
