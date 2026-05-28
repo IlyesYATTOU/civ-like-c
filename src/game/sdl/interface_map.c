@@ -1,7 +1,6 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_ttf.h>
 #include "interface_map.h"
-#include "main_menu.h"
 #include "initSDL.h"
 
 void interface_init(Interface *interface, App *app) {
@@ -12,8 +11,9 @@ void interface_init(Interface *interface, App *app) {
 
     int bw = 150;
     int bh= 50;
-    
+    int bspacing = bw+10;
     interface->b_tour = (SDL_Rect) {w-bw-20,h-bh-20,bw,bh};
+    interface->b_arbretech = (SDL_Rect) {w-bw-20-bspacing, h-bh-20,bw,bh};
 }
 
 void interface_render(Interface *interface, App *app) {
@@ -21,9 +21,12 @@ void interface_render(Interface *interface, App *app) {
     SDL_GetWindowSize(app->window, &w,&h);
     int bw = 150;
     int bh= 50;
+    int bspacing = bw+10;
     
     interface->b_tour = (SDL_Rect) {w-bw-20,h-bh-20,bw,bh};
+    interface->b_arbretech = (SDL_Rect) {w-bw-20-bspacing, h-bh-20,bw,bh};
     render_bouton_interface(app->renderer, interface->font, interface->b_tour, "Fin tour");
+    render_bouton_interface(app->renderer, interface->font, interface->b_arbretech, "Arbre");
 }
 
 void render_bouton_interface(SDL_Renderer *renderer, TTF_Font *font, SDL_Rect buton, const char *text) {
@@ -34,14 +37,7 @@ void render_bouton_interface(SDL_Renderer *renderer, TTF_Font *font, SDL_Rect bu
 
     SDL_Surface *surface= TTF_RenderText_Solid(font, text, blanc);
     SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, surface);
-    if (!surface) {
-        printf("Surface NULL : %s\n", TTF_GetError());
-        return;
-    }
-    if (!texture) {
-        printf("Texture NULL : %s\n", SDL_GetError());
-        return;
-    }
+    
     int w,h;
     SDL_QueryTexture(texture, NULL,NULL, &w,&h);
     SDL_Rect dest = {buton.x+ (buton.w-w)/2, buton.y+(buton.h-h)/2, w, h};

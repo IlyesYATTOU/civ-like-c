@@ -38,14 +38,7 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         case SDLK_RIGHT: camera_move(camera,20,0);
         break;
 
-        case (SDLK_KP_PLUS):
-
-        SDL_GetMouseState(&mousex,&mousey);
-        camera_zoom(camera, 1.1, mousex, mousey);
-        
-        break;
-
-        case (SDLK_p):
+        case (SDLK_KP_PLUS)||(SDLK_p):
 
         SDL_GetMouseState(&mousex,&mousey);
         camera_zoom(camera, 1.1, mousex, mousey);

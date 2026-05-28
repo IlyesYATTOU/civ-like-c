@@ -8,6 +8,7 @@
 typedef struct {
     SDL_Texture* title;
     SDL_Rect b_tour;
+    SDL_Rect b_arbretech;
     TTF_Font* font;
 } Interface;
 
