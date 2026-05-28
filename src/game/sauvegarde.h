@@ -46,6 +46,7 @@ int recreate_unit(Game* game, Map* map, int type, int x, int y, int hp, int atta
  * @param id L'identifiant unique de la ville à recréer
  * @param food_total La quantité totale de nourriture produite par la ville à recréer
  * @param batiments Un entier représentant les bâtiments présents dans la ville à recréer (utilisé pour reconstruire la structure des bâtiments)
+ * @param projet Un entier représentant le projet en cours de la ville à recréer
  * @return 1 si la recréation a réussi, 0 sinon
  */
-int recreate_city(Game* game, Map* map, int x, int y, int population, int production, int hp, int id, int food_total, int batiments);
+int recreate_city(Game* game, Map* map, int x, int y, int population, int production, int hp, int id, int food_total, int batiments, int projet);

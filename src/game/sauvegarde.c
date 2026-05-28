@@ -16,7 +16,7 @@ int save_game(Game* game, Map* map, const char* filename) {
     // Sauvegarder les villes
     for (List* ville = game->villes; ville != NULL; ville = ville->next) {
         Ville* city = *(Ville**)ville->data;
-        fprintf(file, "CITY,%d,%d,%d,%d,%d,%d,%d,%d\n", city->x, city->y, city->population, city->production, city->hp, city->id, city->food_total, batiment_to_int(city->batiments));
+        fprintf(file, "CITY,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", city->x, city->y, city->population, city->production, city->hp, city->id, city->food_total, batiment_to_int(city->batiments), city_projet_to_int(city->projet)); // Sauvegarder les villes avec leurs coordonnées, population, production, hp, id, nourriture totale, bâtiments et projet en cours
     }
     // Sauvegarder les unités
     for (List* unit = game->units; unit != NULL; unit = unit->next) {
@@ -58,7 +58,8 @@ int load_game(Game* game, Map* map, const char* filename) {
             int id = atoi(strtok(NULL, ","));
             int food_total = atoi(strtok(NULL, ","));
             int batiments = atoi(strtok(NULL, ","));
-            recreate_city(game, map, x, y, population, production, hp, id, food_total, batiments);
+            int projet = atoi(strtok(NULL, ","));
+            recreate_city(game, map, x, y, population, production, hp, id, food_total, batiments, projet);
         } else if (strcmp(token, "UNIT") == 0) {
             int type = atoi(strtok(NULL, ","));
             int x = atoi(strtok(NULL, ","));
@@ -121,7 +122,7 @@ int recreate_unit(Game* game, Map* map, int type, int x, int y, int hp, int atta
     return 1; // Succès de la recréation de l'unité
 }
 
-int recreate_city(Game* game, Map* map, int x, int y, int population, int production, int hp, int id, int food_total, int batiments) {
+int recreate_city(Game* game, Map* map, int x, int y, int population, int production, int hp, int id, int food_total, int batiments, int projet) {
     if(map == NULL || game == NULL || x < 0 || y < 0 || x >= Largeur || y >= Hauteur || map->cases[y][x].ville != NULL || population < 0 || production < 0 || hp <= 0 || id < 0 || food_total < 0) {
         return 0; // Échec de la recréation de la ville
     }
@@ -141,7 +142,8 @@ int recreate_city(Game* game, Map* map, int x, int y, int population, int produc
     city->food_total = food_total;
     city->size = 0; // La taille de la ville sera mise à jour en fonction de sa population
     city->is_attacked = false;
-    city->projet = NULL;
+    city->projet = NULL; // Initialize projet to avoid freeing garbage in city_add_project
+    city_add_project(city, int_to_projet(projet)); // Associer le projet en cours à la ville
     city->batiments = malloc(sizeof(Batiments));
     city->batiments->caserne = false;
     city->batiments->grenier = false;

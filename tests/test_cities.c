@@ -4,6 +4,7 @@
 #include "../src/game/deplacement.h"
 #include "../src/game/unit.h"
 #include "../src/game/sauvegarde.h"
+#include "../src/game/technologies.h"
 #include <signal.h>
 #include <snow.h>
 
@@ -20,6 +21,7 @@ describe(Ville){
         game_init(game);
         init_map_size(map, 60, 60);
         generate_map(map, 67); // La seed 67 a été choisi pour l'ensemble des tests car on sait qu'elle n'a pas de case d'eau en (5,5), ce qui bloquerai la création de ville
+        init_tech_tree();
     }
 
     after_each() {
@@ -234,6 +236,8 @@ describe(Ville){
     it("handles projects and buildings correctly") {
         unit_create(COLON, 5, 5, map, game);
         city_create(game, map, 5, 5);
+        init_tech_tree();
+        ecriture->status = 0;
         Ville* city = city_get_by_position(map, 5, 5);
         city_add_project(city, Projet_Biblioteque); 
         city->production = 100;
@@ -316,6 +320,78 @@ describe(Ville){
                 asserteq_int(game->status, 0, "Player should not lose the game before maintaining 0 gold with no units for 5 turns");
             }
         }
+    }
+    it("only allows the player to build a muraille if \"maconnerie\" is unlocked"){
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->production = 500;
+        city_add_project(city, Projet_Muraille);
+        assert(city->batiments->muraille == false, "Player should not be able to build a muraille if maconnerie is not unlocked");
+        asserteq_int(city->batiments->muraille, false, "Muraille should not be built if maconnerie is not unlocked");
+        maconnerie->status = 0; // Unlock maconnerie technology
+        city_add_project(city, Projet_Muraille); // Try to build a muraille again
+        city_complete_project(game, map, city); // Complete the project to build the muraille
+        assert(city->batiments->muraille == true, "Player should be able to build a muraille if maconnerie is unlocked");
+    }
+    it("science produced by the cities is disregarded when there is no current_tech") {
+        game->science_totale = 0; // Reset science total to 0 for the test
+        game->current_tech = NULL; // Ensure there is no current technology
+        init_tech_tree();
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->science_tour = 10; // Set science production to 10
+        update_science(game); // Update science which should check for current tech
+        asserteq_int(game->science_totale, 0, "Game science total should not increase when there is no current technology");
+        game->current_tech = agriculture; // Set a current technology to ensure science is produced again
+        update_science(game);
+        asserteq_int(game->science_totale, 10, "Game science total should increase by the city's science production when there is a current technology");
+    }
+    it("increases city science production by 10% if ecriture is unlocked") {
+        game->science_totale = 0; // Reset science total to 0 for the test
+        init_tech_tree();
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->science_tour = 10; // Set science production to 10
+        unlock_tech(agriculture,game); // Unlock agriculture to ensure science is produced
+        update_science(game); // Update science which should check for ecriture
+        asserteq_int(game->science_totale, 10, "Game science total should increase by the city's base science production when ecriture is not unlocked");
+        ecriture->status = 0; // Unlock ecriture technology
+        update_science(game);
+        asserteq_int(game->science_totale, 21, "Game science total should increase by the city's science production plus a 10% bonus from ecriture");
+    }
+    it("increases city gold production by 10% if commerce is unlocked") {
+        game->or_total = 0; // Reset gold total to 0 for the test
+        init_tech_tree();
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->or_tour = 10; // Set gold production to 10
+        update_gold(game, map); // Update gold which should check for commerce
+        asserteq_int(game->or_total, 10, "Game gold total should increase by the city's base gold production when commerce is not unlocked");
+        commerce->status = 0; // Unlock commerce technology
+        asserteq_int(is_unlocked(commerce), 1, "Commerce technology should be unlocked");
+        asserteq_int(entretien_cities(game), 0, "City entretien should be 0 for this test");
+        asserteq_int(entretient_units(game), 0, "Unit entretien should be 0 for this test");
+        update_gold(game,map);
+        asserteq_int(game->or_total, 21, "Game gold total should increase by the city's gold production plus a 10% bonus from commerce");
+    }
+    it("only increases city production if there is a project in progress") {
+        game->or_total = 0; // Reset gold total to 0 for the test
+        init_tech_tree();
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city_add_project(city, Projet_Caserne); // Add a project that requires artisanat
+        city->production_tour = 10; // Set production to 10
+        city_update_all_productions(game, map);
+        asserteq_int(city->production, 10, "City production should increase");
+        city->projet = NULL; // Remove the project to simulate no project in progress
+        city_update_all_productions(game, map);
+        asserteq_int(city->production, 10, "City production should not increase if there is no project in progress");
+        
     }
 }
 

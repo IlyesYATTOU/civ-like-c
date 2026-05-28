@@ -8,6 +8,7 @@
 #include "game.h"
 #include "deplacement.h"
 #include "unit.h"
+#include "technologies.h"
 
 static void free_voisins_array(int** array, int nb) {
     if (array == NULL) return;
@@ -521,10 +522,10 @@ void update_gold(Game* game, Map* map) {
     int total_or = 0;
     for (List* l = game->villes; l != NULL; l = l->next) {
         Ville* city = *(Ville**)l->data;
-        total_or += city->or_tour;
+        total_or += city->or_tour;     
     }
-    game->or_total += total_or - entretien_cities(game) - entretient_units(game);
-    if (game->or_total <= 0) {
+    game->or_total += total_or*(1+0.1*is_unlocked(commerce)) - entretien_cities(game) - entretient_units(game);// Le marché augmente la production d'or de la ville
+    if (game->or_total < 0) {
         game->or_total = 0;
         List* allies = unit_ally_list(game);
         int unit_count = get_list_size(allies);
@@ -539,6 +540,8 @@ void update_gold(Game* game, Map* map) {
             cities_no_production(game);
         }
         free_list(allies);
+    } else {
+        tour_sans_prod = 0; // Réinitialise le compteur de tours sans production si le joueur a de l'or
     }
     if (tour_sans_prod >= 5) {
         game->status = 2; // Défaite si le joueur n'a plus de production pendant 5 tours consécutifs
@@ -568,7 +571,7 @@ int cities_no_production(Game* game) {
 }
 
 void city_update_production(Game* game, Map* map, Ville* city) {
-    if (city == NULL) return; // La ville n'existe pas
+    if (city == NULL || game == NULL || map == NULL || city->projet == NULL) return; // Les paramètres sont invalides ou la ville n'a pas de projet en cours
     city->production += city->production_tour*(1+0.1*is_unlocked(artisanat)); // La production est augmentée par les technologies de métallurgie et de machines
     city_complete_project(game, map, city);
 }
@@ -659,21 +662,21 @@ int force_build(Ville* city, Projet_type type, Game* game) {
 
 int int_to_batiment(int value, Game* game, Ville* city) {
     if(city == NULL || game == NULL) return 0;
-    int ecriture_status = ecriture->status;
-    int commerce_status = commerce->status;
-    int maconnerie_status = maconnerie->status;
-    ecriture->status = 0;
-    commerce->status = 0;
-    maconnerie->status = 0;   
+    int ecriture_status = -1;
+    int commerce_status = -1;
+    int maconnerie_status = -1;
+    if (ecriture) { ecriture_status = ecriture->status; ecriture->status = 0; }
+    if (commerce) { commerce_status = commerce->status; commerce->status = 0; }
+    if (maconnerie) { maconnerie_status = maconnerie->status; maconnerie->status = 0; }
     if (value & 1) force_build(city, Projet_Caserne, game);
     if (value & 2) force_build(city, Projet_Grenier, game);
     if (value & 4) force_build(city, Projet_Atelier, game);
     if (value & 8) force_build(city, Projet_Biblioteque, game);
     if (value & 16) force_build(city, Projet_Marche, game);
     if (value & 32) force_build(city, Projet_Muraille, game);
-    ecriture->status = ecriture_status;
-    commerce->status = commerce_status;
-    maconnerie->status = maconnerie_status;
+    if (ecriture && ecriture_status != -1) ecriture->status = ecriture_status;
+    if (commerce && commerce_status != -1) commerce->status = commerce_status;
+    if (maconnerie && maconnerie_status != -1) maconnerie->status = maconnerie_status;
     return 1;
 }
 
@@ -689,4 +692,42 @@ int city_victory(Game* game){
         turn_with_ten_cities = 0; // Réinitialise le compteur si le joueur redescend en dessous de 10 villes
     }
     return 0; // Pas encore de victoire
+}
+
+int city_total_population(Game* game) {
+    int total_population = 0;
+    for (List* l = game->villes; l != NULL; l = l->next) {
+        Ville* city = *(Ville**)l->data;
+        total_population += city->population;
+    }
+    return total_population;
+}
+
+int city_projet_to_int(Projet* projet) {
+    if (projet == NULL) return 0;
+    switch (projet->type) {
+        case Projet_Colon: return 1;
+        case Projet_Guerrier: return 2;
+        case Projet_Grenier: return 3;
+        case Projet_Atelier: return 4;
+        case Projet_Biblioteque: return 5;
+        case Projet_Marche: return 6;
+        case Projet_Caserne: return 7;
+        case Projet_Muraille: return 8;
+        default: return 0;
+    }
+}
+
+Projet_type int_to_projet(int value) {
+    switch (value) {
+        case 1: return Projet_Colon;
+        case 2: return Projet_Guerrier;
+        case 3: return Projet_Grenier;
+        case 4: return Projet_Atelier;
+        case 5: return Projet_Biblioteque;
+        case 6: return Projet_Marche;
+        case 7: return Projet_Caserne;
+        case 8: return Projet_Muraille;
+        default: return -1; // Valeur invalide
+    }
 }
