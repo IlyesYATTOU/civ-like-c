@@ -136,7 +136,7 @@ int main(int argc, char* argv[])
         if (etat == ETAT_JEU) {
             render_map(&app, &map, &cam, selectedx, selectedy);
             Citymenu_Render(&app, &map, &cam, &citymenu, &game);
-            interface_render(&interface, &app);
+            interface_render(&interface, &app, &game);
         }
 
         SDL_RenderPresent(app.renderer);
