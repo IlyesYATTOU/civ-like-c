@@ -39,7 +39,14 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         case SDLK_RIGHT: camera_move(camera,20,0);
         break;
 
-        case (SDLK_KP_PLUS)||(SDLK_p):
+        case (SDLK_KP_PLUS):
+
+        SDL_GetMouseState(&mousex,&mousey);
+        camera_zoom(camera, 1.1, mousex, mousey);
+
+        break;
+
+        case (SDLK_p):
 
         SDL_GetMouseState(&mousex,&mousey);
         camera_zoom(camera, 1.1, mousex, mousey);
@@ -85,6 +92,31 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
             if (pointbutton(x,y,interface->b_tour)==1) {
                 game_next_turn(game,map);
                 return;
+            }
+            if (pointbutton(x,y,interface->b_arbretech)==1) {
+                interface->arbre_visible=!interface->arbre_visible;
+                return;
+            }
+            if (interface->arbre_visible) {
+                if(interface->selected!=NULL && pointbutton(x,y,interface->bouton_debloquer)==1) {
+                    unlock_tech(interface->selected->tech,game);
+                    return;
+                }
+                for (int i=0; i<NodeCount;i++) {
+                    TechNode* n = &nodes[i];
+                    if (TechIsRootNode(n)) {
+                        continue;
+                    }
+                    int w,h;
+                    SDL_GetWindowSize(app->window,&w,&h);
+                    int bx = n->depth*TECH_SPACING_X-interface->camx+w/20;
+                    int by = n->posY*TECH_SPACING_Y-interface->camy+h/10;
+                    SDL_Rect box = {bx,by,TECH_BOX_W,TECH_BOX_H};
+                    if (pointbutton(x,y,box)==1) {
+                        interface->selected=n;
+                        return;
+                    }
+                }
             }
         }
 

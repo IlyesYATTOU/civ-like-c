@@ -37,6 +37,8 @@ int main(int argc, char* argv[])
     Interface interface;
 
     game_init(&game);
+    Tech* techroot = init_tech_tree();
+    game.current_tech=techroot;
 
     map.hauteur = 0;
     map.largeur = 0;
@@ -97,7 +99,7 @@ int main(int argc, char* argv[])
     Etat etat_ancien = ETAT_MENU;
     Mix_PlayMusic(music_menu,-1);
 
-
+    int running=1;
     while (running && app.running) {
     
         SDL_GetWindowSize(app.window, &w, &h);

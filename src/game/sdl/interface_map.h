@@ -5,15 +5,22 @@
 #include <SDL2/SDL_ttf.h>
 #include "initSDL.h"
 #include "../game.h"
+#include "arbre_tech.h"
 
 typedef struct {
     SDL_Texture* title;
     SDL_Texture* banner_top;
     SDL_Texture* icon_or;
     SDL_Texture* icon_science;
+    SDL_Texture* tech_bg;
     SDL_Rect b_tour;
     SDL_Rect b_arbretech;
     TTF_Font* font;
+    int arbre_visible;
+    int camx;
+    int camy;
+    TechNode* selected;
+    SDL_Rect bouton_debloquer;
 } Interface;
 
 void interface_init(Interface *interface, App *app);

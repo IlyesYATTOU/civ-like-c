@@ -3,12 +3,15 @@
 #include "interface_map.h"
 #include "initSDL.h"
 #include "../game.h"
+#include "arbre_tech.h"
 
 void interface_init(Interface *interface, App *app) {
     interface->font = TTF_OpenFont("static/fonts/AppleGaramond.ttf", 32);
     interface->banner_top = IMG_LoadTexture(app->renderer, "static/ui/banner_top.png");
     interface->icon_or = IMG_LoadTexture(app->renderer, "static/ui/icon_or.png");
     interface->icon_science= IMG_LoadTexture(app->renderer, "static/ui/icon_science.png");
+    interface->tech_bg= IMG_LoadTexture(app->renderer, "static/ui/sprite_arbre.png");
+    interface->arbre_visible=0;
 
 
     int w,h;
@@ -47,6 +50,20 @@ void interface_render(Interface *interface, App *app, Game* game) {
     snprintf(or, sizeof(or), "%d", game->or_total);
     snprintf(science, sizeof(science), "%d", game->science_totale);
     render_texte_droite_gauche(app,interface, bannert, or, science);
+
+    if (interface->arbre_visible) {
+        int w2,h2;
+        SDL_GetWindowSize(app->window, &w2,&h2);
+
+        SDL_SetRenderDrawBlendMode(app->renderer,SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(app->renderer, 0,0,0,180);
+        SDL_Rect overlay = {35,40,w*0.94,h*0.94};
+        SDL_RenderFillRect(app->renderer,&overlay);
+        SDL_SetRenderDrawBlendMode(app->renderer, SDL_BLENDMODE_NONE);
+        SDL_DrawTechTree(app->renderer, interface->font, interface->camx, interface->camy,game,interface->selected,w2,h2);
+        SDL_DrawTechInfoPanel(app->renderer, interface->font, interface->tech_bg,game,interface->selected,w2,h2, &interface->bouton_debloquer);
+        return;
+    }
 }
 
 void render_bouton_interface(SDL_Renderer *renderer, TTF_Font *font, SDL_Rect buton, const char *text) {
