@@ -117,6 +117,7 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
                         return;
                     }
                 }
+                return;
             }
         }
 
