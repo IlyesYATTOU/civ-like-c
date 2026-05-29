@@ -105,6 +105,7 @@ int main(int argc, char* argv[])
         SDL_RenderPresent(app.renderer);
     }
 
+    cleanup_game_state(&map, &game);
     Citymenu_Destroy(&citymenu);
     destroy_sdl(&app);
     free_map_contents(&map);
