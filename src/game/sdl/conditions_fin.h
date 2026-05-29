@@ -7,6 +7,6 @@
 
 int compter_techs_acquises(void);
 int population_totale(Game *game);
-int verifier_conditions_fin(Game *game);
+void verifier_conditions_fin(Game *game);
 
 #endif
