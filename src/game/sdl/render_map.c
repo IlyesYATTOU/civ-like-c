@@ -30,32 +30,33 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
 
             int px = (int)(i*(hexh / 1.3)) - cam->x;
 
-            SDL_Rect dest = {px, py, hexw, hexh};
+            SDL_Rect tile_dest = {px, py, hexw, hexh};
+            SDL_Rect dest = tile_dest;
 
             switch (map->cases[j][i].TypeDeTerrain) {
 
                 case Plaine:
-                    render_texture_preserve_aspect(renderer, app->textures[0], dest);
+                    render_texture_preserve_aspect(renderer, app->textures[0], tile_dest);
                     break;
 
                 case Foret:
-                    render_texture_preserve_aspect(renderer, app->textures[1], dest);
+                    render_texture_preserve_aspect(renderer, app->textures[1], tile_dest);
                     break;
 
                 case Montagne:
-                    render_texture_preserve_aspect(renderer, app->textures[2], dest);
+                    render_texture_preserve_aspect(renderer, app->textures[2], tile_dest);
                     break;
 
                 case Eau:
-                    render_texture_preserve_aspect(renderer, app->textures[3], dest);
+                    render_texture_preserve_aspect(renderer, app->textures[3], tile_dest);
                     break;
 
                 case Desert:
-                    render_texture_preserve_aspect(renderer, app->textures[4], dest);
+                    render_texture_preserve_aspect(renderer, app->textures[4], tile_dest);
                     break;
 
                 case Toundra:
-                    render_texture_preserve_aspect(renderer, app->textures[5], dest);
+                    render_texture_preserve_aspect(renderer, app->textures[5], tile_dest);
                     break;
 
             }
@@ -63,7 +64,7 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
             if (map->cases[j][i].ville != NULL) {
                 int house_idx = (i + j) % 4;
                 if (house_idx < 0) house_idx += 4;
-                render_texture_preserve_aspect(renderer, app->house_textures[house_idx], dest);
+                render_texture_preserve_aspect(renderer, app->house_textures[house_idx], tile_dest);
             }
 
             if (map->cases[j][i].unit != NULL) {
@@ -90,7 +91,7 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
             }
 
             if (j == selectedy && i == selectedx) {
-                SDL_RenderCopy(renderer, app->textures[6], NULL, &dest);
+                SDL_RenderCopy(renderer, app->textures[6], NULL, &tile_dest);
             }
         }
     }

@@ -8,6 +8,7 @@
 #include "barbares.h"
 
 int max_turn = 200;
+int max_barbarians = 3;
 
 void game_init(Game* game) {
     game->tour = 1;
@@ -97,7 +98,7 @@ void game_next_turn(Game* game, Map* map) {
         game->tour++;
     // c'est ici qu'on changera le status si victoire ou defaite
         
-    tour_barbares(map, 2, game);
+    tour_barbares(map, max_barbarians, game);
     update_or(game);
     //update_gold(game, map);
     update_science(game);
@@ -147,7 +148,7 @@ int score(Game* game) {
         Ville* ville = *(Ville**)l->data;
         score += ville->population*20 + 50;
     }
-    score += 10 - to_unlock;
+    score += 9 - to_unlock;
     score += max_turn - game->tour;
     return score;
 }

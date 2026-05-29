@@ -5,11 +5,6 @@
 #include "../client/render.h"
 #include "interface_map.h"
 
-int TECH_BOX_W =160;
-int TECH_BOX_H =70;
-int TECH_SPACING_X =200;
-int TECH_SPACING_Y =100;
-
 void SDL_DrawTechBox(SDL_Renderer* renderer, TTF_Font* font, TechNode* node, int x, int y, int selected, Game *game) {
     Tech *tech = node->tech;
     SDL_Color couleur;

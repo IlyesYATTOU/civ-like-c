@@ -1,5 +1,6 @@
 #include <ncurses.h>
 #include <locale.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
@@ -16,7 +17,9 @@
 #include "game/cities.h"
 #include "game/unit.h"
 #include "game/sauvegarde.h"
-#include "game/barbares.h"
+#include "game/initial_state.h"
+#include "launch.h"
+#include "game/sdl/main.h"
 
 
 static void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
@@ -107,99 +110,32 @@ void render_frame(Map *map, int x, int y, Game* game) {
     doupdate();
 }
 
-static int find_spawn_tile(Map* map, int* out_x, int* out_y) {
-    int land_count = 0;
-    int map_height = map->hauteur;
-    int map_width = map->largeur;
-
-    for (int y = 0; y < map_height; y++) {
-        for (int x = 0; x < map_width; x++) {
-            if (map->cases[y][x].TypeDeTerrain == Plaine) {
-                land_count++;
-            }
-        }
-    }
-
-    if (land_count == 0) {
-        return 0;
-    }
-
-    int target = rand() % land_count;
-    int current = 0;
-
-    for (int y = 0; y < map_height; y++) {
-        for (int x = 0; x < map_width; x++) {
-            if (map->cases[y][x].TypeDeTerrain == Plaine) {
-                if (current == target) {
-                    *out_x = x;
-                    *out_y = y;
-                    return 1;
-                }
-                current++;
-            }
-        }
-    }
-
-    return 0;
-}
-
-static void setup_initial_state(Map* map, Game* game, int* out_x, int* out_y) {
-    int spawn_x = 0;
-    int spawn_y = 0;
-
-    if (find_spawn_tile(map, &spawn_x, &spawn_y)) {
-        unit_create(COLON, spawn_x, spawn_y, map, game);
-        city_create(game, map, spawn_y, spawn_x);
-        unit_create(GUERRIER, spawn_x, spawn_y, map, game);
-        create_random_camp(map, game);
-        for (int i = 0; i < 3; i++) {
-            create_random_camp(map, game);
-        }
-        if (out_x != NULL) {
-            *out_x = spawn_x;
-        }
-        if (out_y != NULL) {
-            *out_y = spawn_y;
-        }
-    }
-    initialise_barbares(map, 3, game);
-}
-
-
-int main(int argc, char* argv[]) {
+static int run_cli_game(const LaunchConfig* config) {
     Game game;
     game_init(&game);
     setlocale(LC_ALL, "");
+
+    max_turn = config->turns;
+    max_barbarians = config->barbarians;
+
+    Map map;
+    map.hauteur = 0;
+    map.largeur = 0;
+    if (!init_map_size(&map, config->height, config->width)) {
+        return 1;
+    }
+
+    srand(config->seed);
+    generate_map(&map, (int)config->seed);
+
+    int x = 0;
+    int y = 0;
+    setup_initial_state(&map, &game, config->barbarians, &x, &y);
 
     init_ncurses();
     ComputeLayout();
     InitUI();
     Tech* tech_root = init_tech_tree();
-
-    Map map;
-    map.hauteur = 0;
-    map.largeur = 0;
-    int seed = (int)time(NULL);
-    if (argc >= 3) {
-        int h = atoi(argv[1]);
-        int w = atoi(argv[2]);
-        if (!init_map_size(&map, h, w)) {
-            return 1;
-        }
-    } else {
-        if (!init_map_size(&map, Hauteur, Largeur)) {
-            return 1;
-        }
-    }
-    if (argc >= 4) {
-        seed = atoi(argv[3]);
-    }
-    srand((unsigned)seed);
-    generate_map(&map, seed);
-
-    int x = 0;
-    int y = 0;
-    setup_initial_state(&map, &game, &x, &y);
 
     MenuChoice choice = RenderMenuDemarrage();
 
@@ -249,4 +185,27 @@ int main(int argc, char* argv[]) {
     cleanup_game_state(&map, &game, tech_root);
     end_ncurses();
     return 0;
+}
+
+int main(int argc, char* argv[]) {
+    LaunchConfig config;
+    LaunchParseResult result = launch_parse_args(argc, argv, &config);
+
+    if (result == LAUNCH_PARSE_HELP) {
+        launch_print_help(argv[0]);
+        return 0;
+    }
+
+    if (result == LAUNCH_PARSE_INVALID) {
+        launch_print_help(argv[0]);
+        return 1;
+    }
+
+    printf("Seed used: %u\n", config.seed);
+
+    if (config.mode == LAUNCH_MODE_SDL) {
+        return run_sdl_game(&config);
+    }
+
+    return run_cli_game(&config);
 }

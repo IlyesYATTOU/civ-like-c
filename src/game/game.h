@@ -170,5 +170,6 @@ void update_science(Game *game);
 int score(Game* game);
 
 extern int max_turn;
+extern int max_barbarians;
 
 #endif
