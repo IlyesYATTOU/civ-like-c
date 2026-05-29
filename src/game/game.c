@@ -22,6 +22,8 @@ void game_init(Game* game) {
     game->nb_unit = 0;
     game->tech_progress = NULL;
     game->current_tech = NULL;
+    game->tours_villes=0;
+    game->tours_prod_nulle=0;
 }
 
 void game_end(Game* game) {
