@@ -156,6 +156,8 @@ int main(int argc, char* argv[])
     
     MenuDem menuDem;
     MenuPause mp;
+    MenuFin mf;
+    MenuFin_init(&mf, &app);
     MenuDem_init(&menuDem, &app);
     InitMenuPause(&mp,&app);
     interface_init(&interface,&app);
@@ -188,7 +190,7 @@ int main(int argc, char* argv[])
             if (event.type == SDL_QUIT) {
                 app.running = 0;
             }
-            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menuDem, &etat, &interface, &mp,seed);
+            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menuDem, &etat, &interface, &mp,seed,&mf);
             // Ne pas traiter le même clic qui vient d'ouvrir le menu
         }
         SDL_SetRenderDrawColor(app.renderer,0,0,0,255);
@@ -203,6 +205,15 @@ int main(int argc, char* argv[])
         }
         if (etat == ETAT_PAUSE) {
             RenderMenuPause(&mp,&app);
+        }
+        if ((etat==ETAT_JEU||etat==ETAT_PAUSE)&&game.status !=0) {
+            mf.condition=game.status;
+            mf.score= score(&game);
+            etat = ETAT_FIN;
+        }
+        if (etat ==ETAT_FIN) {
+            render_map(&app,&map,&cam,selectedx,selectedy);
+            MenuFin_render(&mf,&app);
         }
 
         SDL_RenderPresent(app.renderer);

@@ -15,10 +15,11 @@
 #include "main.h"
 #include "interface_map.h"
 #include "../sauvegarde.h"
+#include "conditions_fin.h"
 
 void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
     int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy,
-    Map* map, Citymenu* citymenu, Game* game, MenuDem *menu, Etat *etat, Interface *interface, MenuPause *mp, int seed) {
+    Map* map, Citymenu* citymenu, Game* game, MenuDem *menu, Etat *etat, Interface *interface, MenuPause *mp, int seed,MenuFin *mf) {
     (void)input; 
     (void)game;
     if (event->type == SDL_QUIT) {
@@ -68,6 +69,7 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
 
         case (SDLK_n):
         game_next_turn(game,map);
+        verifier_conditions_fin(game);
         break;
 
         case (SDLK_F12):
@@ -89,6 +91,13 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         int x = event->button.x;
         int y = event->button.y;
 
+        if (*etat==ETAT_FIN) {
+            if (pointbutton(x,y, mf->b_menu)==1) {
+                game->status=0;
+                *etat = ETAT_MENU;
+            }
+            return;
+        }
         if (*etat == ETAT_PAUSE) {
             if (pointbutton(x,y,mp->b_resume)==1) {
                 *etat = ETAT_JEU;
@@ -130,6 +139,7 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
             }
             if (pointbutton(x,y,interface->b_tour)==1) {
                 game_next_turn(game,map);
+                verifier_conditions_fin(game);
                 return;
             }
             if (pointbutton(x,y,interface->b_arbretech)==1) {

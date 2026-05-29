@@ -147,3 +147,52 @@ void render_bouton(SDL_Renderer *renderer, TTF_Font *font, SDL_Rect buton, const
     SDL_DestroyTexture(texture);
 }
 
+
+void MenuFin_init(MenuFin* mf, App* app) {
+    int w, h;
+    SDL_GetWindowSize(app->window, &w, &h);
+    mf->font       = TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf", 32);
+    mf->font_title = TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf", h / 8);
+    int bw = 250, bh = 55;
+    mf->b_menu = (SDL_Rect){(w - bw) / 2, h * 2 / 3, bw, bh};
+    mf->score = 0;
+    mf->condition = 0;
+}
+
+void MenuFin_render(MenuFin* mf, App* app) {
+    int w, h;
+    SDL_GetWindowSize(app->window, &w, &h);
+
+    SDL_SetRenderDrawBlendMode(app->renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(app->renderer, 0, 0, 0, 200);
+    SDL_Rect overlay = {0, 0, w, h};
+    SDL_RenderFillRect(app->renderer, &overlay);
+
+    const char* titre = (mf->condition == 1) ? "Victoire !" : "Defaite";
+    SDL_Color couleur = (mf->condition == 1)
+        ? (SDL_Color){255, 215, 0, 255}
+        : (SDL_Color){220, 50, 50, 255};
+
+    SDL_Surface* s = TTF_RenderText_Solid(mf->font_title, titre, couleur);
+    SDL_Texture* t = SDL_CreateTextureFromSurface(app->renderer, s);
+    int tw, th;
+    SDL_QueryTexture(t, NULL, NULL, &tw, &th);
+    SDL_Rect dest_titre = {(w - tw) / 2, h / 6, tw, th};
+    SDL_RenderCopy(app->renderer, t, NULL, &dest_titre);
+    SDL_FreeSurface(s);
+    SDL_DestroyTexture(t);
+
+    char score_text[64];
+    snprintf(score_text, sizeof(score_text), "Score : %d", mf->score);
+    SDL_Surface* ss = TTF_RenderText_Solid(mf->font, score_text, (SDL_Color){255, 255, 255, 255});
+    SDL_Texture* ts = SDL_CreateTextureFromSurface(app->renderer, ss);
+    int sw, sh;
+    SDL_QueryTexture(ts, NULL, NULL, &sw, &sh);
+    SDL_Rect dest_score = {(w - sw) / 2, h / 2, sw, sh};
+    SDL_RenderCopy(app->renderer, ts, NULL, &dest_score);
+    SDL_FreeSurface(ss);
+    SDL_DestroyTexture(ts);
+
+    mf->b_menu = (SDL_Rect){(w - 250) / 2, h * 2 / 3, 250, 55};
+    render_bouton(app->renderer, mf->font, mf->b_menu, "Retour au menu");
+}

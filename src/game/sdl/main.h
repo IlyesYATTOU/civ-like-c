@@ -9,7 +9,8 @@
 typedef enum {
     ETAT_MENU,
     ETAT_JEU,
-    ETAT_PAUSE
+    ETAT_PAUSE,
+    ETAT_FIN
 } Etat;
 
 int main(int argc, char* argv[]);
