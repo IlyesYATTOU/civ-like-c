@@ -1,6 +1,14 @@
-# BOOTCAMP DU 09/05
+# BOOTCAMP DU 09/05 - Travail en commun chez Ilyès.
 
-Travail en commun chez Ilyès.
-Avancées sur le système de déplacement, la gestion des barbares et ncurses. 
 
-Fin de bootcamp au monster tacos et dark souls III jusqu'à 1h du matin.
+### Membres présents :
+- Ilyès
+- Louis
+- Eric
+
+### Activités réalisées :
+- Programmation et avancement du projet de 15h à 20h30
+    - avancement sur le système de déplacement
+    - avancement sur la gestion des barbares
+    - avancement sur ncurses
+- Teambuilding et discussions sur les prochaines étapes du projet
