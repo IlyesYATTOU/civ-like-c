@@ -81,13 +81,12 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
 
             if (map->cases[j][i].camp != NULL) {
                 SDL_Rect camp_rect = {
-                    px + hexw / 4,
-                    py + hexh / 4,
-                    hexw / 2,
-                    hexh / 2
+                    px + hexw / 10,
+                    py + hexh / 80,
+                    hexw*0.8,
+                    hexh*0.8
                 };
-                SDL_SetRenderDrawColor(renderer, 255, 105, 180, 180);
-                SDL_RenderFillRect(renderer, &camp_rect);
+                SDL_RenderCopy(renderer,app->camp[0],NULL,&camp_rect);
             }
 
             if (j == selectedy && i == selectedx) {

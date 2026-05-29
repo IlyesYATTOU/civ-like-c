@@ -11,6 +11,7 @@ typedef struct App {
     SDL_Texture* textures[8];
     SDL_Texture* house_textures[4];
     SDL_Texture* unit_textures[2];
+    SDL_Texture* camp[1];
     int running;
 } App;
 

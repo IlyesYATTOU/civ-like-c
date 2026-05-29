@@ -10,7 +10,6 @@ typedef struct {
     SDL_Texture* title;
     SDL_Rect b_newgame;
     SDL_Rect b_load;
-    SDL_Rect b_options;
     SDL_Rect b_quit;
     TTF_Font* font;
 } MenuDem;

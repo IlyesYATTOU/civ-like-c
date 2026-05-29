@@ -18,9 +18,8 @@ void MenuDem_init(MenuDem *MenuDem, App *app) {
     int by = (int)(200*scaley);
     int bspacing = bh+10;
     
-    MenuDem->b_newgame = (SDL_Rect) {bx,by,bw,bh};
-    MenuDem->b_load = (SDL_Rect) {bx,by+bspacing,bw,bh};
-    MenuDem->b_options = (SDL_Rect) {bx,by+2*bspacing,bw,bh};
+    MenuDem->b_newgame = (SDL_Rect) {bx,by+bspacing,bw,bh};
+    MenuDem->b_load = (SDL_Rect) {bx,by+2*bspacing,bw,bh};
     MenuDem->b_quit = (SDL_Rect) {bx,by+3*bspacing,bw,bh};
 }
 
@@ -40,8 +39,7 @@ void InitMenuPause(MenuPause *MenuPause, App *app) {
     
     MenuPause->b_resume = (SDL_Rect) {bx,by,bw,bh};
     MenuPause->b_save = (SDL_Rect) {bx,by+bspacing,bw,bh};
-    MenuPause->b_options = (SDL_Rect) {bx,by+2*bspacing,bw,bh};
-    MenuPause->b_quit = (SDL_Rect) {bx,by+3*bspacing,bw,bh};
+    MenuPause->b_quit = (SDL_Rect) {bx,by+2*bspacing,bw,bh};
 }
 
 void MenuDem_render(MenuDem *MenuDem, App *app) {
@@ -62,7 +60,6 @@ void MenuDem_render(MenuDem *MenuDem, App *app) {
     SDL_RenderCopy(app->renderer, MenuDem->background, NULL, &bg_rect);
     render_bouton(app->renderer, MenuDem->font, MenuDem->b_newgame, "New game");
     render_bouton(app->renderer, MenuDem->font, MenuDem->b_load, "Load");
-    render_bouton(app->renderer, MenuDem->font, MenuDem->b_options, "Options");
     render_bouton(app->renderer, MenuDem->font, MenuDem->b_quit, "Quit");
 
 

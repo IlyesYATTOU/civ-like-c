@@ -70,6 +70,7 @@ int create_window(char* title, App* app) {
     app->unit_textures[0] = IMG_LoadTexture(app->renderer, "static/units/Guerrier.png");
     app->unit_textures[1] = IMG_LoadTexture(app->renderer, "static/units/GuerrierBarbare.png");
 
+    app->camp[0] = IMG_LoadTexture(app->renderer, "static/cities/barbares/barbare_camp.png");
 
     app->running = 1;
     return 1;
