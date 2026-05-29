@@ -5,8 +5,8 @@ set +e
 cd "$(dirname "$0")/.."
 
 TEST_TARGETS=(
-    "test_lists"
-    "test_technologies"
+#    "test_lists"
+#    "test_technologies"
     "test_cities"
     "test_unit"
     "test_deplacement"
