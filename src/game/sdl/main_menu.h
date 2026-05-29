@@ -12,6 +12,7 @@ typedef struct {
     SDL_Rect b_load;
     SDL_Rect b_quit;
     TTF_Font* font;
+    TTF_Font* font_title;
 } MenuDem;
 
 typedef struct {

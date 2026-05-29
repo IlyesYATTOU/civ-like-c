@@ -16,7 +16,7 @@
 #include "../unit.h"
 #include "interface_map.h"
 
-void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
+void cleanup_game_state(Map* map, Game* game) {
     if (map != NULL && game != NULL) {
         for (List* l = game->units; l != NULL; ) {
             List* next = l->next;
@@ -33,11 +33,65 @@ void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
         }
     }
 
-    if (tech_root != NULL) {
-        free_from_root(tech_root);
+    if (NodeCount>0) {
+        free_from_root(nodes[0].tech);
+        NodeCount=0;
+        to_unlock=0;
     }
 
     free_map_contents(map);
+}
+
+void new_game(Game *game, Map *map, int h, int l, int seed, Citymenu *citymenu, App *app) {
+    for (List *list = game->units; list !=NULL;) {
+        List *next = list->next;
+        Unit *unit = *(Unit**)list->data;
+        free_unit(unit, map, game);
+        list =next;
+    }
+    for (List *list = game->villes; list !=NULL;) {
+        List *next = list->next;
+        Ville *ville = *(Ville**)list->data;
+        city_destroy(game, map, ville);
+        list =next;
+    }
+    free_map_contents(map);
+    if (NodeCount>0) {
+        free_from_root(nodes[0].tech);
+        NodeCount=0;
+        to_unlock=0;
+    }
+    game_init(game);
+    Tech *root = init_tech_tree();
+    game->current_tech=root;
+
+    map->hauteur=0;
+    map->largeur=0;
+    init_map_size(map,h,l);
+    generate_map(map,seed);
+
+    int x = l/2;
+    int y = h/2;
+
+    unit_create(COLON, x,y,map,game);
+    city_create(game,map,y,x);
+    map->cases[y][x].ville->population=0;
+    game->science_totale=500;
+    unit_create(GUERRIER,x,y+3,map,game);
+    map->cases[y+3][x].unit->ally=0;
+
+    if (x+10<map->largeur) {
+        unit_create(GUERRIER, x+10,y,map,game);
+    }
+    if (x+1<map->largeur) {
+        unit_create(GUERRIER, x+1,y,map,game);
+    }
+    if (x-1>=0) {
+        unit_create(COLON, x-1,y,map,game);
+    }
+    initialise_barbares(map,5,game);
+    Citymenu_Init(citymenu,app);
+
 }
 
 int main(int argc, char* argv[])
@@ -86,33 +140,10 @@ int main(int argc, char* argv[])
         exit(-1);
     }
 
+    Citymenu citymenu = {0};
+    Citymenu_Init(&citymenu, &app);
 
-
-
-    int x = largeur / 2;
-    int y = hauteur / 2;
-
-    unit_create(COLON, x, y, &map, &game);
-
-    city_create(&game, &map, y, x);
-    map.cases[y][x].ville->population = 0;
-    game.science_totale = 500;
-
-    unit_create(GUERRIER, x, y+3, &map, &game);
-
-    map.cases[y+3][x].unit->ally = 0; // Unité ennemie
-
-    if (x + 10 < map.largeur) {
-        unit_create(GUERRIER, x + 10, y, &map, &game);
-    }
-    if (x + 1 < map.largeur) {
-        unit_create(GUERRIER, x + 1, y, &map, &game);
-    }
-    if (x - 1 >= 0) {
-        unit_create(COLON, x - 1, y, &map, &game);
-    }
-
-    initialise_barbares(&map, 5, &game);
+    new_game(&game,&map,hauteur,largeur,seed,&citymenu,&app);
 
     Camera cam;
     camera_init(&cam, 0, 0, 1.0f);
@@ -121,10 +152,8 @@ int main(int argc, char* argv[])
     int selectedx = -1;
     int selectedy = -1;
 
-    Citymenu citymenu = {0};
-    Citymenu_Init(&citymenu, &app);
     
-    int running = 1;
+    
     MenuDem menuDem;
     MenuPause mp;
     MenuDem_init(&menuDem, &app);
@@ -135,7 +164,7 @@ int main(int argc, char* argv[])
     Etat etat_ancien = ETAT_MENU;
     Mix_PlayMusic(music_menu,-1);
 
-    while (running && app.running) {
+    while (app.running) {
     
         SDL_GetWindowSize(app.window, &w, &h);
         int taille_case = (int)(((float)w / (float)map.largeur) * cam.zoom);
@@ -157,12 +186,9 @@ int main(int argc, char* argv[])
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) {
-                running = 0;
+                app.running = 0;
             }
-
-        
-            
-            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menuDem, &etat, &interface, &mp);
+            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menuDem, &etat, &interface, &mp,seed);
             // Ne pas traiter le même clic qui vient d'ouvrir le menu
         }
         SDL_SetRenderDrawColor(app.renderer,0,0,0,255);
@@ -180,15 +206,15 @@ int main(int argc, char* argv[])
         }
 
         SDL_RenderPresent(app.renderer);
-        render_map(&app, &map, &cam, selectedx, selectedy);
-        Citymenu_Render(&app, &map, &cam, &citymenu, &game);
         
     }
 
-    cleanup_game_state(&map, &game,techroot);
+    cleanup_game_state(&map, &game);
     Citymenu_Destroy(&citymenu);
     Mix_FreeMusic(music_jeu);
     Mix_CloseAudio();
+    TTF_CloseFont(menuDem.font_title);
+    TTF_CloseFont(menuDem.font);
     destroy_sdl(&app);
     free_map_contents(&map);
     return 0;

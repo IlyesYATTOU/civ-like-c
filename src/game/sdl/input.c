@@ -18,7 +18,7 @@
 
 void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
     int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy,
-    Map* map, Citymenu* citymenu, Game* game, MenuDem *menu, Etat *etat, Interface *interface, MenuPause *mp) {
+    Map* map, Citymenu* citymenu, Game* game, MenuDem *menu, Etat *etat, Interface *interface, MenuPause *mp, int seed) {
     (void)input; 
     (void)game;
     if (event->type == SDL_QUIT) {
@@ -109,7 +109,9 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
                 app->running =0;
             }
             if (pointbutton(x,y,menu->b_newgame)==1) {
+                new_game(game, map, hauteur,largeur, seed,citymenu,app);
                 *etat = ETAT_JEU;
+                return;
             }
             if (pointbutton(x,y,menu->b_load)==1) {
                 if (load_game(game,map, "savegame.sav")) {

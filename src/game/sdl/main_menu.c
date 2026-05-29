@@ -8,7 +8,8 @@ void MenuDem_init(MenuDem *MenuDem, App *app) {
     MenuDem->font = TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf", 32);
     int w,h;
     SDL_GetWindowSize(app->window, &w,&h);
-
+    int fontsizet =h/8;
+    MenuDem->font_title= TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf",fontsizet);
     float scalex = w/800;
     float scaley = h/600;
 
@@ -79,10 +80,8 @@ void MenuDem_render(MenuDem *MenuDem, App *app) {
     }
 
 
-    int fontsizet = h/8;
     SDL_Color blanc = {255,255,255,255};
-    TTF_Font *title = TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf", fontsizet);
-    SDL_Surface *surface = TTF_RenderText_Solid(title, "Civilization", blanc);
+    SDL_Surface *surface = TTF_RenderText_Solid(MenuDem->font_title, "Civilization", blanc);
     SDL_Texture *texture = SDL_CreateTextureFromSurface(app->renderer, surface);
     SDL_FreeSurface(surface);
     int titlew, titleh;
@@ -92,7 +91,6 @@ void MenuDem_render(MenuDem *MenuDem, App *app) {
     SDL_Rect dest = {MenuDem->b_newgame.x-90, MenuDem->b_newgame.y-titleh-20,titlew,titleh};
     SDL_RenderCopy(app->renderer, texture, NULL, &dest);
     SDL_DestroyTexture(texture);
-    TTF_CloseFont(title);
 }
 
 void RenderMenuPause(MenuPause *mp, App *app) {
