@@ -9,6 +9,7 @@ int UnitCreationMenuSelection = 0; //permet de faire un choix parmis les unités
 int CreateUnitConfirmSelection = 0;
 int BuildingMenuSelection = 0;
 int BuildingConfirmSelection = 0;
+int LoosingorWiningScreen = 0; // 0 pour rien, 1 pour écran de victoire, 2 pour écran de défaite
 
 
 int selectedUnitX = -1;
