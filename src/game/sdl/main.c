@@ -53,20 +53,8 @@ void new_game(Game *game, Map *map, int h, int l, int seed, Citymenu *citymenu, 
 
     unit_create(COLON, x,y,map,game);
     city_create(game,map,y,x);
-    map->cases[y][x].ville->population=0;
-    game->science_totale=500;
-    unit_create(GUERRIER,x,y+3,map,game);
-    map->cases[y+3][x].unit->ally=0;
+    unit_create(GUERRIER, x,y,map,game);
 
-    if (x+10<map->largeur) {
-        unit_create(GUERRIER, x+10,y,map,game);
-    }
-    if (x+1<map->largeur) {
-        unit_create(GUERRIER, x+1,y,map,game);
-    }
-    if (x-1>=0) {
-        unit_create(COLON, x-1,y,map,game);
-    }
     initialise_barbares(map,5,game);
     Citymenu_Init(citymenu,app);
 
