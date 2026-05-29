@@ -163,4 +163,12 @@ void update_or(Game *game);
 void update_population(Game *game);
 void update_science(Game *game);
 
+/** @brief Calcule le score du joueur
+ * @param game le jeu
+ * @return le score du joueur
+ */
+int score(Game* game);
+
+extern int max_turn;
+
 #endif

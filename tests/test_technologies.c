@@ -147,6 +147,20 @@ describe(Tech){
         free_tech(tech1);
         free_tech(tech2);
     }
+    it("handles NULL pointers in unlock_tech") {
+        unlock_tech(NULL, game); // Should not crash
+    }
+    it("grants victory when all technologies are unlocked") {
+        Tech* root = create_root();
+        Tech* tech1 = create_tech(15,"Tech1","Description de Tech1",NULL);
+        connect_to_root(tech1,root);
+        asserteq_int(to_unlock, 1, "There should be one technology left to unlock");
+        game->science_totale = 20;
+        unlock_tech(tech1, game);
+        assert(game->status == 1, "The game should be won when all technologies are unlocked");
+        free_tech(root);
+        free_tech(tech1);
+    }
 
 }
 

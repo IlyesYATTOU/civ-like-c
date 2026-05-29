@@ -11,6 +11,25 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+static void free_loaded_state(Game* game, Map* map) {
+    if (game == NULL || map == NULL) return;
+    while (game->units != NULL) {
+        Unit* u = *(Unit**)game->units->data;
+        free_unit(u, map, game);
+    }
+    int mh = map_effective_height(map);
+    int mw = map_effective_width(map);
+    for (int y = 0; y < mh; y++) {
+        for (int x = 0; x < mw; x++) {
+            if (map->cases[y][x].camp != NULL) {
+                destroy_camp(x, y, map, game);
+            }
+        }
+    }
+    destroy_map(map);
+    destroy_list(game->villes);
+}
+
 describe(Sauvegarde) {
     Game* game;
     Map* map;
@@ -27,9 +46,17 @@ describe(Sauvegarde) {
             Unit* unit = *(Unit**)game->units->data;
             free_unit(unit, map, game);
         }
+        for (int y = 0; y < map_effective_height(map); y++) {
+            for (int x = 0; x < map_effective_width(map); x++) {
+                if (map->cases[y][x].camp != NULL) {
+                    destroy_camp(x, y, map, game);
+                }
+            }
+        }
         destroy_map(map);
         destroy_list(game->villes);
         free(game);
+        free(map);
     }
 
     it("saves and loads the game state correctly") {
@@ -71,6 +98,8 @@ describe(Sauvegarde) {
         // Vérification de l'unité chargée
         Unit* loaded_unit = loaded_map.cases[5][6].unit;
         assert(loaded_unit != NULL && loaded_unit->type == GUERRIER && loaded_unit->x == 6 && loaded_unit->y == 5, "Loaded unit should match the original unit");
+        (void)loaded_unit;
+        free_loaded_state(&loaded_game, &loaded_map);
     }
     it("handles city size changes correctly when loading") {
         // Set up some game state with a city that has grown
@@ -83,8 +112,8 @@ describe(Sauvegarde) {
         int save_result = save_game(game, map, "test_save.csv");
         assert(save_result == 1, "Game should be saved successfully");
         // Create new empty game state to load into
-        Game* loaded_game = malloc(sizeof(Game));
-        Map* loaded_map = malloc(sizeof(Map));
+        Game* loaded_game = calloc(1, sizeof(Game));
+        Map* loaded_map = calloc(1, sizeof(Map));
 
         generate_map(loaded_map, 67); // Generate a new map to load onto
         // Load the game state
@@ -100,6 +129,9 @@ describe(Sauvegarde) {
         Ville* city_tile2 = city_get_by_position(loaded_map, 6, 5);
         assert(city_tile1 == loaded_city, "Tile at (5, 6) should belong to the loaded city");
         assert(city_tile2 == loaded_city, "Tile at (6, 5) should belong to the loaded city");
+        free_loaded_state(loaded_game, loaded_map);
+        free(loaded_game);
+        free(loaded_map);
     }
     it("restores barbarian camps correctly when loading") {
         // Create some barbarian camps on the map
@@ -111,8 +143,8 @@ describe(Sauvegarde) {
         int save_result = save_game(game, map, "test_save.csv");
         assert(save_result == 1, "Game should be saved successfully");
         // Create new empty game state to load into
-        Game* loaded_game = malloc(sizeof(Game));
-        Map* loaded_map = malloc(sizeof(Map));
+        Game* loaded_game = calloc(1, sizeof(Game));
+        Map* loaded_map = calloc(1, sizeof(Map));
         generate_map(loaded_map, 67); // Generate a new map to load onto
         // Load the game state
         int load_result = load_game(loaded_game, loaded_map, "test_save.csv");
@@ -120,6 +152,9 @@ describe(Sauvegarde) {
         // Verify that the barbarian camps are restored at the correct locations
         assert(loaded_map->cases[4][3].camp != NULL, "Barbarian camp should be restored at (3, 4)");
         assert(loaded_map->cases[7][6].camp != NULL, "Barbarian camp should be restored at (6, 7)");
+        free_loaded_state(loaded_game, loaded_map);
+        free(loaded_game);
+        free(loaded_map);
     }
     it("recreates city buildings successfully when loading") {
         // Create a city and add some buildings to it
@@ -140,8 +175,8 @@ describe(Sauvegarde) {
         int save_result = save_game(game, map, "test_save.csv");
         assert(save_result == 1, "Game should be saved successfully");
         // Create new empty game state to load into
-        Game* loaded_game = malloc(sizeof(Game));
-        Map* loaded_map = malloc(sizeof(Map));
+        Game* loaded_game = calloc(1, sizeof(Game));
+        Map* loaded_map = calloc(1, sizeof(Map));
         generate_map(loaded_map, 67); // Generate a new map to load onto
         // Load the game state
         int load_result = load_game(loaded_game, loaded_map, "test_save.csv");
@@ -152,6 +187,36 @@ describe(Sauvegarde) {
         assert(loaded_city->batiments->atelier == true, "Loaded city should have an atelier");
         assert(batiment_to_int(loaded_city->batiments) == 63, "Loaded city should have all buildings (bitmask 63)");
         assert(entretien_cities(loaded_game) == 8, "Loaded city should have the same total maintenance cost as the original city");
+        free_loaded_state(loaded_game, loaded_map);
+        free(loaded_game);
+        free(loaded_map);
+    }
+    it("recreates city projects successfully when loading") {
+        // Create a city and start a project
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->population = 20;
+        city_update_size(city, map, game);
+        city_add_project(city, Projet_Caserne);
+        assert(city->projet != NULL && city->projet->type == Projet_Caserne, "City should have an active Caserne project before saving");
+        // Save the game state
+        int save_result = save_game(game, map, "test_save.csv");
+        assert(save_result == 1, "Game should be saved successfully");
+        // Create new empty game state to load into
+        Game* loaded_game = calloc(1, sizeof(Game));
+        Map* loaded_map = calloc(1, sizeof(Map));
+        generate_map(loaded_map, 67); // Generate a new map to load onto
+        // Load the game state
+        int load_result = load_game(loaded_game, loaded_map, "test_save.csv");
+        assert(load_result == 1, "Game should be loaded successfully");
+        // Verify that the city's project is restored correctly
+        Ville* loaded_city = city_get_by_position(loaded_map, 5, 5);
+        assert(loaded_city != NULL, "Loaded city should exist at (5, 5)");
+        assert(loaded_city->projet != NULL && loaded_city->projet->type == Projet_Caserne, "Loaded city should have an active Caserne project");
+        free_loaded_state(loaded_game, loaded_map);
+        free(loaded_game);
+        free(loaded_map);
     }
 }
 

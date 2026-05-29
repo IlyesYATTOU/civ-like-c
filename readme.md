@@ -44,6 +44,7 @@ Ces test sont également disponible via une pipeline sur le dépôt Gitlab du pr
 
 ## Limitations techniques connues
 
+- Lancer le jeu en version cli demande d'avoir le terminal en plein écran, bien qu'on puisse le réduire à volonté une fois en jeu
 - Si une case est "disputée" entre deux villes, le jeu donne priorité à la ville la plus proche de la case, puis la plus récente. Cependant, quand les villes sont rechargées depuis une sauvegarde, cette logique peut ne pas être respectée.
 - Si le fichier de sauvegarde est corrompu, le jeu peut planter.
 - La version SDL demande beaucoups de ressources.

@@ -15,6 +15,7 @@
 #include "game/cities.h"
 #include "game/unit.h"
 #include "game/sauvegarde.h"
+#include "game/barbares.h"
 
 
 static void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
@@ -149,6 +150,10 @@ static void setup_initial_state(Map* map, Game* game, int* out_x, int* out_y) {
         unit_create(COLON, spawn_x, spawn_y, map, game);
         city_create(game, map, spawn_y, spawn_x);
         unit_create(GUERRIER, spawn_x, spawn_y, map, game);
+        create_random_camp(map, game);
+        for (int i = 0; i < 3; i++) {
+            create_random_camp(map, game);
+        }
         if (out_x != NULL) {
             *out_x = spawn_x;
         }
