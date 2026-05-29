@@ -613,8 +613,8 @@ void city_update_size(Ville* city, Map* map, Game* game) {
     int ancienne_taille = city->size;
     
     // Déterminer la nouvelle taille théorique
-    if (city->population < 10) city->size = 1;
-    else if (city->population <= 25) city->size = 2;
+    if (city->population < 7) city->size = 1;
+    else if (city->population <= 19) city->size = 2;
     else city->size = 3;
 
     // Si la ville a rétréci (ex: perte de population suite à une famine)
