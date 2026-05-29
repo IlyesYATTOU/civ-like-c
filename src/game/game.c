@@ -26,6 +26,7 @@ void game_end(Game* game) {
 }
 
 void update_or(Game *game) {
+    if(game == NULL ) return;
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* ville = *(Ville**)l->data;
         game->or_total += ville->or_tour;
@@ -33,6 +34,7 @@ void update_or(Game *game) {
 }
 
 void update_science(Game *game) {
+    if(game == NULL || game->villes == NULL || game->current_tech == NULL) return;
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* ville = *(Ville**)l->data;
         game->science_totale += ville->science_tour*(1+0.1*is_unlocked(ecriture)); // La technologie d'écriture augmente la science produite de 10%
@@ -44,6 +46,7 @@ void destroy_ville(Ville *ville) {
 }
 
 void update_population(Game *game) {
+    if(game == NULL ) return;
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* ville = *(Ville**)l->data;
         ville->food_total += ville->food_tour;
@@ -91,12 +94,12 @@ void game_next_turn(Game* game, Map* map) {
     if (game->status == 0) {
         game->tour++;
     // c'est ici qu'on changera le status si victoire ou defaite
-    update_or(game);
+    update_gold(game, map);
     update_science(game);
     city_update_all_productions(game, map);
+    city_update_all_populations(game, map);
     city_update_all_defenses(game);
     city_update_all_healths(game);
-    city_update_all_populations(game, map);
     city_update_all_sizes(game, map);
     unlock_current_tech(game);
     // Restaure les points de mouvement pour toutes les unités

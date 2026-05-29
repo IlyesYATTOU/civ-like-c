@@ -1,5 +1,6 @@
 #include "deplacement.h"
 #include "barbares.h"
+#include "technologies.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "client/render.h"

@@ -27,7 +27,7 @@ describe(Tech){
     it("creates a technology with the expected parameters") {
         char* name = "Tech1";
         char* description = "Description de Tech1";
-        void (*f)(void) = NULL;
+        void (*f)(struct Game*) = NULL;
         int cost = 15;
         Tech* tech = create_tech(cost, name, description, f);
         asserteq_int(tech->cost, cost, "The cost should be set correctly");

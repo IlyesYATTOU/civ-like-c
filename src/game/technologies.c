@@ -54,7 +54,7 @@ Tech* create_root(void){
 }
 
 
-Tech* create_tech(int cost, char* name, char* des, void (*f)(void)){
+Tech* create_tech(int cost, char* name, char* des, void (*f)(Game *)){
     Tech* tech = malloc(sizeof(Tech));
     if(tech == NULL){
         return NULL;
@@ -103,7 +103,7 @@ void unlock_tech(Tech* tech, Game* game){
         game->science_totale = 0;
         tech->status = 0;
         if (tech->f != NULL) {
-            tech->f();
+            tech->f(game); // Exécute l'effet de la technologie débloquée
         }
         for(List* l = tech->sons; l != NULL; l = l->next){
             Tech* son = *(Tech**)l->data;
@@ -165,12 +165,25 @@ void free_from_root(Tech* root){
 
 }
 
+void unlock_equitation(Game* game){
+    for (List* l = game->units; l != NULL; l = l->next) {
+        Unit* unit = *(Unit**)l->data;
+        if (unit != NULL && unit->ally == 1 && (unit->type == COLON || unit->type == GUERRIER)) {
+            unit->pm += 1;
+            unit->pm_max += 1;
+        }
+    }
+    return;
+}
+
+
 int tech_victory(void){
     return to_unlock == 0;
 }
 
 
-void default_tech_effect(void){ //effet par défaut d'une technologie, qui ne fait rien
+void default_tech_effect(Game* game){ //effet par défaut d'une technologie, qui ne fait rien
+    (void)game; //pour éviter un warning de variable non utilisée
     return;
 }
 
@@ -198,7 +211,7 @@ Tech* init_tech_tree(void) {
     InitTech(artisanat);
     ecriture = create_tech(80, "Ecriture", "Debloque Bibliotheque, +10% Science", default_tech_effect);
     InitTech(ecriture);
-    equitation = create_tech(100, "Equitation", "+1 PM a toutes les unites terrestres", default_tech_effect);
+    equitation = create_tech(100, "Equitation", "+1 PM a toutes les unites terrestres", unlock_equitation);
     InitTech(equitation);
 
     irrigation = create_tech(90, "Irrigation", "+20% Nourriture supplementaire", default_tech_effect);
@@ -261,6 +274,35 @@ TechNode* FindNode(Tech* t) {
     return NULL;
 }
 
+
+int save_tech_progress(void){
+    int progress = 0;
+    for (int i = 0; i < NodeCount; i++) {
+        if(nodes[i].tech->status == 0){ //si la technologie est débloquée
+            progress |= (1 << i); //on met le i-ème bit de progress à 1
+        }
+    }
+    return progress;
+}
+
+int load_tech_progress(Game* game, int progress) {
+    for (int i = 0; i < NodeCount; i++) {
+        if (progress & (1 << i)) { // Si le i-ème bit de progress est à 1, la technologie est débloquée
+            game->science_totale = 200; // Donne suffisamment de science pour débloquer la technologie
+            unlock_tech(nodes[i].tech, game);
+        }
+    }
+    return 1; // Succès du chargement de la progression des technologies
+}
+
+int get_node_index(Tech* tech) {
+    for (int i = 0; i < NodeCount; i++) {
+        if (nodes[i].tech == tech) {
+            return i;
+        }
+    }
+    return -1; // Retourne -1 si la technologie n'est pas trouvée
+}
 
 
 

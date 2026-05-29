@@ -3,6 +3,8 @@
 #include "../src/game/game.h"
 #include "../src/game/deplacement.h"
 #include "../src/game/unit.h"
+#include "../src/game/sauvegarde.h"
+#include "../src/game/technologies.h"
 #include <signal.h>
 #include <snow.h>
 
@@ -17,20 +19,40 @@ describe(Ville){
         game = calloc(1, sizeof(Game));
         map = calloc(1, sizeof(Map));
         game_init(game);
-        generate_map(map, 67);
+        init_map_size(map, 60, 60);
+        generate_map(map, 67); // La seed 67 a été choisi pour l'ensemble des tests car on sait qu'elle n'a pas de case d'eau en (5,5), ce qui bloquerai la création de ville
+        init_tech_tree();
     }
 
     after_each() {
+        /* Free units tracked by the game */
         while (game->units != NULL) {
             Unit* unit = *(Unit**)game->units->data;
             free_unit(unit, map, game);
         }
+        /* Free any unit pointers directly attached to map cases (not tracked in game->units) */
+        for (int y = 0; y < map->hauteur; y++) {
+            for (int x = 0; x < map->largeur; x++) {
+                if (map->cases[y][x].unit != NULL) {
+                    free_unit(map->cases[y][x].unit, map, game);
+                }
+            }
+        }
+        /* (No-op) */
+        /* Destroy all cities via the official API to ensure projects and buildings
+         * are properly freed and the city is removed from the game's list. */
+        while (game->villes != NULL) {
+            Ville* city = *(Ville**)game->villes->data;
+            city_destroy(game, map, city);
+        }
         destroy_map(map);
         destroy_list(game->villes);
         free(game);
+        free(map);
     }
 
     it("creates a city at the specified location") {
+        assert(game->units == NULL, "Game should have no units at the start of the test");
         unit_create(COLON, 5, 5, map, game);
         assert(map->cases[5][5].unit != NULL, "There should be a unit at (5, 5)");
         int result = city_create(game, map, 5, 5);
@@ -40,6 +62,8 @@ describe(Ville){
         assert(city->x == 5 && city->y == 5, "City should be at the correct position");
         assert(map->cases[5][5].ville == city, "Map case should reference the created city");
         assert(map->cases[5][5].unit == NULL, "Unit should be removed from the map case after city creation");
+        assert(game->villes != NULL, "Game should reference the created city in its list of cities");
+        assert(game->units == NULL, "Game should have no units after city creation");
     }
 
     it("does not create a city if there is no colon") {
@@ -57,16 +81,15 @@ describe(Ville){
     }
 
     it("destroys a city if its population drops to 0") {
-        // Place a colon at (5, 5) and create a city
         unit_create(COLON, 5, 5, map, game);
         int result = city_create(game, map, 5, 5);
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 5, 5);
         assert(city != NULL, "City should be retrievable by position");
-        city->population = 1; // Set population to 1
-        city->food_total = 0; // Set food to 0 to trigger destruction
+        city->population = 1;
+        city->food_total = 0;
         city->food_tour = 0;
-        city_update_population(game, map, city); // Update population which should trigger destruction
+        city_update_population(game, map, city); // Met à jour la population, ce qui devrait la faire tomber à 0 et détruire la ville
         asserteq_ptr(city_get_by_position(map, 5, 5), NULL, "City should no longer be retrievable at this position");
     }
     it("updates city size based on population") {
@@ -139,18 +162,16 @@ describe(Ville){
         assert(result2 == 0, "City should not be created if there is already a city at the location");
     }
     it("handles out of bounds correctly when updating city size") {
-        // Place a colon at (0, 0) and create a city
         unit_create(COLON, 0, 0, map, game);
         int result = city_create(game, map, 0, 0);
         assert(result == 1, "City should be created successfully");
         Ville* city = city_get_by_position(map, 0, 0);
         assert(city != NULL, "City should be retrievable by position");
-        city->population = 15; // Set population to 15
-        city_update_size(city, map, game); // Update size which should set size to 2 without crashing
+        city->population = 15;
+        city_update_size(city, map, game);
         assert(city->size == 2, "City size should be updated to 2 for population of 15 even at the edge of the map");
     }
     it("does not create a city within 4 tiles of another city") {
-        // Place a colon at (5, 5) and create a city
         unit_create(COLON, 5, 5, map, game);
         int result = city_create(game, map, 5, 5);
         assert(result == 1, "City should be created successfully");
@@ -232,6 +253,8 @@ describe(Ville){
     it("handles projects and buildings correctly") {
         unit_create(COLON, 5, 5, map, game);
         city_create(game, map, 5, 5);
+        init_tech_tree();
+        ecriture->status = 0;
         Ville* city = city_get_by_position(map, 5, 5);
         city_add_project(city, Projet_Biblioteque); 
         city->production = 100;
@@ -258,6 +281,139 @@ describe(Ville){
         assert(city->batiments->caserne == false, "Caserne building should not be completed if production is insufficient");
         asserteq_int(city->production, 50, "City production should not be reduced if the project is not completed");
         asserteq_int(entretien_cities(game), 0, "City entretien should be 0 if no projects are completed");
+    }
+    it("Grants victory after enough cities have been protected for 5 turns"){
+        int n;
+        for(int i = 0; i < 10; i++){
+            n = recreate_city(game, map, 5 + 5*i, 5, 15, 100, 10, i, 100, 0, 0);
+            assert(n == 1, "City should be created successfully");
+        }
+        asserteq_int(number_of_cities(game), 10, "There should be 10 cities in the game");
+        for(int turn = 0; turn < 5; turn++){
+            if (turn == 4) {
+                asserteq_int(city_victory(game), 1, "Player should achieve victory after maintaining 10 cities for 5 turns");
+            } else {
+                asserteq_int(city_victory(game), 0, "Player should not achieve victory before maintaining 10 cities for 5 turns");
+            }
+        }
+    }
+    it("handles random unit deletion and worker strike when gold falls to 0") {
+        asserteq_ptr(game->units, NULL, "No units");
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        unit_create(COLON, 6, 5, map, game);
+        unit_create(COLON, 7, 5, map, game);
+        assert(game->units != NULL, "There should be one unit to sacrifice");
+        Unit* unit = map->cases[5][6].unit;
+        assert(unit != NULL, "The unit should be placed on the map before gold update");
+        Ville* city = city_get_by_position(map, 5, 5);
+        game->or_total = 1;
+        city->entretien = 2; 
+        city->production = 50;
+        city->production_tour = 0;
+        update_gold(game, map); 
+        asserteq_int(list_size(game->units), 1, "One unit left");
+        asserteq_int(city->production, 50, "City production shouldn't have been halved yet");
+        asserteq_int(game->or_total, 0, "Total gold should be reduced to 0");
+        update_gold(game, map);
+        asserteq_int(list_size(game->units), 0, "No units left");
+        asserteq_int(city->production, 50, "City production shouldn't have been halved yet");
+        asserteq_int(game->or_total, 0, "Total gold should be reduced to 0");
+        update_gold(game, map);
+        asserteq_int(city->production, 25, "City production should be halved during a worker strike");
+    }
+    it("handles game loss condition when gold is 0 and there are no units to sacrifice for 5 turns") {
+        game->or_total = 0;
+        tour_sans_prod = 0;
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->entretien = 2; 
+        city->production = 0;
+        city->production_tour = 0;
+        game->status = 0; 
+        for(int turn = 0; turn < 5; turn++){
+            update_gold(game, map);
+            if (turn == 4) {
+                asserteq_int(tour_sans_prod, 5, "Player should have maintained 0 gold with no units for 5 turns");
+                asserteq_int(game->status, 2, "Player should lose the game after maintaining 0 gold with no units for 5 turns");
+            } else {
+                asserteq_int(game->status, 0, "Player should not lose the game before maintaining 0 gold with no units for 5 turns");
+            }
+        }
+    }
+    it("only allows the player to build a muraille if \"maconnerie\" is unlocked"){
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->production = 500;
+        city_add_project(city, Projet_Muraille);
+        assert(city->batiments->muraille == false, "Player should not be able to build a muraille if maconnerie is not unlocked");
+        asserteq_int(city->batiments->muraille, false, "Muraille should not be built if maconnerie is not unlocked");
+        maconnerie->status = 0; // Unlock maconnerie technology
+        city_add_project(city, Projet_Muraille); // Try to build a muraille again
+        city_complete_project(game, map, city); // Complete the project to build the muraille
+        assert(city->batiments->muraille == true, "Player should be able to build a muraille if maconnerie is unlocked");
+    }
+    it("science produced by the cities is disregarded when there is no current_tech") {
+        game->science_totale = 0; // Reset science total to 0 for the test
+        game->current_tech = NULL; // Ensure there is no current technology
+        init_tech_tree();
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->science_tour = 10; // Set science production to 10
+        update_science(game); // Update science which should check for current tech
+        asserteq_int(game->science_totale, 0, "Game science total should not increase when there is no current technology");
+        game->current_tech = agriculture; // Set a current technology to ensure science is produced again
+        update_science(game);
+        asserteq_int(game->science_totale, 10, "Game science total should increase by the city's science production when there is a current technology");
+    }
+    it("increases city science production by 10% if ecriture is unlocked") {
+        game->science_totale = 0; // Reset science total to 0 for the test
+        init_tech_tree();
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->science_tour = 10; // Set science production to 10
+        unlock_tech(agriculture,game); // Unlock agriculture to ensure science is produced
+        update_science(game); // Update science which should check for ecriture
+        asserteq_int(game->science_totale, 10, "Game science total should increase by the city's base science production when ecriture is not unlocked");
+        ecriture->status = 0; // Unlock ecriture technology
+        update_science(game);
+        asserteq_int(game->science_totale, 21, "Game science total should increase by the city's science production plus a 10% bonus from ecriture");
+    }
+    it("increases city gold production by 10% if commerce is unlocked") {
+        game->or_total = 0; // Reset gold total to 0 for the test
+        init_tech_tree();
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city->or_tour = 10; // Set gold production to 10
+        update_gold(game, map); // Update gold which should check for commerce
+        asserteq_int(game->or_total, 10, "Game gold total should increase by the city's base gold production when commerce is not unlocked");
+        commerce->status = 0; // Unlock commerce technology
+        asserteq_int(is_unlocked(commerce), 1, "Commerce technology should be unlocked");
+        asserteq_int(entretien_cities(game), 0, "City entretien should be 0 for this test");
+        asserteq_int(entretient_units(game), 0, "Unit entretien should be 0 for this test");
+        update_gold(game,map);
+        asserteq_int(game->or_total, 21, "Game gold total should increase by the city's gold production plus a 10% bonus from commerce");
+    }
+    it("only increases city production if there is a project in progress") {
+        game->or_total = 0; // Reset gold total to 0 for the test
+        init_tech_tree();
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        city_add_project(city, Projet_Caserne); // Add a project that requires artisanat
+        city->production_tour = 10; // Set production to 10
+        city_update_all_productions(game, map);
+        asserteq_int(city->production, 10, "City production should increase");
+        free(city->projet);
+        city->projet = NULL; // Remove the project to simulate no project in progress
+        city_update_all_productions(game, map);
+        asserteq_int(city->production, 10, "City production should not increase if there is no project in progress");
+        
     }
 }
 

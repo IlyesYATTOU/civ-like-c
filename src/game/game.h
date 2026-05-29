@@ -103,7 +103,19 @@ typedef struct Ville{
     Projet* projet;
 } Ville;
 
-
+/** @brief Représente une unité dans le jeu
+ * @param type le type de l'unité
+ * @param x l'abscisse x de l'unité sur la carte
+ * @param y l'ordonnée y de l'unité sur la carte
+ * @param id un identifiant unique pour chaque unité
+ * @param name le nom de l'unité, utilisé pour l'affichage
+ * @param hp les points de vie de l'unité
+ * @param attack les points d'attaque de l'unité, utilisés pour calculer les dégâts infligés lors d'une attaque
+ * @param defense les points de défense de l'unité, utilisés pour calculer les dégâtssubis lors d'une attaque
+ * @param ally un entier indiquant si l'unité est alliée (1) ou ennemie (0), utilisé pour déterminer les interactions avec les autres unités et les villes
+ * @param pm les points de mouvement actuels de l'unité, utilisés pour déterminer combien de cases l'unité peut encore se déplacer pendant le tour en cours
+ * @param pm_max les points de mouvement maximum de l'unité, utilisés pour réinitial
+*/
 typedef struct Unit{
     UnitType type;
     int x; // Position x de l'unité sur la carte
@@ -113,7 +125,7 @@ typedef struct Unit{
     int hp;
     int attack;
     int defense;
-    int ally; // 0 ou 1
+    int ally; 
     int pm;
     int pm_max;
 } Unit;
