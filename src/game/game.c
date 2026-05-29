@@ -14,7 +14,7 @@ void game_init(Game* game) {
     game->nb_ville = 0;
     game->nb_units = 0;
     game->science_totale = 0;
-    game->or_total = 0;
+    game->or_total = 10;
     game->units = NULL;
     game->villes = NULL;
     game->nb_unit = 0;
@@ -93,7 +93,7 @@ void game_next_turn(Game* game, Map* map) {
         game->tour++;
     // c'est ici qu'on changera le status si victoire ou defaite
         
-    action_barbares(map, game);
+    tour_barbares(map, 2, game);
     update_or(game);
     update_science(game);
     city_update_all_productions(game, map);

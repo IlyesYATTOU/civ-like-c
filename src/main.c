@@ -147,6 +147,8 @@ static void setup_initial_state(Map* map, Game* game, int* out_x, int* out_y) {
 
     if (find_spawn_tile(map, &spawn_x, &spawn_y)) {
         unit_create(COLON, spawn_x, spawn_y, map, game);
+        city_create(game, map, spawn_y, spawn_x);
+        unit_create(GUERRIER, spawn_x, spawn_y, map, game);
         if (out_x != NULL) {
             *out_x = spawn_x;
         }
@@ -154,6 +156,7 @@ static void setup_initial_state(Map* map, Game* game, int* out_x, int* out_y) {
             *out_y = spawn_y;
         }
     }
+    initialise_barbares(map, 3, game);
 }
 
 
@@ -187,7 +190,6 @@ int main(int argc, char* argv[]) {
     }
     srand((unsigned)seed);
     generate_map(&map, seed);
-    initialise_barbares(&map, 5, &game);
 
     int x = 0;
     int y = 0;
