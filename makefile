@@ -80,48 +80,68 @@ sdl: $(NAME)
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# -------------------- TESTS --------------------
+test: req test_lists test_technologies test_cities test_unit test_deplacement test_map test_barbares
 
-TEST_CFLAGS = $(CFLAGS) $(ASAN_FLAGS)
+list.o: src/ressources/list.c
+	$(CC) $(CFLAGS) -c src/ressources/list.c -o list.o
 
-test: test_lists test_technologies test_cities test_unit test_deplacement test_map test_barbares test_sauvegarde
+test_lists.o: tests/test_lists.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_lists.c -o test_lists.o
 
-# ---- list ----
-test_lists: tests/test_lists.c src/ressources/list.c
-	$(CC) $(TEST_CFLAGS) $^ $(LDFLAGS) -o $@
-	./$@
+test_lists: test_lists.o list.o
+	$(CC) $(TEST_CFLAGS) test_lists.o list.o $(LDFLAGS) -o test_lists
+	./test_lists
 
-# ---- technologies ----
-test_technologies: tests/test_technologies.c src/ressources/list.c src/game/technologies.c
-	$(CC) $(TEST_CFLAGS) $^ $(LDFLAGS) -o $@
-	./$@
+test_technologies.o: tests/test_technologies.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_technologies.c -o test_technologies.o
 
-# ---- map ----
-test_map: tests/test_map.c src/game/map.c
-	$(CC) $(TEST_CFLAGS) $^ $(LDFLAGS) -o $@
-	./$@
+test_technologies: test_technologies.o list.o technologies.o
+	$(CC) $(TEST_CFLAGS) test_technologies.o list.o technologies.o $(LDFLAGS) -o test_technologies
+	./test_technologies
 
-# ---- cities (simple version) ----
-test_cities:
-	@echo "Test cities à simplifier si besoin"
+test_cities.o: tests/test_cities.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_cities.c -o test_cities.o
 
-# ---- unit ----
-test_unit:
-	@echo "Test unit à adapter si nécessaire"
 
-# ---- deplacement ----
-test_deplacement:
-	@echo "Test deplacement à adapter si nécessaire"
+test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  src/game/sauvegarde.o
+	$(CC) $(TEST_CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  src/game/sauvegarde.o $(LDFLAGS) -o test_cities
+	./test_cities
 
-# ---- barbares ----
-test_barbares:
-	@echo "Test barbares à adapter si nécessaire"
+test_unit.o: tests/test_unit.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_unit.c -o test_unit.o
 
-# ---- sauvegarde ----
-test_sauvegarde:
-	@echo "Test sauvegarde à adapter si nécessaire"
+test_unit: test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  
+	$(CC) $(TEST_CFLAGS) test_unit.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_unit
+	./test_unit
 
-# ---- req ----- 
+test_deplacement.o: tests/test_deplacement.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_deplacement.c -o test_deplacement.o
+
+test_deplacement: test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  
+	$(CC) $(TEST_CFLAGS) test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_deplacement
+	./test_deplacement
+
+test_sauvegarde.o: tests/test_sauvegarde.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_sauvegarde.c -o test_sauvegarde.o
+
+
+test_sauvegarde: test_sauvegarde.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o src/game/sauvegarde.o 
+	$(CC) $(CFLAGS) test_sauvegarde.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o src/game/sauvegarde.o  $(LDFLAGS) -o test_sauvegarde
+	./test_sauvegarde
+test_map.o: tests/test_map.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_map.c -o test_map.o
+
+test_map: test_map.o map.o
+	$(CC) $(TEST_CFLAGS) test_map.o map.o $(LDFLAGS) -o test_map
+	./test_map
+
+test_barbares.o: tests/test_barbares.c
+	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_barbares.c -o test_barbares.o
+
+test_barbares: test_barbares.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  
+	$(CC) $(TEST_CFLAGS) test_barbares.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_barbares
+	./test_barbares
+
 req:
 	@echo "Verification de Snow local..."
 	@test -f $(SNOW_HEADER) || (echo "Erreur: $(SNOW_HEADER) introuvable"; exit 1)
