@@ -1123,7 +1123,7 @@ void DrawBuildingMenu() {
         }
         
         char building_info[128];
-        snprintf(building_info, sizeof(building_info), "%s (Cout: %d or | Entretien: %d)", b->name, b->cost, b->entretien);
+        snprintf(building_info, sizeof(building_info), "%s (Cout: %d prod | Entretien: %d)", b->name, b->cost, b->entretien);
         mvwprintw(createunit_win, y, (w - (int)strlen(building_info)) / 2, "%s", building_info);
         
         if (BuildingMenuSelection == i) {

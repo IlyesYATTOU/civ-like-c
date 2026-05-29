@@ -6,6 +6,7 @@
 #include "map.h"
 #include "unit.h"
 
+int max_turn = 200;
 
 void game_init(Game* game) {
     game->tour = 1;
@@ -135,3 +136,14 @@ void game_next_turn(Game* game, Map* map) {
 //        game->units[i].points = game->units[i].max_points;
 //    }
 //}
+
+int score(Game* game) {
+    int score = 0;
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* ville = *(Ville**)l->data;
+        score += ville->population*20 + 50;
+    }
+    score += 10 - to_unlock;
+    score += max_turn - game->tour;
+    return score;
+}

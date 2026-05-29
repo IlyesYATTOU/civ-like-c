@@ -95,6 +95,9 @@ void add_dependency(Tech* father, Tech* son){
 }
 
 void unlock_tech(Tech* tech, Game* game){ 
+    if(tech == NULL || game == NULL){
+        return;
+    }
     if(game->current_tech != NULL && game->current_tech != tech && tech->status == 1){
         game->science_totale = game->science_totale / 2; //si une technologie est déjà sélectionnée, on perd la moitié de la science accumulée
         game->current_tech = tech;
@@ -114,6 +117,9 @@ void unlock_tech(Tech* tech, Game* game){
     }
     else if(tech->status == 1){
         game->current_tech = tech;
+    }
+    if(to_unlock == 0){
+        game->status = 1; //victoire
     }
 }
 
