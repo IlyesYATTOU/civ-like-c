@@ -122,9 +122,9 @@ void SDL_DrawTechInfoPanel(SDL_Renderer* renderer, TTF_Font* font, SDL_Texture *
     if (!selected || TechIsRootNode(selected)) {
         return;
     }
-    int panelw = w*0.4;
+    int panelw = w*0.7;
     int panelh=h*0.9;
-    int panelx = w-panelw-20;
+    int panelx = w-panelw-30;
     int panely = h/15;
 
     SDL_Rect panel_rect = {panelx,panely,panelw,panelh};
@@ -132,18 +132,65 @@ void SDL_DrawTechInfoPanel(SDL_Renderer* renderer, TTF_Font* font, SDL_Texture *
     Tech *tech = selected->tech;
     SDL_Color dore = {212,170,34,255};
     SDL_Color blanc = {255,255,255,255};
-    int marge = panelx+20;
-    int ligne =panely+20;
+    SDL_Color rouge = {255,80,80,255};
+    SDL_Color vert = {80,255,80,255};
+
+    int marge = panelx+800;
+    int ligne =panely+90;
     int spacing =30;
-    render_text_panel(renderer, font, marge,ligne,dore,tech->name);
-    ligne+=spacing;
 
-    char cout[64];
-    snprintf(cout, sizeof(cout), "Coût en science : %d\n", tech->cost);
-    render_text_panel(renderer, font, marge,ligne,blanc,tech->description);
-    ligne+=spacing;
+    char cout[128];
+    snprintf(cout,sizeof(cout), "Nom : %s", tech->name);
+    render_text_panel(renderer, font, marge, ligne, dore, cout);
+    ligne+=spacing*2;
 
-    int can_unlock = game->science_totale>=tech->cost && is_unlockable(tech);
+    snprintf(cout, sizeof(cout), "Coût en science : %d", tech->cost);
+    render_text_panel(renderer, font, marge,ligne,blanc,cout);
+    ligne+=spacing*2;
+
+    render_text_panel(renderer, font, marge, ligne, blanc, "Description : ");
+    ligne+=spacing;
+    render_text_panel(renderer, font, marge, ligne, blanc, tech->description);
+    ligne+=spacing*2;
+
+    if (tech->status==0) {
+        render_text_panel(renderer, font, marge, ligne, vert, "Statut : Débloquée");
+    }
+    else if (tech->status ==1) {
+        render_text_panel(renderer, font, marge, ligne, blanc, "Statut : Disponible");
+    }
+    else {
+        render_text_panel(renderer, font, marge, ligne, rouge, "Statut : Indisponible");
+        ligne+=spacing;
+        render_text_panel(renderer, font, marge, ligne, rouge, "Débloquez les pré-requis");
+    }
+    ligne += spacing*2;
+
+    if (game!=NULL && game->current_tech==tech) {
+        render_text_panel(renderer, font, marge, ligne, dore, "Recherche en cours : ");
+        ligne +=spacing;
+
+        int barw = panelw;
+        int barh = 10;
+        int cost = tech->cost >0 ? tech->cost : 1;
+        int progress = game->science_totale>cost ? cost : game->science_totale;
+        int filled = (progress*barw)/cost;
+
+        SDL_SetRenderDrawColor(renderer, 60,60,60,255);
+        SDL_Rect barbg = {marge, ligne, barw, barh};
+        SDL_RenderFillRect(renderer, &barbg);
+
+        SDL_SetRenderDrawColor(renderer, 160,20,230,255);
+        SDL_Rect bar_fill = {marge, ligne, filled, barh};
+        SDL_RenderFillRect(renderer, &bar_fill);
+        ligne+=barh+5;
+
+        snprintf(cout, sizeof(cout), "%d/%d science", progress, cost);
+        render_text_panel(renderer, font, marge, ligne, blanc, cout);
+        ligne+=spacing*2;
+    }
+    int can_research = is_unlockable(tech) && tech->status==1;
+    int can_unlock = game->science_totale>=tech->cost && tech->status==1;
     SDL_Color b_color;
     if (can_unlock==1) {
         b_color = (SDL_Color){50,150,50,255};
@@ -152,14 +199,19 @@ void SDL_DrawTechInfoPanel(SDL_Renderer* renderer, TTF_Font* font, SDL_Texture *
         b_color = (SDL_Color){100,50,50,255};
     }
 
-    SDL_Rect bouton = {panelx+20, panely+panelh*3/4, panelw-40,40};
+    SDL_Rect bouton = {marge, panely+panelh*3/4, 150,80};
     *bouton_debloquer=bouton;
     SDL_SetRenderDrawColor(renderer,b_color.r,b_color.g,b_color.b,255);
     SDL_RenderFillRect(renderer, &bouton);
     if (can_unlock==1) {
-        render_text_panel(renderer, font, bouton.x+10,bouton.y+10,blanc,"Débloquer");
+        render_text_panel(renderer, font, bouton.x+10,bouton.y+10,blanc, "Débloquer maintenant");
+    }
+    else if (can_research) {
+        render_text_panel(renderer, font,bouton.x+10,bouton.y+10,blanc, "Lancer la recherche");
     }
     else {
-        render_text_panel(renderer, font, bouton.x+10,bouton.y+10,blanc,"Ressources insuffisantes");
+        SDL_Rect bouton2 = {marge, panely+panelh*3/4, 300,80};
+        SDL_RenderFillRect(renderer, &bouton2);
+        render_text_panel(renderer, font, bouton2.x+10,bouton2.y+10,blanc, "Indisponible");
     }
 }
