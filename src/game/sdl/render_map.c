@@ -20,20 +20,20 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
 
     int taille_case = (int)(((float)w / (float)map->largeur) * cam->zoom);
 
-    for (int i = 0; i < map->hauteur; i++) {
-        for (int j = 0; j < map->largeur; j++) {
+    for (int row = 0; row < map->hauteur; row++) {
+        for (int col = 0; col < map->largeur; col++) {
 
             int hexw = taille_case;
             int hexh = taille_case;
 
-            int py = (int)(j * hexw) + (i % 2) * (hexw / 2) - cam->y;
+            int py = (int)(row * hexw) + (col % 2) * (hexw / 2) - cam->y;
 
-            int px = (int)(i*(hexh / 1.3)) - cam->x;
+            int px = (int)(col * (hexh / 1.3)) - cam->x;
 
             SDL_Rect tile_dest = {px, py, hexw, hexh};
             SDL_Rect dest = tile_dest;
 
-            switch (map->cases[j][i].TypeDeTerrain) {
+            switch (map->cases[row][col].TypeDeTerrain) {
 
                 case Plaine:
                     render_texture_preserve_aspect(renderer, app->textures[0], tile_dest);
@@ -61,15 +61,15 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
 
             }
 
-            if (map->cases[j][i].ville != NULL) {
-                int house_idx = (i + j) % 4;
+            if (map->cases[row][col].ville != NULL) {
+                int house_idx = (row + col) % 4;
                 if (house_idx < 0) house_idx += 4;
                 render_texture_preserve_aspect(renderer, app->house_textures[house_idx], tile_dest);
             }
 
-            if (map->cases[j][i].unit != NULL) {
+            if (map->cases[row][col].unit != NULL) {
 
-                Unit* u = map->cases[j][i].unit;
+                Unit* u = map->cases[row][col].unit;
 
                 dest = (SDL_Rect){px, py + hexh/4, hexw, hexh};
 
@@ -80,7 +80,7 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
                 }
             }
 
-            if (map->cases[j][i].camp != NULL) {
+            if (map->cases[row][col].camp != NULL) {
                 SDL_Rect camp_rect = {
                     px + hexw / 10,
                     py + hexh / 80,
@@ -90,7 +90,7 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
                 SDL_RenderCopy(renderer,app->camp[0],NULL,&camp_rect);
             }
 
-            if (j == selectedy && i == selectedx) {
+            if (row == selectedy && col == selectedx) {
                 SDL_RenderCopy(renderer, app->textures[6], NULL, &tile_dest);
             }
         }

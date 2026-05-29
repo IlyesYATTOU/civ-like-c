@@ -134,14 +134,14 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
 
     int mindist = -1;
 
-    for (int i = 0; i < hauteur; i++) {
-        for (int j = 0; j < largeur; j++) {
+    for (int row = 0; row < hauteur; row++) {
+        for (int col = 0; col < largeur; col++) {
 
             int hexw = taille_case;
             int hexh = taille_case;
 
-            int cy = j * hexw + (i% 2) * (hexw / 2) + hexw / 2 -camera->y;
-            int cx = i * (hexh / 1.3) + (hexh / 1.5)-camera->x;
+            int cy = row * hexw + (col % 2) * (hexw / 2) + hexw / 2 - camera->y;
+            int cx = col * (hexh / 1.3) + (hexh / 1.5) - camera->x;
 
             int dx = mx - cx;
             int dy = my - cy;
@@ -150,8 +150,8 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
 
             if (mindist == -1 || dist < mindist) {
                 mindist = dist;
-                *selectedx = i;
-                *selectedy = j;
+                *selectedx = col;
+                *selectedy = row;
             }
         }
     } 

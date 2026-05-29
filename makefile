@@ -78,10 +78,10 @@ $(NAME): $(OBJ)
 	$(CC) $(OBJ) $(LDFLAGS) $(SDL_FLAGS) -o $(NAME)
 
 cli: $(NAME)
-	./$(NAME) --mode cli --width 30 --height 50 --barbarians 2 --turns 100
+	./$(NAME) --mode cli --width 50 --height 30 --barbarians 2 --turns 100
 
 sdl: $(NAME)
-	./$(NAME) --mode sdl --width 30 --height 50 --barbarians 2 --turns 100
+	./$(NAME) --mode sdl --width 50 --height 30 --barbarians 2 --turns 100
 
 
 
