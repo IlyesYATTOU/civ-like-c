@@ -639,6 +639,7 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
     (void)map;
     (void)cam;
 
+    
     TTF_Font *lowerFont = TTF_OpenFont("static/fonts/AppleGaramond.ttf", 20);
 
     if (app == NULL || cm == NULL || game == NULL) {
@@ -648,7 +649,11 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
     if (!cm->visible || cm->font == NULL || cm->button_count <= 0) {
         return;
     }
-
+    if (cm->visible && cm->selected_city != NULL) {
+    if (cm->selected_city->hp <= 0 || map->cases[cm->selected_y][cm->selected_x].ville != cm->selected_city) {
+        citymenu_close(cm); // Remet selected_city à NULL et cache le menu
+    }
+    }
     Citymenu_Layout(cm, app);
 
     SDL_Renderer* renderer = app->renderer;
