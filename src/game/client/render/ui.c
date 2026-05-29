@@ -1075,7 +1075,7 @@ void DrawUnitCreationMenu() {
     const char* unit_name = (preview_type == COLON) ? "Colon" : "Guerrier";
     int unit_cost = unit_table[preview_type].cost;
     char info_line[128];
-    snprintf(info_line, sizeof(info_line), "%s  |  Cout: %d or", unit_name, unit_cost);
+    snprintf(info_line, sizeof(info_line), "%s  |  Cout: %d prod", unit_name, unit_cost);
     /* réduire l'espace: afficher l'info juste sous le titre */
     mvwprintw(createunit_win, 2, (w - (int)strlen(info_line)) / 2, "%s", info_line);
 

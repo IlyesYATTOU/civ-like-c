@@ -10,6 +10,9 @@
 #include "unit.h"
 #include "technologies.h"
 
+bool strike = false;
+bool sacrificed = false;
+
 static void free_voisins_array(int** array, int nb) {
     if (array == NULL) return;
     for (int i = 0; i < nb; i++) free(array[i]);
@@ -374,7 +377,8 @@ void city_update_all_populations(Game* game, Map* map) {
 }
 
 void city_add_project(Ville* city, Projet_type type) {
-    if (city == NULL) return; // La ville n'existe pas
+    if (city == NULL || city->projet != NULL) return; // La ville n'existe pas ou a déjà un projet en cours
+    if (type < 0) return; // Invalid project type, don't allocate
     int cout;
     int entretien;
     switch (type) {
@@ -419,9 +423,6 @@ void city_add_project(Ville* city, Projet_type type) {
         break;
     default:
         break;
-    }
-    if (city->projet != NULL) {
-        free(city->projet); // Libère la mémoire allouée pour le projet précédent
     }
     city->projet = malloc(sizeof(Projet)); // Alloue de la mémoire pour le nouveau projet
     city->projet->type = type;
@@ -519,6 +520,8 @@ int entretien_cities(Game* game) {
 int tour_sans_prod = 0;
 
 void update_gold(Game* game, Map* map) {
+    sacrificed = false;
+    strike = false;
     int total_or = 0;
     for (List* l = game->villes; l != NULL; l = l->next) {
         Ville* city = *(Ville**)l->data;
@@ -533,13 +536,17 @@ void update_gold(Game* game, Map* map) {
                 int idx = rand() % unit_count;
                 void* pdata = get_from_list(allies, idx);
                 Unit* sacrifice = NULL;
-                if (pdata != NULL) sacrifice = *(Unit**)pdata;
+                if (pdata != NULL){
+                    sacrifice = *(Unit**)pdata;
+                    sacrificed = true;
+                }
                 free_unit(sacrifice, map, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
         } else {
+            strike = true;
             half_production(game);
             cities_no_production(game);
         }
-        free_list(allies);
+        destroy_list(allies);
     } else {
         tour_sans_prod = 0; // Réinitialise le compteur de tours sans production si le joueur a de l'or
     }
@@ -730,4 +737,13 @@ Projet_type int_to_projet(int value) {
         case 8: return Projet_Muraille;
         default: return -1; // Valeur invalide
     }
+}
+
+void free_all_cities(Game* game, Map* map) {
+    for (List* l = game->villes; l != NULL; l = l->next) {
+        Ville* city = *(Ville**)l->data;
+        city_destroy(game, map, city);
+    }
+    destroy_list(game->villes);
+    game->villes = NULL;
 }

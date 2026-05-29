@@ -25,13 +25,30 @@ describe(Ville){
     }
 
     after_each() {
+        /* Free units tracked by the game */
         while (game->units != NULL) {
             Unit* unit = *(Unit**)game->units->data;
             free_unit(unit, map, game);
         }
+        /* Free any unit pointers directly attached to map cases (not tracked in game->units) */
+        for (int y = 0; y < map->hauteur; y++) {
+            for (int x = 0; x < map->largeur; x++) {
+                if (map->cases[y][x].unit != NULL) {
+                    free_unit(map->cases[y][x].unit, map, game);
+                }
+            }
+        }
+        /* (No-op) */
+        /* Destroy all cities via the official API to ensure projects and buildings
+         * are properly freed and the city is removed from the game's list. */
+        while (game->villes != NULL) {
+            Ville* city = *(Ville**)game->villes->data;
+            city_destroy(game, map, city);
+        }
         destroy_map(map);
         destroy_list(game->villes);
         free(game);
+        free(map);
     }
 
     it("creates a city at the specified location") {
@@ -285,6 +302,7 @@ describe(Ville){
         unit_create(COLON, 5, 5, map, game);
         city_create(game, map, 5, 5);
         unit_create(COLON, 6, 5, map, game);
+        unit_create(COLON, 7, 5, map, game);
         assert(game->units != NULL, "There should be one unit to sacrifice");
         Unit* unit = map->cases[5][6].unit;
         assert(unit != NULL, "The unit should be placed on the map before gold update");
@@ -294,10 +312,13 @@ describe(Ville){
         city->production = 50;
         city->production_tour = 0;
         update_gold(game, map); 
-        asserteq_ptr(game->units, NULL, "No units left");
-        asserteq_ptr(map->cases[5][6].unit, NULL, "The only unit should be removed from the map");
+        asserteq_int(list_size(game->units), 1, "One unit left");
         asserteq_int(city->production, 50, "City production shouldn't have been halved yet");
-        asserteq_int(game->or_total, 0, "City gold should be reduced to 0");
+        asserteq_int(game->or_total, 0, "Total gold should be reduced to 0");
+        update_gold(game, map);
+        asserteq_int(list_size(game->units), 0, "No units left");
+        asserteq_int(city->production, 50, "City production shouldn't have been halved yet");
+        asserteq_int(game->or_total, 0, "Total gold should be reduced to 0");
         update_gold(game, map);
         asserteq_int(city->production, 25, "City production should be halved during a worker strike");
     }
@@ -388,6 +409,7 @@ describe(Ville){
         city->production_tour = 10; // Set production to 10
         city_update_all_productions(game, map);
         asserteq_int(city->production, 10, "City production should increase");
+        free(city->projet);
         city->projet = NULL; // Remove the project to simulate no project in progress
         city_update_all_productions(game, map);
         asserteq_int(city->production, 10, "City production should not increase if there is no project in progress");

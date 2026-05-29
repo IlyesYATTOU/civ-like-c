@@ -143,7 +143,9 @@ int recreate_city(Game* game, Map* map, int x, int y, int population, int produc
     city->size = 0; // La taille de la ville sera mise à jour en fonction de sa population
     city->is_attacked = false;
     city->projet = NULL; // Initialize projet to avoid freeing garbage in city_add_project
-    city_add_project(city, int_to_projet(projet)); // Associer le projet en cours à la ville
+    if (projet > 0) {
+        city_add_project(city, int_to_projet(projet)); // Associer le projet en cours à la ville
+    }
     city->batiments = malloc(sizeof(Batiments));
     city->batiments->caserne = false;
     city->batiments->grenier = false;

@@ -21,17 +21,16 @@ int max_unit_id(Game* game) {
 
 
 int unit_create(UnitType type, int x, int y,  Map* map, Game* game) {
-    Unit *unit = malloc(sizeof(Unit));
-    if (unit == NULL  || map == NULL || game == NULL || x >= map->largeur || y >= map->hauteur || x < 0 || y < 0) return 0;
+    /* Validate parameters before allocating to avoid leaks when callers pass NULL */
+    if (map == NULL || game == NULL || x >= map->largeur || y >= map->hauteur || x < 0 || y < 0) return 0;
     if (type < 0 || type >= NB_UNIT_TYPES) {
-        free(unit);
         return 0;
     }
-
     if (map->cases[y][x].unit != NULL) {
-        free(unit);
         return 0; // La case est déjà occupée
     }
+    Unit *unit = malloc(sizeof(Unit));
+    if (unit == NULL) return 0;
 
     switch (type) {
         case COLON: unit->type = COLON; break;

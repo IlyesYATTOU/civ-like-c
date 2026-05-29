@@ -15,16 +15,27 @@
 describe(Unit){
     Game* game;
     Map* map;
+    Tech* tech_root;
     before_each() {
         game = calloc(1, sizeof(Game));
         game->units = NULL;
         map = calloc(1, sizeof(Map));
+        tech_root = NULL;
         generate_map(map, 42);
     }
 
     after_each() {
+        while (game != NULL && game->units != NULL) {
+            Unit* unit = *(Unit**)game->units->data;
+            free_unit(unit, map, game);
+        }
+        if (tech_root != NULL) {
+            free_from_root(tech_root);
+        }
         destroy_map(map);
         destroy_list(game->units);
+        game->units = NULL;
+        free(map);
         free(game);
     }
 
@@ -100,7 +111,7 @@ describe(Unit){
         asserteq_int(list_size(game->units), 1, "There should only be one unit in the game");
     }
     it("increases the pm of units when equitation is unlocked"){
-        init_tech_tree();
+        tech_root = init_tech_tree();
         unit_create(COLON, 1, 1, map, game);
         game->science_totale = 500;
         unlock_tech(equitation, game);

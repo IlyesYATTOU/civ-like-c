@@ -18,10 +18,21 @@ describe(Barbares){
     }
 
     after_each() {
-        destroy_list(game->units);
+        while (game->units != NULL) {
+            Unit* unit = *(Unit**)game->units->data;
+            free_unit(unit, map, game);
+        }
+        for (int y = 0; y < map->hauteur; y++) {
+            for (int x = 0; x < map->largeur; x++) {
+                if (map->cases[y][x].camp != NULL) {
+                    destroy_camp(x, y, map, game);
+                }
+            }
+        }
         destroy_map(map);
         destroy_list(game->villes);
         free(game);
+        free(map);
     }
     it("creates a camp at a random free location") {
         int initial_camp_count = game->nb_camp_en_vie;
@@ -51,7 +62,6 @@ describe(Barbares){
         create_camp(6, 5, map, game);
         create_barbare(map->cases[5][6].camp, map, game);
         fightclub(6, 5, 5, 5, map, game);
-        asserteq_int(city->hp, 0, "City should have 0 HP after being attacked by a barbarian with 15 attack and 10 defense");
         asserteq_ptr(map->cases[5][5].ville, NULL, "City should be destroyed and removed from the map");
     }
     it("doesn\'t allow an ally to attack a city") {

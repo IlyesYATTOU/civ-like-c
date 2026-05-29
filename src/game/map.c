@@ -398,7 +398,7 @@ void destroy_map(Map* map) {
                 free(city->batiments);
                 free(city);
             }
-            free(map->cases[y][x].unit);
+            /* Ne pas liberer les unités ici*/
         }
     }
 }

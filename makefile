@@ -1,8 +1,9 @@
 CC = cc
 
-CFLAGS = -Wall -Wextra -Werror -std=c99 -I./src
-TEST_CFLAGS = $(CFLAGS) -I./src/ressources -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200809L
-LDFLAGS = -lmenuw -lncursesw -ltinfo -lm
+ASAN_FLAGS = -fsanitize=address -g
+
+CFLAGS = -Wall -Wextra -Werror -std=c99 -I./src $(ASAN_FLAGS)
+LDFLAGS = -lmenuw -lncursesw -ltinfo -lm $(ASAN_FLAGS)
 
 SRC = src/main.c \
       src/game/game.c \

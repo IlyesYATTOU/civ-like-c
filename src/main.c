@@ -112,7 +112,7 @@ static int find_spawn_tile(Map* map, int* out_x, int* out_y) {
 
     for (int y = 0; y < map_height; y++) {
         for (int x = 0; x < map_width; x++) {
-            if (map->cases[y][x].TypeDeTerrain != Eau) {
+            if (map->cases[y][x].TypeDeTerrain == Plaine) {
                 land_count++;
             }
         }
@@ -127,7 +127,7 @@ static int find_spawn_tile(Map* map, int* out_x, int* out_y) {
 
     for (int y = 0; y < map_height; y++) {
         for (int x = 0; x < map_width; x++) {
-            if (map->cases[y][x].TypeDeTerrain != Eau) {
+            if (map->cases[y][x].TypeDeTerrain == Plaine) {
                 if (current == target) {
                     *out_x = x;
                     *out_y = y;
@@ -147,6 +147,8 @@ static void setup_initial_state(Map* map, Game* game, int* out_x, int* out_y) {
 
     if (find_spawn_tile(map, &spawn_x, &spawn_y)) {
         unit_create(COLON, spawn_x, spawn_y, map, game);
+        city_create(game, map, spawn_y, spawn_x);
+        unit_create(GUERRIER, spawn_x, spawn_y, map, game);
         if (out_x != NULL) {
             *out_x = spawn_x;
         }

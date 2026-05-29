@@ -260,4 +260,5 @@ Projet_type int_to_projet(int value);
 extern int turn_with_ten_cities;
 extern int tour_sans_prod;
 extern bool strike;
+extern bool sacrificed;
 #endif // CITIES_H
