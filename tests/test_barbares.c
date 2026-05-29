@@ -76,7 +76,6 @@ describe(Barbares){
         fightclub(6, 5, 5, 5, map, game);
         asserteq_int(city->hp, 10, "City should still have 10 HP after being attacked by an allied unit");
         asserteq_ptr(map->cases[5][5].ville, city, "City should not be destroyed and should still be on the map");
-<<<<<<< HEAD
     }
     it("creates a barbare with correct stats") {
         create_camp(5, 5, map, game);
@@ -113,8 +112,6 @@ describe(Barbares){
         asserteq_int(list_size(game->units), 2, "There should still be two units on the map");
         assertneq_ptr(defender, barbare, "Barbarian should attack but not kill the target");
         
-=======
->>>>>>> origin/main
     }
 }
 

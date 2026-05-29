@@ -91,7 +91,7 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
 
 
     bool has_unit = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].unit);
-    bool has_camp = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].camp != NULL);
+
     bool is_enemy = has_unit && map->cases[map_y][map_x].unit->ally == 0;
     if (is_enemy) {
         style = COLOR_PAIR(COLOR_PAIR_UNIT_BARBARIAN) | A_BOLD;

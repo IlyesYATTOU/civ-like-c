@@ -198,10 +198,8 @@ void create_barbare(Camp* camp, Map* map, Game* game)
 {
     unit_create(GUERRIER, camp->x, camp->y, map, game);
     map->cases[camp->y][camp->x].unit->ally = 0;
-    //map->cases[camp->y][camp->x].unit->pm = 3;
-    //map->cases[camp->y][camp->x].unit->pm_max = 3;
-    map->cases[camp->y][camp->x].unit->pm -= is_unlocked(equitation);
-    map->cases[camp->y][camp->x].unit->pm_max -= is_unlocked(equitation);
+    map->cases[camp->y][camp->x].unit->pm = 3;
+    map->cases[camp->y][camp->x].unit->pm_max = 3;
 }
 
 Point* Find_target_barbare(Game* game, Unit* barbare, Map* map)
