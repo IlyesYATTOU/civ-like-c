@@ -71,6 +71,11 @@ int main(int argc, char* argv[])
     city_create(&game, &map, y, x);
     map.cases[y][x].ville->population = 0;
     game.science_totale = 500;
+
+    unit_create(GUERRIER, x, y+3, &map, &game);
+
+    map.cases[y+3][x].unit->ally = 0; // Unité ennemie
+
     if (x + 10 < map.largeur) {
         unit_create(GUERRIER, x + 10, y, &map, &game);
     }
@@ -100,7 +105,6 @@ int main(int argc, char* argv[])
     Etat etat_ancien = ETAT_MENU;
     Mix_PlayMusic(music_menu,-1);
 
-    int running=1;
     while (running && app.running) {
     
         SDL_GetWindowSize(app.window, &w, &h);

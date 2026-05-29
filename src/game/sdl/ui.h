@@ -22,9 +22,19 @@ typedef enum {
     CITYMENU_ACTION_UNITS,
     CITYMENU_ACTION_MOVE_UNIT,
     CITYMENU_ACTION_ATTACK_UNIT,
+    CITYMENU_ACTION_COLONIZE,
     CITYMENU_ACTION_BACK,
     CITYMENU_ACTION_CLOSE
 } CitymenuAction;
+
+
+typedef enum {
+    OVERLAY_NONE,
+    OVERLAY_MOVE,
+    OVERLAY_ATTACK
+} OverlayMode;
+
+
 
 typedef enum {
     CITYMENU_STATE_MAIN,
@@ -47,6 +57,8 @@ typedef struct Citymenu {
     CitymenuState state;
     Ville *selected_city;
     Unit *selected_unit;
+    int selected_x;
+    int selected_y;
     UnitType train_unit_type;
     BuildingType build_type;
     CitymenuAction selection;

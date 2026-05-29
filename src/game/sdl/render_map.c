@@ -31,7 +31,7 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
 
             SDL_Rect dest = {px, py, hexw, hexh};
 
-            switch (map->cases[i][j].TypeDeTerrain) {
+            switch (map->cases[j][i].TypeDeTerrain) {
 
                 case Plaine:
                     render_texture_preserve_aspect(renderer, app->textures[0], dest);
@@ -56,6 +56,7 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
                 case Toundra:
                     render_texture_preserve_aspect(renderer, app->textures[5], dest);
                     break;
+
             }
 
             if (map->cases[j][i].ville != NULL) {
@@ -65,12 +66,15 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
             }
 
             if (map->cases[j][i].unit != NULL) {
-                dest = (SDL_Rect){px, py + hexh/4, hexw, hexh};
-                if (map->cases[j][i].unit->type == GUERRIER || map->cases[j][i].unit->ally == 1) {
-                    render_texture_preserve_aspect(renderer, app->unit_textures[0], dest);
 
-                } else if (map->cases[j][i].unit->type == GUERRIER || map->cases[j][i].unit->ally == 0) {
-                    render_texture_preserve_aspect(renderer, app->unit_textures[1], dest);
+                Unit* u = map->cases[j][i].unit;
+
+                dest = (SDL_Rect){px, py + hexh/4, hexw, hexh};
+
+                if (u->ally == 1) {
+                    render_texture_preserve_aspect(renderer, app->unit_textures[0], dest); // allié
+                } else {
+                    render_texture_preserve_aspect(renderer, app->unit_textures[1], dest); // ennemi (barbare)
                 }
             }
 

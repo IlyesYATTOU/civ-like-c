@@ -160,6 +160,7 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         //printf("Click world=(%d,%d) -> out of bounds selected=(%d,%d)\n", mx, my, *selectedy, *selectedx);
     } else {
         if (citymenu->state == CITYMENU_STATE_MOVE && citymenu->selected_unit != NULL) {
+            
             Unit* u = citymenu->selected_unit;
 
             MoveUnitToDestination(game, map, u, *selectedx, *selectedy);
@@ -170,11 +171,10 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
             Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
         } else if (citymenu->state == CITYMENU_STATE_ATTACK && citymenu->selected_unit != NULL) {
             
+
             Unit* u = citymenu->selected_unit;
             // Verifier que la case de destination contient un ennemi
             if (map->cases[*selectedy][*selectedx].unit != NULL && map->cases[*selectedy][*selectedx].unit->ally == 0) {
-               // Pour l'attaque, on peut utiliser des coordonnees ajdacentes.
-               // TODO: Verifier is_attackable comme dans ncurses si necessaire
                fightclub(u->x, u->y, *selectedx, *selectedy, map, game);
                printf("Attaque effectuee sur la case (%d, %d)\n", *selectedy, *selectedx);
             } else {
@@ -188,7 +188,12 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
             // logique d'ouverture du menu: on affiche pour tout clic valide sur la carte
             citymenu->visible = 1;
             citymenu->selected_city = map->cases[*selectedy][*selectedx].ville;
-            citymenu->selected_unit = map->cases[*selectedy][*selectedx].unit;
+            citymenu->selected_x = *selectedx;
+            citymenu->selected_y = *selectedy;
+            citymenu->selected_unit = NULL;
+            if (map->cases[*selectedy][*selectedx].unit != NULL && map->cases[*selectedy][*selectedx].unit->ally == 1) {
+                citymenu->selected_unit = map->cases[*selectedy][*selectedx].unit;
+            }
             // On réinitialise l'état du menu sur "MAIN" quand on clique sur une tuile
             Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
         }

@@ -117,16 +117,46 @@ static int citymenu_build_create_blocked(const Citymenu* cm) {
     return city_has_building(cm->selected_city, cm->build_type);
 }
 
-static int citymenu_button_disabled(const Citymenu* cm, CitymenuAction action) {
+static int citymenu_unit_actions_blocked(const Citymenu* cm) {
+    return (cm == NULL || cm->selected_unit == NULL || cm->selected_unit->ally == 0);
+}
+
+static int citymenu_colonize_blocked(const Citymenu* cm) {
+    if (citymenu_unit_actions_blocked(cm)) {
+        return 1;
+    }
+    return cm->selected_unit->type != COLON;
+}
+
+static int citymenu_units_button_disabled(const Citymenu* cm, const Map* map) {
+    if (cm == NULL || map == NULL) {
+        return 1;
+    }
+    if (cm->selected_y < 0 || cm->selected_x < 0) {
+        return 1;
+    }
+    Ville* city = map->cases[cm->selected_y][cm->selected_x].ville;
+    Unit* unit = map->cases[cm->selected_y][cm->selected_x].unit;
+    return (city == NULL && unit == NULL);
+}
+
+static int citymenu_button_disabled(const Citymenu* cm, const Map* map, CitymenuAction action) {
     if (cm == NULL) {
         return 1;
     }
 
     switch (action) {
+        case CITYMENU_ACTION_UNITS:
+            return citymenu_units_button_disabled(cm, map);
         case CITYMENU_ACTION_TRAIN_UNIT:
             return citymenu_unit_create_blocked(cm);
         case CITYMENU_ACTION_BUILD_CREATE:
             return citymenu_build_create_blocked(cm);
+        case CITYMENU_ACTION_MOVE_UNIT:
+        case CITYMENU_ACTION_ATTACK_UNIT:
+            return citymenu_unit_actions_blocked(cm);
+        case CITYMENU_ACTION_COLONIZE:
+            return citymenu_colonize_blocked(cm);
         case CITYMENU_ACTION_TRAIN_PREV:
             return cm->train_unit_type <= COLON;
         case CITYMENU_ACTION_TRAIN_NEXT:
@@ -163,11 +193,13 @@ static void citymenu_close(Citymenu* cm) {
     cm->visible = 0;
     cm->selected_city = NULL;
     cm->selected_unit = NULL;
+    cm->selected_x = -1;
+    cm->selected_y = -1;
     cm->selection = CITYMENU_ACTION_NONE;
     Citymenu_SetState(cm, CITYMENU_STATE_MAIN);
 }
 
-static void citymenu_apply_action(Citymenu* cm, CitymenuAction action) {
+static void citymenu_apply_action(Citymenu* cm, Map* map, Game* game, CitymenuAction action) {
     if (cm == NULL) {
         return;
     }
@@ -191,6 +223,13 @@ static void citymenu_apply_action(Citymenu* cm, CitymenuAction action) {
             break;
         case CITYMENU_ACTION_ATTACK_UNIT:
             Citymenu_SetState(cm, CITYMENU_STATE_ATTACK);
+            break;
+        case CITYMENU_ACTION_COLONIZE:
+            if (!citymenu_colonize_blocked(cm) && map != NULL && game != NULL) {
+                if (city_create(game, map, cm->selected_y, cm->selected_x)) {
+                    citymenu_close(cm);
+                }
+            }
             break;
         case CITYMENU_ACTION_TRAIN_PREV:
             if (cm->train_unit_type > COLON) {
@@ -242,20 +281,24 @@ static void LayoutUnits(Citymenu* cm, int w, int h, float scale_x, float scale_y
 
     CitymenuButton* move_btn = Citymenu_FindButton(cm, CITYMENU_ACTION_MOVE_UNIT);
     CitymenuButton* attack_btn = Citymenu_FindButton(cm, CITYMENU_ACTION_ATTACK_UNIT);
+    CitymenuButton* colonize_btn = Citymenu_FindButton(cm, CITYMENU_ACTION_COLONIZE);
     CitymenuButton* back_btn = Citymenu_FindButton(cm, CITYMENU_ACTION_BACK);
     CitymenuButton* close_btn = Citymenu_FindButton(cm, CITYMENU_ACTION_CLOSE);
-    int left_button_y = zones.left.y + zones.left.h - (4 * button_h + 3 * gap + pad_y);
+    int left_button_y = zones.left.y + zones.left.h - (5 * button_h + 4 * gap + pad_y);
     if (move_btn) {
         move_btn->rect = (SDL_Rect){ zones.left.x + pad_x, left_button_y, zones.left.w - 2 * pad_x, button_h };
     }
     if (attack_btn) {
         attack_btn->rect = (SDL_Rect){ zones.left.x + pad_x, left_button_y + button_h + gap, zones.left.w - 2 * pad_x, button_h };
     }
+    if (colonize_btn) {
+        colonize_btn->rect = (SDL_Rect){ zones.left.x + pad_x, left_button_y + 2 * (button_h + gap), zones.left.w - 2 * pad_x, button_h };
+    }
     if (back_btn) {
-        back_btn->rect = (SDL_Rect){ zones.left.x + pad_x, left_button_y + 2 * (button_h + gap), zones.left.w - 2 * pad_x, button_h };
+        back_btn->rect = (SDL_Rect){ zones.left.x + pad_x, left_button_y + 3 * (button_h + gap), zones.left.w - 2 * pad_x, button_h };
     }
     if (close_btn) {
-        close_btn->rect = (SDL_Rect){ zones.left.x + pad_x, left_button_y + 3 * (button_h + gap), zones.left.w - 2 * pad_x, button_h };
+        close_btn->rect = (SDL_Rect){ zones.left.x + pad_x, left_button_y + 4 * (button_h + gap), zones.left.w - 2 * pad_x, button_h };
     }
 
     int card_y = zones.right.y + (int)(UI_CARD_OFFSET_Y * scale_y);
@@ -396,6 +439,7 @@ void Citymenu_SetState(Citymenu* cm, CitymenuState state) {
     } else if (state == CITYMENU_STATE_UNITS) {
         Citymenu_AddButton(cm, "Deplacer", CITYMENU_ACTION_MOVE_UNIT);
         Citymenu_AddButton(cm, "Attaquer", CITYMENU_ACTION_ATTACK_UNIT);
+        Citymenu_AddButton(cm, "Coloniser", CITYMENU_ACTION_COLONIZE);
         Citymenu_AddButton(cm, "<", CITYMENU_ACTION_TRAIN_PREV);
         Citymenu_AddButton(cm, ">", CITYMENU_ACTION_TRAIN_NEXT);
         Citymenu_AddButton(cm, "Creer", CITYMENU_ACTION_TRAIN_UNIT);
@@ -414,8 +458,7 @@ void Citymenu_SetState(Citymenu* cm, CitymenuState state) {
     }
 }
 
-int Citymenu_Init(Citymenu* cm, App* app)
-{
+int Citymenu_Init(Citymenu* cm, App* app) {
     if (cm == NULL || app == NULL) {
         return 0;
     }
@@ -423,6 +466,8 @@ int Citymenu_Init(Citymenu* cm, App* app)
     cm->visible = 0;
     cm->selected_city = NULL;
     cm->selected_unit = NULL;
+    cm->selected_x = -1;
+    cm->selected_y = -1;
     cm->train_unit_type = COLON;
     cm->build_type = BUILDING_GRENIER;
     cm->selection = CITYMENU_ACTION_NONE;
@@ -865,7 +910,7 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
     }
 
     for (int i = 0; i < cm->button_count; i++) { // Affiche les boutons du menu en bas
-        int disabled = citymenu_button_disabled(cm, cm->buttons[i].action);
+        int disabled = citymenu_button_disabled(cm, map, cm->buttons[i].action);
         render_button(renderer, cm->font, &cm->buttons[i], cm->selection == cm->buttons[i].action, disabled);
     }
     
@@ -874,9 +919,6 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
 
 
 int Citymenu_HandleEvent(SDL_Event* event, Citymenu* cm, Map* map, Game* game) {
-    (void)map;
-    (void)game;
-
     if (event == NULL || cm == NULL || cm->button_count <= 0) {
         return 0;
     }
@@ -888,10 +930,10 @@ int Citymenu_HandleEvent(SDL_Event* event, Citymenu* cm, Map* map, Game* game) {
     SDL_Point point = {event->button.x, event->button.y}; // position du clic
     for (int i = 0; i < cm->button_count; i++) {
         if (SDL_PointInRect(&point, &cm->buttons[i].rect)) {
-            if (citymenu_button_disabled(cm, cm->buttons[i].action)) {
+            if (citymenu_button_disabled(cm, map, cm->buttons[i].action)) {
                 return 1;
             }
-            citymenu_apply_action(cm, cm->buttons[i].action);
+            citymenu_apply_action(cm, map, game, cm->buttons[i].action);
             return 1;
         }
     }

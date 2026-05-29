@@ -20,6 +20,15 @@ static inline void draw_str(int sy, int sx, int dx, int dy, const char* str) {//
     }
 }
 
+static inline void draw_labeled_marker(int sy, int sx, int dx, int dy, const char* label, int pair) {
+    if (label == NULL) {
+        return;
+    }
+    wattron(map_win, COLOR_PAIR(pair) | A_BOLD);
+    draw_str(sy, sx, dx, dy, label);
+    wattroff(map_win, COLOR_PAIR(pair) | A_BOLD);
+}
+
 static inline void draw_city_sprite(int sx, int sy, int map_x, int map_y, Ville* ville, Map* map) {
     const char* symbol = NULL;
     
@@ -82,9 +91,10 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
 
 
     bool has_unit = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].unit);
+    bool has_camp = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].camp != NULL);
     bool is_enemy = has_unit && map->cases[map_y][map_x].unit->ally == 0;
     if (is_enemy) {
-        style = COLOR_PAIR(9) | A_BOLD;  // rouge pour les mechants
+        style = COLOR_PAIR(COLOR_PAIR_UNIT_BARBARIAN) | A_BOLD;
     }
 
     if (HEX_W == 5 && HEX_H == 3) {
@@ -127,8 +137,11 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
                 draw_char(sy, sx, 1, 1, 'V');
             }
         }
+        if (has_camp) {
+            draw_labeled_marker(sy, sx, 3, 1, "C", COLOR_PAIR_CAMP);
+        }
         if (has_unit) {
-            draw_char(sy, sx, 3, 1, 'U');
+            draw_labeled_marker(sy, sx, 3, 1, map->cases[map_y][map_x].unit->ally == 0 ? "B" : "U", map->cases[map_y][map_x].unit->ally == 0 ? COLOR_PAIR_UNIT_BARBARIAN : COLOR_PAIR_UNIT_ALLY);
         }
 
         wattron(map_win, A_UNDERLINE);
@@ -190,19 +203,14 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
                 draw_city_sprite(sx, sy, map_x, map_y, map->cases[map_y][map_x].ville, map);
             }
         }
+        if (has_camp) {
+            draw_labeled_marker(sy, sx, 1, 2, "C", COLOR_PAIR_CAMP);
+        }
         if (has_unit) {
-            const char* unit_str = "U";
-            if (map->cases[map_y][map_x].unit->type == COLON || map->cases[map_y][map_x].unit->ally == 1) {
-                unit_str = "🯅⚑"; 
-            } else if (map->cases[map_y][map_x].unit->type == GUERRIER || map->cases[map_y][map_x].unit->ally == 1) {
-                unit_str = "🯅⚔";
-            }
-            else if (map->cases[map_y][map_x].unit->type == GUERRIER && map->cases[map_y][map_x].unit->ally == 0) {
-                unit_str = "⚔";
-            }
-            
+            const char* unit_str = (map->cases[map_y][map_x].unit->ally == 0) ? "B" : "U";
+            int unit_pair = (map->cases[map_y][map_x].unit->ally == 0) ? COLOR_PAIR_UNIT_BARBARIAN : COLOR_PAIR_UNIT_ALLY;
             if (!has_ville) {
-                draw_str(sy, sx, 3, 2, unit_str);
+                draw_labeled_marker(sy, sx, 3, 2, unit_str, unit_pair);
             }
         }
         
@@ -214,17 +222,9 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         }
         
         if (has_ville && has_unit) {
-            const char* unit_str = "U";
-            if (map->cases[map_y][map_x].unit->type == COLON || map->cases[map_y][map_x].unit->ally == 1) {
-                unit_str = "🯅⚑"; 
-            } else if (map->cases[map_y][map_x].unit->type == GUERRIER || map->cases[map_y][map_x].unit->ally == 1) {
-                unit_str = "🯅⚔";
-            }
-            else if (map->cases[map_y][map_x].unit->type == GUERRIER && map->cases[map_y][map_x].unit->ally == 0) {
-                unit_str = "⚔";
-            }
-            
-            draw_str(sy, sx, 3, 4, unit_str);
+            const char* unit_str = (map->cases[map_y][map_x].unit->ally == 0) ? "B" : "U";
+            int unit_pair = (map->cases[map_y][map_x].unit->ally == 0) ? COLOR_PAIR_UNIT_BARBARIAN : COLOR_PAIR_UNIT_ALLY;
+            draw_labeled_marker(sy, sx, 3, 4, unit_str, unit_pair);
         }
         }
         wattroff(map_win, A_UNDERLINE);

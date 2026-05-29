@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 
+#include "game/barbares.h"
 #include "game/map.h"
 #include "game/client/render.h"
 #include "game/client/render/deplacement.h"
@@ -186,6 +187,8 @@ int main(int argc, char* argv[]) {
     }
     srand((unsigned)seed);
     generate_map(&map, seed);
+    initialise_barbares(&map, 5, &game);
+
     int x = 0;
     int y = 0;
     setup_initial_state(&map, &game, &x, &y);
