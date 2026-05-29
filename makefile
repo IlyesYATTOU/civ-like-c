@@ -121,6 +121,13 @@ test_barbares:
 test_sauvegarde:
 	@echo "Test sauvegarde à adapter si nécessaire"
 
+# ---- req ----- 
+req:
+	@echo "Verification de Snow local..."
+	@test -f $(SNOW_HEADER) || (echo "Erreur: $(SNOW_HEADER) introuvable"; exit 1)
+	@echo "Snow local detecte: $(SNOW_HEADER)"
+
+
 # -------------------- CLEAN --------------------
 
 clean:
