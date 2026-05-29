@@ -167,8 +167,8 @@ $(LDFLAGS) -o test_sauvegarde
 # -------------------- REQ --------------------
 req: 
       @echo "Verification de Snow local..."
-	@test -f $(SNOW_HEADER) || (echo "Erreur: $(SNOW_HEADER) introuvable"; exit 1)
-	@echo "Snow local detecte: $(SNOW_HEADER)"
+      @test -f $(SNOW_HEADER) || (echo "Erreur: $(SNOW_HEADER) introuvable"; exit 1)
+      @echo "Snow local detecte: $(SNOW_HEADER)"
 
 
 # -------------------- SDL --------------------
