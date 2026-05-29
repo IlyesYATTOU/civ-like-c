@@ -12,6 +12,7 @@
 #include "../game.h"
 #include "../map.h"
 #include "../cities.h"
+#include "../barbares.h"
 #include "../unit.h"
 #include "interface_map.h"
 
@@ -25,6 +26,7 @@ int main(int argc, char* argv[])
     int hauteur = atoi(argv[1]);
     int largeur = atoi(argv[2]);
     int seed = atoi(argv[3]);
+    srand((unsigned)seed);
 
     App app;
     if (!create_window("Civilization", &app)) {
@@ -85,6 +87,8 @@ int main(int argc, char* argv[])
     if (x - 1 >= 0) {
         unit_create(COLON, x - 1, y, &map, &game);
     }
+
+    initialise_barbares(&map, 5, &game);
 
     Camera cam;
     camera_init(&cam, 0, 0, 1.0f);
