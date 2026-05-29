@@ -11,7 +11,7 @@ ASAN_FLAGS = -fsanitize=address -g
 LDFLAGS = -lmenuw -lncursesw -ltinfo -lm
 SDL_FLAGS = -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer
 
-TEST_CFLAGS = -Wall -Wextra -Werror -std=c99 \
+TEST_CFLAGS = $(CFLAGS) \
 -I./src -I./src/ressources \
 -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200809L \
 -fsanitize=address -g
@@ -75,93 +75,105 @@ sdl: $(NAME)
 
 # -------------------- TESTS --------------------
 
-test: test_lists test_technologies test_map test_cities test_unit test_deplacement test_barbares test_sauvegarde
+test: test_lists test_technologies test_cities test_unit test_deplacement test_map test_barbares test_sauvegarde
 
-# ---- LIST ----
-test_lists:
-	$(CC) $(TEST_CFLAGS) tests/test_lists.c src/ressources/list.c $(LDFLAGS) -o test_lists
+# -------------------- LIST --------------------
+
+list.o:
+	$(CC) $(TEST_CFLAGS) -c src/ressources/list.c -o list.o
+
+test_lists.o:
+	$(CC) $(TEST_CFLAGS) -c tests/test_lists.c -o test_lists.o
+
+test_lists: test_lists.o list.o
+	$(CC) $(TEST_CFLAGS) test_lists.o list.o $(LDFLAGS) -o test_lists
 	./test_lists
 
-# ---- TECHNOLOGIES ----
-test_technologies:
-	$(CC) $(TEST_CFLAGS) tests/test_technologies.c src/ressources/list.c src/game/technologies.c $(LDFLAGS) -o test_technologies
+# -------------------- TECHNOLOGIES --------------------
+
+technologies.o:
+	$(CC) $(TEST_CFLAGS) -c src/game/technologies.c -o technologies.o
+
+test_technologies.o:
+	$(CC) $(TEST_CFLAGS) -c tests/test_technologies.c -o test_technologies.o
+
+test_technologies: test_technologies.o list.o technologies.o
+	$(CC) $(TEST_CFLAGS) test_technologies.o list.o technologies.o $(LDFLAGS) -o test_technologies
 	./test_technologies
 
-# ---- MAP ----
-test_map:
-	$(CC) $(TEST_CFLAGS) tests/test_map.c src/game/map.c $(LDFLAGS) -o test_map
+# -------------------- MAP --------------------
+
+map.o:
+	$(CC) $(TEST_CFLAGS) -c src/game/map.c -o map.o
+
+test_map.o:
+	$(CC) $(TEST_CFLAGS) -c tests/test_map.c -o test_map.o
+
+test_map: test_map.o map.o
+	$(CC) $(TEST_CFLAGS) test_map.o map.o $(LDFLAGS) -o test_map
 	./test_map
 
-# ---- CITIES ----
-test_cities:
-	$(CC) $(TEST_CFLAGS) tests/test_cities.c \
-src/ressources/list.c \
-src/game/game.c \
-src/game/technologies.c \
-src/game/cities.c \
-src/game/map.c \
-src/game/deplacement.c \
-src/game/unit.c \
-src/game/barbares.c \
-src/game/sauvegarde.c \
-$(LDFLAGS) -o test_cities
+# -------------------- CITIES --------------------
+
+game.o:
+	$(CC) $(TEST_CFLAGS) -c src/game/game.c -o game.o
+
+cities.o:
+	$(CC) $(TEST_CFLAGS) -c src/game/cities.c -o cities.o
+
+unit.o:
+	$(CC) $(TEST_CFLAGS) -c src/game/unit.c -o unit.o
+
+barbares.o:
+	$(CC) $(TEST_CFLAGS) -c src/game/barbares.c -o barbares.o
+
+deplacement.o:
+	$(CC) $(TEST_CFLAGS) -c src/game/deplacement.c -o deplacement.o
+
+sauvegarde.o:
+	$(CC) $(TEST_CFLAGS) -c src/game/sauvegarde.c -o sauvegarde.o
+
+test_cities.o:
+	$(CC) $(TEST_CFLAGS) -c tests/test_cities.c -o test_cities.o
+
+test_cities: test_cities.o list.o game.o technologies.o cities.o map.o deplacement.o unit.o barbares.o sauvegarde.o
+	$(CC) $(TEST_CFLAGS) $^ $(LDFLAGS) -o test_cities
 	./test_cities
 
-# ---- UNIT ----
-test_unit:
-	$(CC) $(TEST_CFLAGS) tests/test_unit.c \
-src/ressources/list.c \
-src/game/game.c \
-src/game/technologies.c \
-src/game/cities.c \
-src/game/map.c \
-src/game/deplacement.c \
-src/game/unit.c \
-src/game/barbares.c \
-$(LDFLAGS) -o test_unit
+# -------------------- UNIT --------------------
+
+test_unit.o:
+	$(CC) $(TEST_CFLAGS) -c tests/test_unit.c -o test_unit.o
+
+test_unit: test_unit.o list.o game.o technologies.o cities.o map.o deplacement.o unit.o barbares.o
+	$(CC) $(TEST_CFLAGS) $^ $(LDFLAGS) -o test_unit
 	./test_unit
 
-# ---- DEPLACEMENT ----
-test_deplacement:
-	$(CC) $(TEST_CFLAGS) tests/test_deplacement.c \
-src/ressources/list.c \
-src/game/game.c \
-src/game/technologies.c \
-src/game/cities.c \
-src/game/map.c \
-src/game/deplacement.c \
-src/game/unit.c \
-src/game/barbares.c \
-$(LDFLAGS) -o test_deplacement
+# -------------------- DEPLACEMENT --------------------
+
+test_deplacement.o:
+	$(CC) $(TEST_CFLAGS) -c tests/test_deplacement.c -o test_deplacement.o
+
+test_deplacement: test_deplacement.o list.o game.o technologies.o cities.o map.o deplacement.o unit.o barbares.o
+	$(CC) $(TEST_CFLAGS) $^ $(LDFLAGS) -o test_deplacement
 	./test_deplacement
 
-# ---- BARBARES ----
-test_barbares:
-	$(CC) $(TEST_CFLAGS) tests/test_barbares.c \
-src/ressources/list.c \
-src/game/game.c \
-src/game/technologies.c \
-src/game/cities.c \
-src/game/map.c \
-src/game/deplacement.c \
-src/game/unit.c \
-src/game/barbares.c \
-$(LDFLAGS) -o test_barbares
+# -------------------- BARBARES --------------------
+
+test_barbares.o:
+	$(CC) $(TEST_CFLAGS) -c tests/test_barbares.c -o test_barbares.o
+
+test_barbares: test_barbares.o list.o game.o technologies.o cities.o map.o deplacement.o unit.o barbares.o
+	$(CC) $(TEST_CFLAGS) $^ $(LDFLAGS) -o test_barbares
 	./test_barbares
 
-# ---- SAUVEGARDE ----
-test_sauvegarde:
-	$(CC) $(TEST_CFLAGS) tests/test_sauvegarde.c \
-src/ressources/list.c \
-src/game/game.c \
-src/game/technologies.c \
-src/game/cities.c \
-src/game/map.c \
-src/game/deplacement.c \
-src/game/unit.c \
-src/game/barbares.c \
-src/game/sauvegarde.c \
-$(LDFLAGS) -o test_sauvegarde
+# -------------------- SAUVEGARDE --------------------
+
+test_sauvegarde.o:
+	$(CC) $(TEST_CFLAGS) -c tests/test_sauvegarde.c -o test_sauvegarde.o
+
+test_sauvegarde: test_sauvegarde.o list.o game.o technologies.o cities.o map.o deplacement.o unit.o barbares.o sauvegarde.o
+	$(CC) $(TEST_CFLAGS) $^ $(LDFLAGS) -o test_sauvegarde
 	./test_sauvegarde
 
 req:
