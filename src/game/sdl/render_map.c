@@ -13,6 +13,7 @@ static void render_texture_preserve_aspect(SDL_Renderer* renderer, SDL_Texture* 
 void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
     
     SDL_Renderer* renderer = app->renderer;
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
     int w, h;
     SDL_GetWindowSize(app->window, &w, &h);
@@ -76,6 +77,17 @@ void render_map(App* app, Map* map, Camera* cam, int selectedx, int selectedy) {
                 } else {
                     render_texture_preserve_aspect(renderer, app->unit_textures[1], dest); // ennemi (barbare)
                 }
+            }
+
+            if (map->cases[j][i].camp != NULL) {
+                SDL_Rect camp_rect = {
+                    px + hexw / 4,
+                    py + hexh / 4,
+                    hexw / 2,
+                    hexh / 2
+                };
+                SDL_SetRenderDrawColor(renderer, 255, 105, 180, 180);
+                SDL_RenderFillRect(renderer, &camp_rect);
             }
 
             if (j == selectedy && i == selectedx) {

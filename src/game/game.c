@@ -92,8 +92,6 @@ void game_next_turn(Game* game, Map* map) {
     if (game->status == 0) {
         game->tour++;
     // c'est ici qu'on changera le status si victoire ou defaite
-        
-    action_barbares(map, game);
     update_or(game);
     update_science(game);
     city_update_all_productions(game, map);
