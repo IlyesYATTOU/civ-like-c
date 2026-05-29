@@ -199,7 +199,11 @@ int main(int argc, char* argv[]) {
         case NewGame:
             break; // Continuer le lancement du jeu
         case LoadGame:
-            load_game(&game,&map, "save.csv");
+            if (!load_game(&game,&map, "save.csv")) {
+                cleanup_game_state(&map, &game, tech_root);
+                end_ncurses();
+                return 1;
+            }
             break; 
         case Options:
             break; // TODO: Implémenter les options

@@ -5,6 +5,58 @@
 #include "barbares.h"
 #include <string.h>
 
+static void clear_map_camps(Map* map) {
+    if (map == NULL) {
+        return;
+    }
+
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+
+    for (int y = 0; y < map_height; y++) {
+        for (int x = 0; x < map_width; x++) {
+            if (map->cases[y][x].camp != NULL) {
+                free(map->cases[y][x].camp);
+                map->cases[y][x].camp = NULL;
+            }
+        }
+    }
+}
+
+static void clear_loaded_state(Game* game, Map* map) {
+    if (game == NULL || map == NULL) {
+        return;
+    }
+
+    for (List* l = game->units; l != NULL; ) {
+        List* next = l->next;
+        Unit* unit = *(Unit**)l->data;
+        free_unit(unit, map, game);
+        l = next;
+    }
+
+    for (List* l = game->villes; l != NULL; ) {
+        List* next = l->next;
+        Ville* city = *(Ville**)l->data;
+        city_destroy(game, map, city);
+        l = next;
+    }
+
+    clear_map_camps(map);
+    free_map_contents(map);
+
+    game->tour = 1;
+    game->status = 0;
+    game->nb_ville = 0;
+    game->nb_units = 0;
+    game->science_totale = 0;
+    game->or_total = 0;
+    game->nb_camp_en_vie = 0;
+    game->nb_camp_rase = 0;
+    game->nb_barbares_en_vie = 0;
+    game->current_tech = NULL;
+}
+
 int save_game(Game* game, Map* map, const char* filename) {
     FILE* file = fopen(filename, "w");
     if (file == NULL) {
@@ -46,6 +98,9 @@ int load_game(Game* game, Map* map, const char* filename) {
     if (file == NULL) {
         return 0; // Échec de l'ouverture du fichier
     }
+
+    clear_loaded_state(game, map);
+
     char line[256];
     while (fgets(line, sizeof(line), file)) {
         char* token = strtok(line, ",");
@@ -142,10 +197,6 @@ int recreate_city(Game* game, Map* map, int x, int y, int population, int produc
     city->food_total = food_total;
     city->size = 0; // La taille de la ville sera mise à jour en fonction de sa population
     city->is_attacked = false;
-    city->projet = NULL; // Initialize projet to avoid freeing garbage in city_add_project
-    if (projet > 0) {
-        city_add_project(city, int_to_projet(projet)); // Associer le projet en cours à la ville
-    }
     city->batiments = malloc(sizeof(Batiments));
     city->batiments->caserne = false;
     city->batiments->grenier = false;
@@ -153,9 +204,13 @@ int recreate_city(Game* game, Map* map, int x, int y, int population, int produc
     city->batiments->biblioteque = false;
     city->batiments->marche = false;
     city->batiments->muraille = false;
+    city->projet = NULL; // Initialize projet to avoid freeing garbage in city_add_project
     game->villes = create_list(game->villes, &city, sizeof(Ville*));
     city_add_tile(city, y, x, map, game); // Associe la ville à sa propre case
     int_to_batiment(batiments, game, city); // Convertir l'entier en structure de bâtiments
+    if (projet > 0) {
+        city_add_project(city, int_to_projet(projet)); // Associer le projet en cours à la ville
+    }
     city_update_size(city, map, game); // Mettre à jour la taille de la ville en fonction de sa population
     return 1; // Succès de la recréation de la ville
 }

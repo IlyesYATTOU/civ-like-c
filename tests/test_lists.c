@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <signal.h>
-#include <snow.h>
+#include "../src/ressources/snow.h"
 
 int get_list_head(List* list){
     return *(int*)list->data;

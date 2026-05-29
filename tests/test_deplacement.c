@@ -1,7 +1,7 @@
 #include "../src/game/deplacement.h"
 #include "../src/game/map.h"
 #include <signal.h>
-#include <snow.h>
+#include "../src/ressources/snow.h"
 
 #include <stdlib.h>
 #include <stdio.h>

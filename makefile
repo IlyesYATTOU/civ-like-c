@@ -150,4 +150,7 @@ fclean: clean
 
 re: fclean all
 
+reset:
+	rm -f save.csv
+
 .PHONY: all clean fclean re test req
