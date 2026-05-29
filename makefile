@@ -1,7 +1,7 @@
 CC = gcc
 
 
-CFLAGS = -Wall -Wextra -Werror -std=c99 -I./src 
+CFLAGS = -Wall -Wextra -Werror -std=c99 -D_POSIX_C_SOURCE=200809L -I./src
 LDFLAGS = -lmenuw -lncursesw -ltinfo -lm 
 SDL_FLAGS = -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer
 TEST_CFLAGS = $(CFLAGS)
