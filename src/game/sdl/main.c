@@ -16,6 +16,30 @@
 #include "../unit.h"
 #include "interface_map.h"
 
+void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
+    if (map != NULL && game != NULL) {
+        for (List* l = game->units; l != NULL; ) {
+            List* next = l->next;
+            Unit* unit = *(Unit**)l->data;
+            free_unit(unit, map, game);
+            l = next;
+        }
+
+        for (List* l = game->villes; l != NULL; ) {
+            List* next = l->next;
+            Ville* city = *(Ville**)l->data;
+            city_destroy(game, map, city);
+            l = next;
+        }
+    }
+
+    if (tech_root != NULL) {
+        free_from_root(tech_root);
+    }
+
+    free_map_contents(map);
+}
+
 int main(int argc, char* argv[])
 {
     if (argc < 4) {
@@ -102,7 +126,9 @@ int main(int argc, char* argv[])
     
     int running = 1;
     MenuDem menuDem;
+    MenuPause mp;
     MenuDem_init(&menuDem, &app);
+    InitMenuPause(&mp,&app);
     interface_init(&interface,&app);
     int w, h;
     Etat etat = ETAT_MENU;
@@ -136,7 +162,7 @@ int main(int argc, char* argv[])
 
         
             
-            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menuDem, &etat, &interface);
+            inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menuDem, &etat, &interface, &mp);
             // Ne pas traiter le même clic qui vient d'ouvrir le menu
         }
         SDL_SetRenderDrawColor(app.renderer,0,0,0,255);
@@ -144,10 +170,13 @@ int main(int argc, char* argv[])
         if (etat == ETAT_MENU) {
             MenuDem_render(&menuDem, &app);
         }
-        if (etat == ETAT_JEU) {
+        if (etat == ETAT_JEU|| etat==ETAT_PAUSE) {
             render_map(&app, &map, &cam, selectedx, selectedy);
             Citymenu_Render(&app, &map, &cam, &citymenu, &game);
             interface_render(&interface, &app, &game);
+        }
+        if (etat == ETAT_PAUSE) {
+            RenderMenuPause(&mp,&app);
         }
 
         SDL_RenderPresent(app.renderer);
@@ -156,7 +185,7 @@ int main(int argc, char* argv[])
         
     }
 
-    cleanup_game_state(&map, &game);
+    cleanup_game_state(&map, &game,techroot);
     Citymenu_Destroy(&citymenu);
     Mix_FreeMusic(music_jeu);
     Mix_CloseAudio();

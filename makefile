@@ -114,8 +114,8 @@ test_barbares: test_barbares.o list.o game.o technologies.o cities.o map.o src/g
 	$(CC) $(TEST_CFLAGS) test_barbares.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_barbares
 	./test_barbares
 
-sdl : src/game/sdl/main.o src/game/sdl/render_map.o src/game/sdl/initSDL.o src/game/sdl/camera.o src/game/sdl/input.o src/game/sdl/ui.o src/game/sdl/main_menu.o src/game/sdl/interface_map.o src/game/sdl/arbre_tech.o  $(GAME_OBJ)
-	$(CC) $(CFLAGS) src/game/sdl/main.o src/game/sdl/camera.o src/game/sdl/input.o src/game/sdl/render_map.o src/game/sdl/initSDL.o src/game/sdl/ui.o src/game/sdl/main_menu.o src/game/sdl/interface_map.o src/game/sdl/arbre_tech.o $(GAME_OBJ) $(LDFLAGS) -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -o $(TEST_NAME)
+sdl : src/game/sdl/main.o src/game/sdl/render_map.o src/game/sdl/initSDL.o src/game/sdl/camera.o src/game/sdl/input.o src/game/sdl/ui.o src/game/sdl/main_menu.o src/game/sdl/interface_map.o src/game/sdl/arbre_tech.o src/game/sauvegarde.o  $(GAME_OBJ)
+	$(CC) $(CFLAGS) src/game/sdl/main.o src/game/sdl/camera.o src/game/sdl/input.o src/game/sdl/render_map.o src/game/sdl/initSDL.o src/game/sdl/ui.o src/game/sdl/main_menu.o src/game/sdl/interface_map.o src/game/sdl/arbre_tech.o src/game/sauvegarde.o $(GAME_OBJ) $(LDFLAGS) -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -o $(TEST_NAME)
 
 unit.o: src/game/unit.c
 	$(CC) $(CFLAGS) -c src/game/unit.c -o unit.o

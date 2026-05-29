@@ -15,3 +15,4 @@ test_deplacement
 test_map
 test_sauvegarde
 test_barbares_legacy.c
+savegame.sav

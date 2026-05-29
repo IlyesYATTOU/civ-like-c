@@ -23,23 +23,20 @@ void MenuDem_init(MenuDem *MenuDem, App *app) {
     MenuDem->b_quit = (SDL_Rect) {bx,by+3*bspacing,bw,bh};
 }
 
-void InitMenuPause(MenuPause *MenuPause, App *app) {
-    MenuPause->font = TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf", 32);
+void InitMenuPause(MenuPause *mp, App *app) {
+    mp->font = TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf", 32);
     int w,h;
     SDL_GetWindowSize(app->window, &w,&h);
 
-    float scalex = w/2;
-    float scaley = h/2;
-
-    int bx = (int)(scalex);
-    int bw= (int)(scalex);
-    int bh = (int)(scaley);
-    int by = (int)(scaley);
-    int bspacing = bh+10;
+    int bw =250;
+    int bh=55;
+    int bx = (w-bw)/2;
+    int bspacing = bh+15;
+    int by = h/2-bspacing;
     
-    MenuPause->b_resume = (SDL_Rect) {bx,by,bw,bh};
-    MenuPause->b_save = (SDL_Rect) {bx,by+bspacing,bw,bh};
-    MenuPause->b_quit = (SDL_Rect) {bx,by+2*bspacing,bw,bh};
+    mp->b_resume = (SDL_Rect) {bx,by,bw,bh};
+    mp->b_save = (SDL_Rect) {bx,by+bspacing,bw,bh};
+    mp->b_quit = (SDL_Rect) {bx,by+2*bspacing,bw,bh};
 }
 
 void MenuDem_render(MenuDem *MenuDem, App *app) {
@@ -62,6 +59,25 @@ void MenuDem_render(MenuDem *MenuDem, App *app) {
     render_bouton(app->renderer, MenuDem->font, MenuDem->b_load, "Load");
     render_bouton(app->renderer, MenuDem->font, MenuDem->b_quit, "Quit");
 
+    FILE *file =fopen("savegame.sav", "r");
+    if (file ==NULL) {
+        SDL_SetRenderDrawColor(app->renderer,100,100,100,255);
+        SDL_RenderFillRect(app->renderer, &MenuDem->b_load);
+        SDL_Color gris = {180,180,180,255};
+        SDL_Surface *surface = TTF_RenderText_Solid(MenuDem->font, "Load",gris);
+        SDL_Texture *texture = SDL_CreateTextureFromSurface(app->renderer,surface);
+        int tw,th;
+        SDL_QueryTexture(texture, NULL,NULL, &tw,&th);
+        SDL_Rect dest = {MenuDem->b_load.x+(MenuDem->b_load.w-tw)/2,MenuDem->b_load.y+(MenuDem->b_load.h-th)/2, tw,th};
+        SDL_RenderCopy(app->renderer,texture,NULL,&dest);
+        SDL_FreeSurface(surface);
+        SDL_DestroyTexture(texture);
+    }
+    else {
+        fclose(file);
+        render_bouton(app->renderer, MenuDem->font, MenuDem->b_load, "Load");
+    }
+
 
     int fontsizet = h/8;
     SDL_Color blanc = {255,255,255,255};
@@ -79,9 +95,32 @@ void MenuDem_render(MenuDem *MenuDem, App *app) {
     TTF_CloseFont(title);
 }
 
-void RenderMenuPause(MenuPause *MenuPause, App *app) {
-(void)MenuPause;
-(void)app;
+void RenderMenuPause(MenuPause *mp, App *app) {
+    int w,h;
+    SDL_GetWindowSize(app->window,&w,&h);
+
+    int bw =250;
+    int bh=55;
+    int bx = (w-bw)/2;
+    int bspacing = bh+15;
+    int by = (h/2)-bspacing;
+
+    mp->b_resume = (SDL_Rect) {bx,by,bw,bh};
+    mp->b_save = (SDL_Rect) {bx,by+bspacing,bw,bh};
+    mp->b_quit = (SDL_Rect) {bx,by+2*bspacing,bw,bh};
+
+    SDL_SetRenderDrawBlendMode(app->renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(app->renderer,0,0,0,150);
+    SDL_Rect overlay = {0,0,w,h};
+    SDL_RenderFillRect(app->renderer, &overlay);
+
+    SDL_SetRenderDrawColor(app->renderer,30,30,50,230);
+    SDL_Rect panel = {bx-20, by-20, bw+40, 3*bspacing+20};
+    SDL_RenderFillRect(app->renderer,&panel);
+
+    render_bouton(app->renderer, mp->font, mp->b_resume, "Reprendre");
+    render_bouton(app->renderer, mp->font, mp->b_save, "Sauvegarder");
+    render_bouton(app->renderer, mp->font, mp->b_quit, "Quitter");
 }
 
 int pointbutton(int x, int y, SDL_Rect rect) {

@@ -14,10 +14,11 @@
 #include "main_menu.h"
 #include "main.h"
 #include "interface_map.h"
+#include "../sauvegarde.h"
 
 void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
     int taille_case, int largeur, int hauteur, int *selectedx, int *selectedy,
-    Map* map, Citymenu* citymenu, Game* game, MenuDem *menu, Etat *etat, Interface *interface) {
+    Map* map, Citymenu* citymenu, Game* game, MenuDem *menu, Etat *etat, Interface *interface, MenuPause *mp) {
     (void)input; 
     (void)game;
     if (event->type == SDL_QUIT) {
@@ -69,16 +70,40 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         game_next_turn(game,map);
         break;
 
-        case SDLK_F12:
+        case (SDLK_F12):
         SDL_GetMouseState(&mousex, &mousey);
         printf("DEBUG UI - Position de la souris : X = %d, Y = %d\n", mousex, mousey);
         break;
+
+        case (SDLK_ESCAPE):
+        if (*etat ==ETAT_JEU) {
+            *etat = ETAT_PAUSE;
+        }
+        else if (*etat == ETAT_PAUSE) {
+            *etat = ETAT_JEU;
+        }
     }
         
     }
     if (event->type == SDL_MOUSEBUTTONDOWN) {
         int x = event->button.x;
         int y = event->button.y;
+
+        if (*etat == ETAT_PAUSE) {
+            if (pointbutton(x,y,mp->b_resume)==1) {
+                *etat = ETAT_JEU;
+                return;
+            }
+            if (pointbutton(x,y,mp->b_save)==1) {
+                save_game(game, map, "savegame.sav");
+                return;
+            }
+            if (pointbutton(x,y,mp->b_quit)==1) {
+                *etat = ETAT_MENU;
+                return;
+            }
+            return;
+        }
         if (*etat == ETAT_MENU) {
             if (pointbutton(x,y,menu->b_quit)==1) {
                 app->running =0;
@@ -86,9 +111,21 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
             if (pointbutton(x,y,menu->b_newgame)==1) {
                 *etat = ETAT_JEU;
             }
+            if (pointbutton(x,y,menu->b_load)==1) {
+                if (load_game(game,map, "savegame.sav")) {
+                    *etat=ETAT_JEU;
+                }
+                else {
+                    printf("Echec du chargement de la sauvegarde (sorry :( )\n");
+                }
+            }
             return;
         }
         if (*etat == ETAT_JEU) {
+            if (pointbutton(x,y,mp->b_save)==1) {
+                save_game(game,map, "savegame.sav");
+                return;
+            }
             if (pointbutton(x,y,interface->b_tour)==1) {
                 game_next_turn(game,map);
                 return;
@@ -119,42 +156,43 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
                 }
                 return;
             }
-        }
+        
 
-    // If the city menu is visible, let it consume button clicks first.
-    if (citymenu && citymenu->visible) {
-        if (event->type == SDL_MOUSEBUTTONDOWN && Citymenu_HandleEvent(event, citymenu, map, game)) {
-            return;
-        }
-        // Pas de second "return;" ici, ce qui permet de cliquer à côté du menu pour changer de case
-    }
-
-    int mx = event->button.x;
-    int my = event->button.y;
-
-    int mindist = -1;
-
-    for (int i = 0; i < hauteur; i++) {
-        for (int j = 0; j < largeur; j++) {
-
-            int hexw = taille_case;
-            int hexh = taille_case;
-
-            int cy = j * hexw + (i% 2) * (hexw / 2) + hexw / 2 -camera->y;
-            int cx = i * (hexh / 1.3) + (hexh / 1.5)-camera->x;
-
-            int dx = mx - cx;
-            int dy = my - cy;
-
-            int dist = dx * dx + dy * dy;
-
-            if (mindist == -1 || dist < mindist) {
-                mindist = dist;
-                *selectedx = i;
-                *selectedy = j;
+            // If the city menu is visible, let it consume button clicks first.
+            if (citymenu && citymenu->visible) {
+                if (Citymenu_HandleEvent(event, citymenu, map, game)) {
+                    return;
+                }
+                // Pas de second "return;" ici, ce qui permet de cliquer à côté du menu pour changer de case
             }
+
+            int mx = event->button.x;
+            int my = event->button.y;
+
+            int mindist = -1;
+
+            for (int i = 0; i < hauteur; i++) {
+                for (int j = 0; j < largeur; j++) {
+
+                    int hexw = taille_case;
+                    int hexh = taille_case;
+
+                    int cy = j * hexw + (i% 2) * (hexw / 2) + hexw / 2 -camera->y;
+                    int cx = i * (hexh / 1.3) + (hexh / 1.5)-camera->x;
+
+                    int dx = mx - cx;
+                    int dy = my - cy;
+
+                    int dist = dx * dx + dy * dy;
+
+                    if (mindist == -1 || dist < mindist) {
+                        mindist = dist;
+                        *selectedx = i;
+                        *selectedy = j;
+                    }
+                }
+            } 
         }
-    } 
     
     // Debug: print selection and whether there's a city
     if (*selectedy < 0 || *selectedy >= hauteur || *selectedx < 0 || *selectedx >= largeur) {
