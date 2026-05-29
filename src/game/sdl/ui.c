@@ -59,18 +59,18 @@ static UiZones ui_get_menu_zones(float scale_x, float scale_y) {
     return zones;
 }
 
-static void ui_draw_menu_zones(SDL_Renderer* renderer, const UiZones* zones) {
-    if (renderer == NULL || zones == NULL) {
-        return;
-    }
-    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(renderer, 25, 25, 45, 210);
-    SDL_RenderFillRect(renderer, &zones->left);
-    SDL_RenderFillRect(renderer, &zones->right);
-    SDL_SetRenderDrawColor(renderer, 200, 200, 210, 200);
-    SDL_RenderDrawRect(renderer, &zones->left);
-    SDL_RenderDrawRect(renderer, &zones->right);
-}
+// static void ui_draw_menu_zones(SDL_Renderer* renderer, const UiZones* zones) { (si besoin pour redessiner proprement)
+//     if (renderer == NULL || zones == NULL) {
+//         return;
+//     }
+//     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+//     SDL_SetRenderDrawColor(renderer, 25, 25, 45, 210);
+//     SDL_RenderFillRect(renderer, &zones->left);
+//     SDL_RenderFillRect(renderer, &zones->right);
+//     SDL_SetRenderDrawColor(renderer, 200, 200, 210, 200);
+//     SDL_RenderDrawRect(renderer, &zones->left);
+//     SDL_RenderDrawRect(renderer, &zones->right);
+// }
 
 static SDL_Rect ui_get_main_panel_rect(float scale_x, float scale_y) {
     int x1 = (int)(UI_MAIN_PANEL_X1 * scale_x);
@@ -680,7 +680,6 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
     
     } else if (cm->state == CITYMENU_STATE_BUILDING) {
         UiZones zones = ui_get_menu_zones(scale_x, scale_y);
-        ui_draw_menu_zones(renderer, &zones);
 
         int pad_x = (int)(UI_MENU_PAD_X * scale_x);
         int pad_y = (int)(UI_MENU_PAD_Y * scale_y);
@@ -774,7 +773,7 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
 
     } else if (cm->state == CITYMENU_STATE_UNITS) {
         UiZones zones = ui_get_menu_zones(scale_x, scale_y);
-        ui_draw_menu_zones(renderer, &zones);
+    
 
         int pad_x = (int)(UI_MENU_PAD_X * scale_x);
         int pad_y = (int)(UI_MENU_PAD_Y * scale_y);

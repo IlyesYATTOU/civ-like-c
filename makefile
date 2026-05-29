@@ -16,9 +16,6 @@ TEST_CFLAGS = $(CFLAGS) \
 LDFLAGS = -lmenuw -lncursesw -ltinfo -lm
 SDL_FLAGS = -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer
 
-# =========================
-# SOURCES COMMUNES
-# =========================
 
 GAME_SRC = \
 src/game/game.c \
@@ -33,9 +30,7 @@ src/game/initial_state.c \
 src/game/sauvegarde.c \
 src/ressources/list.c
 
-# =========================
-# SOURCES CLIENT NCURSES
-# =========================
+
 
 CLI_SRC = \
 src/game/client/render/layout.c \
@@ -51,9 +46,6 @@ src/game/client/input.c \
 src/game/client/ncurses_init.c \
 src/game/client/gamestate.c
 
-# =========================
-# SOURCES SDL
-# =========================
 
 SDL_SRC = \
 src/game/sdl/render_map.c \
@@ -66,16 +58,11 @@ src/game/sdl/interface_map.c \
 src/game/sdl/arbre_tech.c \
 src/game/sdl/main.c
 
-# =========================
-# MAIN UNIQUE
-# =========================
+
 
 MAIN_SRC = src/main.c
 LAUNCH_SRC = src/launch.c
 
-# =========================
-# OBJETS
-# =========================
 
 OBJ = $(GAME_SRC:.c=.o) \
 	  $(CLI_SRC:.c=.o) \
@@ -83,9 +70,7 @@ OBJ = $(GAME_SRC:.c=.o) \
 	  $(MAIN_SRC:.c=.o) \
 	  $(LAUNCH_SRC:.c=.o)
 
-# =========================
-# BUILD PRINCIPAL
-# =========================
+
 
 all: $(NAME)
 
@@ -98,16 +83,12 @@ cli: $(NAME)
 sdl: $(NAME)
 	./$(NAME) --mode sdl --width 30 --height 50 --barbarians 2 --turns 100
 
-# =========================
-# REGLE GENERIQUE
-# =========================
+
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# =========================
-# TESTS
-# =========================
+
 
 SNOW_HEADER = src/ressources/snow.h
 
@@ -127,9 +108,6 @@ test: \
 	test_barbares \
 	test_sauvegarde
 
-# =========================
-# OBJETS TESTS
-# =========================
 
 list.o: src/ressources/list.c
 	$(CC) $(CFLAGS) -c src/ressources/list.c -o list.o
@@ -149,9 +127,6 @@ map.o: src/game/map.c
 technologies.o: src/game/technologies.c
 	$(CC) $(CFLAGS) -c src/game/technologies.c -o technologies.o
 
-# =========================
-# TEST LISTS
-# =========================
 
 test_lists.o: tests/test_lists.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_lists.c -o test_lists.o
@@ -160,9 +135,6 @@ test_lists: test_lists.o list.o
 	$(CC) $(TEST_CFLAGS) test_lists.o list.o $(LDFLAGS) -o test_lists
 	./test_lists
 
-# =========================
-# TEST TECHNOLOGIES
-# =========================
 
 test_technologies.o: tests/test_technologies.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_technologies.c -o test_technologies.o
@@ -170,10 +142,6 @@ test_technologies.o: tests/test_technologies.c
 test_technologies: test_technologies.o list.o technologies.o
 	$(CC) $(TEST_CFLAGS) test_technologies.o list.o technologies.o $(LDFLAGS) -o test_technologies
 	./test_technologies
-
-# =========================
-# TEST CITIES
-# =========================
 
 test_cities.o: tests/test_cities.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_cities.c -o test_cities.o
@@ -206,9 +174,6 @@ test_cities: \
 
 	./test_cities
 
-# =========================
-# TEST UNIT
-# =========================
 
 test_unit.o: tests/test_unit.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_unit.c -o test_unit.o
@@ -239,10 +204,6 @@ test_unit: \
 
 	./test_unit
 
-# =========================
-# TEST DEPLACEMENT
-# =========================
-
 test_deplacement.o: tests/test_deplacement.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_deplacement.c -o test_deplacement.o
 
@@ -272,9 +233,7 @@ test_deplacement: \
 
 	./test_deplacement
 
-# =========================
-# TEST MAP
-# =========================
+
 
 test_map.o: tests/test_map.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_map.c -o test_map.o
@@ -282,10 +241,6 @@ test_map.o: tests/test_map.c
 test_map: test_map.o map.o
 	$(CC) $(TEST_CFLAGS) test_map.o map.o $(LDFLAGS) -o test_map
 	./test_map
-
-# =========================
-# TEST BARBARES
-# =========================
 
 test_barbares.o: tests/test_barbares.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_barbares.c -o test_barbares.o
@@ -316,9 +271,6 @@ test_barbares: \
 
 	./test_barbares
 
-# =========================
-# TEST SAUVEGARDE
-# =========================
 
 test_sauvegarde.o: tests/test_sauvegarde.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_sauvegarde.c -o test_sauvegarde.o
@@ -350,10 +302,6 @@ test_sauvegarde: \
 	-o test_sauvegarde
 
 	./test_sauvegarde
-
-# =========================
-# CLEAN
-# =========================
 
 clean:
 	rm -f $(OBJ)
