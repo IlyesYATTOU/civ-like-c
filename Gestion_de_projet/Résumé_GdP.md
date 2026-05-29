@@ -13,5 +13,4 @@
 - Très peu de compte-rendus de réunion ont été pris pendant les réunions, ce qui rend l'historique du projet assez floue.
 
 ## Pour les prochains projets:
-Idée proposée: S'inspirer de l'organisation d'Anim'Est
 Pour ce projet, on a beaucoup de sous-tâches différentes et il est difficile de segmenter le projet dès le début, ou bien d'attribuer équitablement les tâches à tout le monde. Une manière de faire serait d'écrire une liste "to-do" de tâches simples à faire, qui se créerait au fil du temps, et les membres du projet se désigneraient pour faire les tâches du "todo".
