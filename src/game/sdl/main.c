@@ -91,6 +91,7 @@ int main(int argc, char* argv[])
     Citymenu citymenu = {0};
     Citymenu_Init(&citymenu, &app);
     
+    int running = 1;
     MenuDem menuDem;
     MenuDem_init(&menuDem, &app);
     interface_init(&interface,&app);

@@ -161,12 +161,9 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
     } else {
         if (citymenu->state == CITYMENU_STATE_MOVE && citymenu->selected_unit != NULL) {
             Unit* u = citymenu->selected_unit;
-            if (DeplacementValide(map, *selectedx, *selectedy, *selectedx, *selectedy)) {
-               MoveUnitToDestination(game, map, u, *selectedx, *selectedy);
-               printf("Ordre de deplacement envoye vers la case (%d, %d)\n", *selectedy, *selectedx);
-            } else {
-               printf("Deplacement impossible vers (%d, %d)\n", *selectedy, *selectedx);
-            }
+
+            MoveUnitToDestination(game, map, u, *selectedx, *selectedy);
+            printf("Ordre de deplacement envoye vers la case (%d, %d)\n", *selectedy, *selectedx);
 
             // Une fois le deplacement gere, on referme/reset le menu
             citymenu->visible = 0;

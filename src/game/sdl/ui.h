@@ -8,10 +8,16 @@
 #include "camera.h"
 #include "../map.h"
 #include "../game.h"
+#include "../building.h"
 
 typedef enum {
     CITYMENU_ACTION_NONE,
     CITYMENU_ACTION_TRAIN_UNIT,
+    CITYMENU_ACTION_TRAIN_PREV,
+    CITYMENU_ACTION_TRAIN_NEXT,
+    CITYMENU_ACTION_BUILD_PREV,
+    CITYMENU_ACTION_BUILD_NEXT,
+    CITYMENU_ACTION_BUILD_CREATE,
     CITYMENU_ACTION_BUILDING,
     CITYMENU_ACTION_UNITS,
     CITYMENU_ACTION_MOVE_UNIT,
@@ -23,6 +29,7 @@ typedef enum {
 typedef enum {
     CITYMENU_STATE_MAIN,
     CITYMENU_STATE_UNITS,
+    CITYMENU_STATE_BUILDING,
     CITYMENU_STATE_MOVE,
     CITYMENU_STATE_ATTACK
 } CitymenuState;
@@ -40,6 +47,8 @@ typedef struct Citymenu {
     CitymenuState state;
     Ville *selected_city;
     Unit *selected_unit;
+    UnitType train_unit_type;
+    BuildingType build_type;
     CitymenuAction selection;
     SDL_Rect panel;
     TTF_Font *font;
