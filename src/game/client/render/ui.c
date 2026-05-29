@@ -19,6 +19,7 @@ WINDOW *unit_win = NULL;
 WINDOW *tech_tree = NULL;
 WINDOW *city_win = NULL;
 WINDOW *createunit_win = NULL;
+WINDOW *WinorLoseScreen = NULL;
 
 char bottom_msg[512] = "";
 int bottom_msg_timer = 0;
@@ -69,11 +70,38 @@ void InitUI() { // Initialise les fenêtres pour l'interface utilisateur. Si les
     if (tech_view_w < 1) tech_view_w = 1;
     if (tech_view_h < 1) tech_view_h = 1;
     CameraInitTech(tech_view_w, tech_view_h);
+
+    WinorLoseScreen = newwin(LINES, COLS, 0, 0); // Initialise la fenêtre d'écran de victoire/défaite
+
 }
 
 void DrawBackground() { // Efface la zone de la carte en dessinant des espaces.
     werase(map_win); // werase efface le contenu de la fenêtre spécifiée en remplissant la zone avec des espaces et en réinitialisant les attributs de tous les caractères à leurs valeurs par défaut.
 }
+
+void DrawLosingOrWiningScreen() { // Affiche un écran de victoire ou de défaite en fonction de la variable LoosingorWiningScreen
+    werase(WinorLoseScreen);
+    box(WinorLoseScreen, 0, 0);
+
+    if (LoosingorWiningScreen == 1) {
+        mvwprintw(WinorLoseScreen, LINES/2, (COLS - strlen("VICTOIRE !"))/2, "VICTOIRE !");
+
+        int current_score = 0;
+        char score_msg[50];
+        snprintf(score_msg, sizeof(score_msg), "Score: %d", current_score);
+        mvwprintw(WinorLoseScreen, LINES/2 + 1, (COLS - strlen(score_msg))/2, "%s", score_msg);
+
+    } else if (LoosingorWiningScreen == 2) {
+        mvwprintw(WinorLoseScreen, LINES/2, (COLS - strlen("DEFAITE..."))/2, "DEFAITE...");
+        int current_score = 0;
+        char score_msg[50];
+        snprintf(score_msg, sizeof(score_msg), "Score: %d", current_score);
+        mvwprintw(WinorLoseScreen, LINES/2 + 1, (COLS - strlen(score_msg))/2, "%s", score_msg);
+    }
+
+    wrefresh(WinorLoseScreen);
+}
+
 
 void DrawTopUi(Game* game) { // Dessine une interface utilisateur en haut de l'écran. Affiche des informations sur le jeu, le tour actuel, etc.
     werase(top_ui);

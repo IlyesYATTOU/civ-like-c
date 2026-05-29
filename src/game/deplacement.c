@@ -370,7 +370,9 @@ void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, 
 
     if (x_start == x_destination && y_start == y_destination) return;
 
-    Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, unit->pm, unit->ally);
+     /* Compute full path to destination (do not limit by current PM),
+         movement will be limited when applying steps below using unit->pm. */
+     Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, 99999, unit->ally);
     if (node == NULL) return;
 
     Point chemin[500];
@@ -386,14 +388,19 @@ void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, 
 
         unit->pm -= cout;
 
-        if (map->cases[next_y][next_x].unit != NULL && (next_x != x_destination || next_y != y_destination)) {
-            fightclub(unit->x, unit->y, next_x, next_y, map, game);
-            if (map->cases[next_y][next_x].unit == NULL) {
-                MoveUnitToCase(game, map, unit, next_x, next_y);
+        if (map->cases[next_y][next_x].unit != NULL) {
+            Unit* target_unit = map->cases[next_y][next_x].unit;
+            if (target_unit->ally != unit->ally) {
+                fightclub(unit->x, unit->y, next_x, next_y, map, game);
+                if (map->cases[next_y][next_x].unit == NULL) {
+                    MoveUnitToCase(game, map, unit, next_x, next_y);
+                } else {
+                    break;
+                }
             } else {
                 break;
             }
-        } else if (map->cases[next_y][next_x].ville != NULL && unit->ally == 0 && (next_x != x_destination || next_y != y_destination)) {
+        } else if (map->cases[next_y][next_x].ville != NULL && unit->ally == 0) {
             fightclub(unit->x, unit->y, next_x, next_y, map, game);
             if (map->cases[next_y][next_x].ville == NULL) {
                 MoveUnitToCase(game, map, unit, next_x, next_y);

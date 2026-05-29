@@ -169,7 +169,6 @@ int get_node_index(Tech* tech);
 
 extern int to_unlock; //nombre de technologies restantes à débloquer pour atteindre la victoire. Si cette valeur atteint zéro, le joueur gagne la partie.
 
-
 #define MAX_TECHS 1000
 extern TechNode nodes[MAX_TECHS]; //tableau de tous les noeuds de l'arbre des technologies, pour pouvoir y accéder facilement lors du calcul de la profondeur et de la position en Y de chaque technologie.
 extern int NodeCount; //nombre de noeuds dans l'arbre des technologie

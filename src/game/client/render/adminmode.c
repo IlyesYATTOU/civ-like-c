@@ -122,7 +122,7 @@ void AdminModeInspectTile(Map* map, Game* game, int x, int y) {
 	mvwprintw(info, line++, 2, "ADMIN INSPECT - Case (%d,%d)", x, y);
 	mvwprintw(info, line++, 2, "Terrain: %s", terrain_name(c->TypeDeTerrain));
 	mvwprintw(info, line++, 2, "Ressource: %s", ressource_name(c->Ressources));
-	mvwprintw(info, line++, 2, "Occupee: unite=%s | ville=%s", c->unit ? "oui" : "non", c->ville ? "oui" : "non");
+	mvwprintw(info, line++, 2, "Occupee: unite=%s | ville=%s | camp=%s", c->unit ? "oui" : "non", c->ville ? "oui" : "non", c->camp ? "oui" : "non");
 
 	line++;
 	mvwprintw(info, line++, 2, "Unite:");

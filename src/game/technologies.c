@@ -313,8 +313,6 @@ int get_node_index(Tech* tech) {
 
 
 
-
-
 // void ComputeDepth(Tech* tech, int depth) { //calcule la profondeur de chaque technologie. Ancien travail
 //     if (!tech) {
 //         return;

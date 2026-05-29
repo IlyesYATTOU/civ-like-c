@@ -5,8 +5,10 @@
 #include "cities.h"
 #include "map.h"
 #include "unit.h"
+#include "barbares.h"
 
 int max_turn = 200;
+int max_barbarians = 3;
 
 void game_init(Game* game) {
     game->tour = 1;
@@ -14,12 +16,14 @@ void game_init(Game* game) {
     game->nb_ville = 0;
     game->nb_units = 0;
     game->science_totale = 0;
-    game->or_total = 0;
+    game->or_total = 10;
     game->units = NULL;
     game->villes = NULL;
     game->nb_unit = 0;
     game->tech_progress = NULL;
     game->current_tech = NULL;
+    game->tours_villes=0;
+    game->tours_prod_nulle=0;
 }
 
 void game_end(Game* game) {
@@ -95,7 +99,10 @@ void game_next_turn(Game* game, Map* map) {
     if (game->status == 0) {
         game->tour++;
     // c'est ici qu'on changera le status si victoire ou defaite
-    update_gold(game, map);
+        
+    tour_barbares(map, max_barbarians, game);
+    update_or(game);
+    //update_gold(game, map);
     update_science(game);
     city_update_all_productions(game, map);
     city_update_all_populations(game, map);
@@ -143,7 +150,7 @@ int score(Game* game) {
         Ville* ville = *(Ville**)l->data;
         score += ville->population*20 + 50;
     }
-    score += 10 - to_unlock;
+    score += 9 - to_unlock;
     score += max_turn - game->tour;
     return score;
 }

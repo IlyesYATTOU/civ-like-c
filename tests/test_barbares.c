@@ -77,6 +77,42 @@ describe(Barbares){
         asserteq_int(city->hp, 10, "City should still have 10 HP after being attacked by an allied unit");
         asserteq_ptr(map->cases[5][5].ville, city, "City should not be destroyed and should still be on the map");
     }
+    it("creates a barbare with correct stats") {
+        create_camp(5, 5, map, game);
+        create_barbare(map->cases[5][5].camp, map, game);
+        Unit* barbare = map->cases[5][5].unit;
+        asserteq_int(barbare->hp, 40, "Barbarian should have 40 HP");
+        asserteq_int(barbare->attack, 15, "Barbarian should have 15 attack");
+        asserteq_int(barbare->defense, 3, "Barbarian should have 1 defense");
+        asserteq_int(barbare->pm, 3, "Barbarian should have 3 movement points");
+        asserteq_int(barbare->pm_max, 3, "Barbarian should have a maximum of 3 movement points");
+    }
+    it("leads barbarians toward nearest target") {
+        create_camp(5, 5, map, game);
+        create_barbare(map->cases[5][5].camp, map, game);
+        Unit* barbare = map->cases[5][5].unit;
+        unit_create(COLON, 10, 10, map, game);
+        int a= city_create(game, map, 10, 10);
+        asserteq_int(a, 1, "City should be created successfully");
+        Point* target = Find_target_barbare(game, barbare, map);
+        asserteq_int(target->x, 10, "Barbarian should move towards the city");
+        asserteq_int(target->y, 10, "Barbarian should move towards the city");
+        dirige_barbare(barbare, map, game);
+        assertneq_int(barbare->x, 5, "Barbarian should move one step towards the city");
+        assertneq_int(barbare->y, 5, "Barbarian should move one step towards the city");
+        free(target);
+    }
+    it("attacks the nearest target when adjacent") {
+        create_camp(5, 5, map, game);
+        create_barbare(map->cases[5][5].camp, map, game);
+        Unit* barbare = map->cases[5][5].unit;
+        unit_create(GUERRIER, 6, 5, map, game);
+        action_barbares(map, game);
+        Unit* defender = map->cases[5][6].unit;
+        asserteq_int(list_size(game->units), 2, "There should still be two units on the map");
+        assertneq_ptr(defender, barbare, "Barbarian should attack but not kill the target");
+        
+    }
 }
 
 snow_main();

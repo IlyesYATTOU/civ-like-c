@@ -14,7 +14,10 @@
 #define COLOR_PAIR_DESERT   5
 #define COLOR_PAIR_TOUNDRA  6
 #define COLOR_PAIR_CURSOR   7
-#define COLOR_PAIR_CITY_OUTLINE 9
+#define COLOR_PAIR_UNIT_ALLY 8
+#define COLOR_PAIR_UNIT_BARBARIAN 9
+#define COLOR_PAIR_CITY_OUTLINE 10
+#define COLOR_PAIR_CAMP 14
 
 #define HEX_MIN_W 4
 #define HEX_MIN_H 3
@@ -60,6 +63,7 @@ extern WINDOW* bottom_ui;
 extern WINDOW* tech_tree;
 extern WINDOW* city_win;
 extern WINDOW* createunit_win;
+extern WINDOW* WinorLoseScreen;
 
 void ComputeLayout(); // Calcule les dimensions de la carte et de l'interface utilisateur en fonction de la taille du terminal, et initialise la caméra en conséquence.
 void DrawMap(Map *map); // Dessine la carte à l'écran en fonction de la position de la caméra. Affiche uniquement les hexagones visibles dans la zone de la carte.

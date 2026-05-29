@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 *.o
 program
 test_lists
@@ -15,3 +16,23 @@ test_deplacement
 test_map
 test_sauvegarde
 test_barbares_legacy.c
+=======
+*.o
+program
+test_lists
+test_cities
+snow/snow.h
+tests/test_technologies_legacy.c
+tests/test_barbares_snow.c
+test_technologies
+test_unit
+*.csv
+makefile_pour_eric
+tests/test_runner
+test_barbares
+test_deplacement
+test_map
+test_sauvegarde
+test_barbares_legacy.c
+savegame.sav
+>>>>>>> 5236598015cd8d821ee6b1092555f75d14843395

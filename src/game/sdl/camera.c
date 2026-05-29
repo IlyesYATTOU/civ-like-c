@@ -18,7 +18,8 @@ void camera_center_on(Camera* cam, int x, int y, int screen_w, int screen_h) {
     cam->y = y - screen_h / 2;
 }
 
-void camera_zoom(Camera* cam, float zoom_factor) {
+void camera_zoom(Camera* cam, float zoom_factor, int x, int y) {
+    float old_zoom = cam->zoom;
     cam->zoom *= zoom_factor;
     if (cam->zoom > 10.0) {
         cam->zoom = 10.0;
@@ -26,6 +27,9 @@ void camera_zoom(Camera* cam, float zoom_factor) {
     if (cam->zoom < 0.7) {
         cam->zoom = 0.7;
     }
+
+    cam->x = (int) ( (cam->x+x)* cam->zoom/old_zoom-x);
+    cam->y = (int) ( (cam->y+y)* cam->zoom/old_zoom-y);
 }
 
 void camera_place(Camera* cam, int x, int y) {

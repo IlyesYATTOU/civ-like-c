@@ -34,9 +34,9 @@ void init_ncurses() {
         init_pair(TECH_PAIR_AVAILABLE, COLOR_CYAN,   COLOR_BLACK);
         init_pair(TECH_PAIR_LOCKED,    COLOR_WHITE,   COLOR_BLACK);
         init_pair(TECH_PAIR_CURRENT,   COLOR_MAGENTA, COLOR_BLACK);
-        //Couleur gold
-        init_pair(8, COLOR_YELLOW,   COLOR_BLACK); // Couleur pour les unités (modifiable)
-        init_pair(9, COLOR_RED,   COLOR_BLACK); // Couleur pour les unités ennemies
+        init_pair(COLOR_PAIR_UNIT_ALLY, COLOR_YELLOW, COLOR_BLACK);
+        init_pair(COLOR_PAIR_UNIT_BARBARIAN, COLOR_RED, COLOR_BLACK);
+        init_pair(COLOR_PAIR_CAMP, COLOR_MAGENTA, COLOR_BLACK);
     }
     else {
         endwin();

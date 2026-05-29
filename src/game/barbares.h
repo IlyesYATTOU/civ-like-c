@@ -147,5 +147,11 @@ void tour_barbares(Map* map, int N, Game* game);
  */
 void create_barbare(Camp* camp, Map* map, Game* game);
 
-
+/** 
+ * @brief Compte le nombre de barbares en vie.
+ * @param game La structure du jeu.
+ * @return Le nombre de barbares en vie.
+ * @author Louis Bernamont
+ */
+int nombre_barbares_en_vie(Game* game);
 #endif

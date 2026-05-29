@@ -154,6 +154,8 @@ typedef struct Game {
     int nb_camp_rase; // Nombre de camps barbares rasés;
     int nb_camp_en_vie;
     int nb_barbares_en_vie;
+    int tours_villes;
+    int tours_prod_nulle;
 } Game; 
 
 void game_init(Game* game);
@@ -170,5 +172,6 @@ void update_science(Game *game);
 int score(Game* game);
 
 extern int max_turn;
+extern int max_barbarians;
 
 #endif
