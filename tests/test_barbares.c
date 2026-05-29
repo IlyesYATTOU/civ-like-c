@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
-#include <snow.h>
+#include "../src/ressources/snow.h"
 #include <string.h>
 
 describe(Barbares){

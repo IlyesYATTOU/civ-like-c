@@ -6,7 +6,7 @@
 #include "../src/game/sauvegarde.h"
 #include "../src/game/technologies.h"
 #include <signal.h>
-#include <snow.h>
+#include "../src/ressources/snow.h"
 
 #include <stdlib.h>
 #include <stdio.h>

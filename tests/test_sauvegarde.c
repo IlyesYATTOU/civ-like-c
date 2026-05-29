@@ -7,7 +7,7 @@
 #include "../src/game/barbares.h"
 #include "../src/game/cities.h"
 #include <signal.h>
-#include <snow.h>
+#include "../src/ressources/snow.h"
 
 #include <stdlib.h>
 #include <stdio.h>
