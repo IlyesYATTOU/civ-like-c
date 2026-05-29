@@ -184,6 +184,5 @@ double smoothstep(double w) -> Idem
 void print_map(Map* map) -> Affiche la map
 
 
-
 >>>>>>> main
 >>>>>>> 0d960d184c38b0ffa31a4ff2ab54269464751081

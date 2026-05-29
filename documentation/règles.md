@@ -27,4 +27,4 @@ Si les dépenses d'une ville en nourriture compensent parfaitement sa production
 
 ### Villes - production
 
-Nous avons décidé que la production des villes augmenterai même si aucun projet est en cours.
+Nous avons décidé que la production des villes augmenterai même si aucun projet est en cours.(à voire...)

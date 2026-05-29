@@ -14,6 +14,7 @@
 #include "../building.h"
 #include "../cities.h"
 #include "../barbares.h"
+#include "../sauvegarde.h"
 
 // Recherche du voisin dans une direction relative (0=UP,1=DOWN,2=LEFT,3=RIGHT)
 static TechNode* FindNeighborInDirection(TechNode* cur, int dir) {
@@ -123,7 +124,12 @@ int handle_input(int ch, int *CurseurX, int *CurseurY, Map* map, Game* game) {
             case KEY_DOWN:
                 if (*CurseurY < map_effective_height(map) - 1) (*CurseurY)++;
                 break;
-
+            
+            case 'o': // CTRL + S
+            case 'O':
+                save_game(game, map,"save.csv");
+                SetBottomMessage("Partie sauvegardee", 30);
+                break;
             case 'a':
             case 'A':
                 AdminModeToggle();

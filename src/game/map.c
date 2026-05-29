@@ -296,6 +296,7 @@ void generate_map(Map *map, int seed) {
     }
     srand(seed);
     initmap(map);
+    map->seed = seed;
     int k = closest_to_k_divider(map->largeur, 4.5);
     double** altitude_array = generate_perlin_noise(k, map->largeur, map->hauteur);
     double** temperature_array = generate_perlin_noise(k, map->largeur, map->hauteur);
@@ -397,7 +398,7 @@ void destroy_map(Map* map) {
                 free(city->batiments);
                 free(city);
             }
-            free(map->cases[y][x].unit);
+            /* Ne pas liberer les unités ici*/
         }
     }
 }

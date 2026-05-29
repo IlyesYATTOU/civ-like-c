@@ -156,6 +156,7 @@ int main(int argc, char* argv[])
         
     }
 
+    cleanup_game_state(&map, &game);
     Citymenu_Destroy(&citymenu);
     Mix_FreeMusic(music_jeu);
     Mix_CloseAudio();

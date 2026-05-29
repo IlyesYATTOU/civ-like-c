@@ -56,6 +56,10 @@ void test_on_vecteur(void){
     printf("Vecteur aléatoire: ");
     print_vector(vect1);
 
+    destroy_vecteur(vect1);
+    destroy_vecteur(vect2);
+    destroy_vecteur(vect3);
+
 }
 
 int main(){

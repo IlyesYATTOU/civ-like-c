@@ -158,15 +158,40 @@ void city_update_health(Ville* city);
  */
 void city_update_all_healths(Game* game);
 
+/** @brief Calcule le coût d'entretien de toutes les villes
+ *  @param game Le jeu
+ *  @return Le coût d'entretien total des villes
+ */
 int entretien_cities(Game* game);
 
-void update_gold(Game* game);
+/** @brief Met à jour l'or du jeu et sacrifie une unitée ou lance une grève si le joueur n'a plus d'or
+ *  @param game Le jeu
+ *  @param map La carte
+ */
+void update_gold(Game* game, Map* map);
 
+/** @brief Divise la production de toutes les villes par deux lors d'une grève
+ *  @param game Le jeu
+ */
 void half_production(Game* game);
 
+/** @brief getter pour verifier qu'aucune des villes n'a de production, utilisé pour vérifier les conditions de grève
+ *  @param game Le jeu
+ *  @return 1 si aucune ville n'a de production, 0 sinon
+ */
 int cities_no_production(Game* game);
 
+/** @brief Met à jour la production d'une ville si elle a un projet en cours
+ *  @param game Le jeu
+ *  @param map La carte
+ *  @param city La ville à mettre à jour
+ */
 void city_update_production(Game* game, Map* map, Ville* city);
+
+/** @brief Met à jour la production de toutes les villes
+ *  @param game Le jeu
+ *  @param map La carte
+ */
 void city_update_all_productions(Game* game, Map* map);
 
 /** @brief Étend une ville de manière récursive jusqu'à une distance donnée
@@ -186,4 +211,54 @@ void city_expand_recursive(Ville* city, Map* map, Game* game, int y, int x, int 
  */
 void city_shrink_to_size(Ville* city, Map* map, int nouvelle_taille);
 
+/** @brief Calcule la population totale de toutes les villes, utile pour calculer le score
+ *  @param game Le jeu
+ *  @return La population totale de toutes les villes
+ */
+int city_total_population(Game* game);
+
+/** @brief Convertit un pointeur vers une structure de bâtiments en un entier
+ *  @param batiments La structure de bâtiments à convertir
+ *  @return L'entier représentant les bâtiments
+ */
+int batiment_to_int(Batiments* batiments);
+
+/** @brief Convertit un entier en une structure de bâtiments et force la construction des bâtiments correspondants dans une ville
+ *  @param value L'entier à convertir
+ *  @param game Le jeu
+ *  @param city La ville dans laquelle construire les bâtiments
+ *  @return 1 si la conversion et la construction ont réussi, 0 sinon
+ */
+int int_to_batiment(int value, Game* game, Ville* city);
+
+/** @brief Force la construction d'un projet dans une ville
+ *  @param city La ville dans laquelle construire le projet
+ *  @param type Le type de projet à construire
+ *  @param game Le jeu
+ *  @return 1 si le projet a été construit avec succès, 0 sinon
+ */
+int force_build(Ville* city, Projet_type type, Game* game);
+
+/** @brief Vérifie si le joueur a remporté la victoire territoriale en ayant au moins 10 villes pendant 5 tours consécutifs
+ *  @param game Le jeu
+ *  @return 1 si le joueur a remporté la victoire, 0 sinon
+ */
+int city_victory(Game* game);
+
+/** @brief Convertit un pointeur vers un projet en un entier
+ *  @param projet Le projet à convertir
+ *  @return L'entier représentant le projet
+ */
+int city_projet_to_int(Projet* projet);
+
+/** @brief Convertit un entier en un type de projet
+ *  @param value L'entier à convertir
+ *  @return Le type de projet correspondant
+ */
+Projet_type int_to_projet(int value);
+
+extern int turn_with_ten_cities;
+extern int tour_sans_prod;
+extern bool strike;
+extern bool sacrificed;
 #endif // CITIES_H

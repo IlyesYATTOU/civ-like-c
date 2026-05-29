@@ -127,6 +127,7 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         wattroff(map_win, border_style);
 
         bool has_ville = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].ville);
+        bool has_camp = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].camp);
 
         wattron(map_win, style);
         if (!has_ville && !has_unit) {
@@ -135,6 +136,9 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
             draw_str(sy, sx, 1, 1, "   ");
             if (has_ville) {
                 draw_char(sy, sx, 1, 1, 'V');
+            }
+            if (has_camp) {
+                draw_char(sy, sx, 1, 1, 'C');
             }
         }
         if (has_camp) {
@@ -189,9 +193,10 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
         
 
         bool has_ville = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].ville);
+        bool has_camp = (map && map_x >= 0 && map_x < MapRuntimeLargeur && map_y >= 0 && map_y < MapRuntimeHauteur && map->cases[map_y][map_x].camp);
 
         wattron(map_win, style);
-        if (!has_ville && !has_unit) {
+        if (!has_ville && !has_unit && !has_camp) {
             draw_str(sy, sx, 2, 1, p.large_r1);
             draw_str(sy, sx, 1, 2, p.large_r2);
             draw_str(sy, sx, 1, 3, p.large_r3);
@@ -201,6 +206,9 @@ void DrawHex(int sx, int sy, int style, Terrain t, int border_color, Terrain t_a
             draw_str(sy, sx, 1, 3, "      ");
             if (has_ville) {
                 draw_city_sprite(sx, sy, map_x, map_y, map->cases[map_y][map_x].ville, map);
+            }
+            if (has_camp) {
+                draw_char(sy, sx, 3, 2, 'C');
             }
         }
         if (has_camp) {

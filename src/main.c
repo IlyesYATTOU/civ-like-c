@@ -15,6 +15,8 @@
 #include "game/game.h"
 #include "game/cities.h"
 #include "game/unit.h"
+#include "game/sauvegarde.h"
+#include "game/barbares.h"
 
 
 static void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
@@ -112,7 +114,7 @@ static int find_spawn_tile(Map* map, int* out_x, int* out_y) {
 
     for (int y = 0; y < map_height; y++) {
         for (int x = 0; x < map_width; x++) {
-            if (map->cases[y][x].TypeDeTerrain != Eau) {
+            if (map->cases[y][x].TypeDeTerrain == Plaine) {
                 land_count++;
             }
         }
@@ -127,7 +129,7 @@ static int find_spawn_tile(Map* map, int* out_x, int* out_y) {
 
     for (int y = 0; y < map_height; y++) {
         for (int x = 0; x < map_width; x++) {
-            if (map->cases[y][x].TypeDeTerrain != Eau) {
+            if (map->cases[y][x].TypeDeTerrain == Plaine) {
                 if (current == target) {
                     *out_x = x;
                     *out_y = y;
@@ -149,6 +151,10 @@ static void setup_initial_state(Map* map, Game* game, int* out_x, int* out_y) {
         unit_create(COLON, spawn_x, spawn_y, map, game);
         city_create(game, map, spawn_y, spawn_x);
         unit_create(GUERRIER, spawn_x, spawn_y, map, game);
+        create_random_camp(map, game);
+        for (int i = 0; i < 3; i++) {
+            create_random_camp(map, game);
+        }
         if (out_x != NULL) {
             *out_x = spawn_x;
         }
@@ -201,7 +207,12 @@ int main(int argc, char* argv[]) {
         case NewGame:
             break; // Continuer le lancement du jeu
         case LoadGame:
-            break; // TODO: Implémenter le chargement de partie
+            if (!load_game(&game,&map, "save.csv")) {
+                cleanup_game_state(&map, &game, tech_root);
+                end_ncurses();
+                return 1;
+            }
+            break; 
         case Options:
             break; // TODO: Implémenter les options
         case Exit:

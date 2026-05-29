@@ -8,6 +8,10 @@
 #include "game.h"
 #include "deplacement.h"
 #include "unit.h"
+#include "technologies.h"
+
+bool strike = false;
+bool sacrificed = false;
 
 static void free_voisins_array(int** array, int nb) {
     if (array == NULL) return;
@@ -134,6 +138,7 @@ int city_create(Game* game, Map* map, int y, int x) {
     int** voisins = create_voisins_array(y, x);
     city_add_multiple_tiles(new_city, map, 6, voisins, game); // Associe la ville aux cases entourant la ville
     map->cases[y][x].unit = NULL; // Assure qu'il n'y a pas d'unité sur la case de la ville
+    free_unit(unit,map, game); // Détruit le colon qui a servi à créer la ville
     free_voisins_array(voisins, 6); // Libère la mémoire allouée pour les voisins
     return 1; // Succès de la création de la ville
 }
@@ -187,11 +192,13 @@ int city_exists(Map* map, int y, int x) {
 }
 
 int city_is_destroyed(Ville* city) {
-    return city->hp <= 0 || city->population <= 0;
+    return city == NULL || city->hp <= 0 || city->population <= 0;
 }
 
 void city_attack(Game* game, Map* map, Ville* city, int damage) {
+    if (city == NULL) return;
     city->hp -= damage;
+    if (city->hp < 0) city->hp = 0; // Prevent negative HP values
     city->is_attacked = true; // Marque la ville comme ayant été attaquée ce tour-ci
     if (city_is_destroyed(city)) {
         city_destroy(game, map, city);
@@ -217,7 +224,7 @@ void city_add_tile(Ville* city, int y, int x, Map* map, Game* game) {
     switch (map->cases[y][x].TypeDeTerrain) {
     case Plaine:
         city->production_tour += 1;
-        city->food_tour += 3;
+        city->food_tour += 2;
         break;
     case Foret:
         city->production_tour += 2;
@@ -263,7 +270,7 @@ void city_remove_tile(Ville* city, int y, int x, Map* map) {
     switch (map->cases[y][x].TypeDeTerrain) {
     case Plaine:
         city->production_tour -= 1;
-        city->food_tour -= 3;
+        city->food_tour -= 2;
         break;
     case Foret:
         city->production_tour -= 2;
@@ -370,7 +377,8 @@ void city_update_all_populations(Game* game, Map* map) {
 }
 
 void city_add_project(Ville* city, Projet_type type) {
-    if (city == NULL) return; // La ville n'existe pas
+    if (city == NULL || city->projet != NULL) return; // La ville n'existe pas ou a déjà un projet en cours
+    if (type < 0) return; // Invalid project type, don't allocate
     int cout;
     int entretien;
     switch (type) {
@@ -415,9 +423,6 @@ void city_add_project(Ville* city, Projet_type type) {
         break;
     default:
         break;
-    }
-    if (city->projet != NULL) {
-        free(city->projet); // Libère la mémoire allouée pour le projet précédent
     }
     city->projet = malloc(sizeof(Projet)); // Alloue de la mémoire pour le nouveau projet
     city->projet->type = type;
@@ -514,20 +519,36 @@ int entretien_cities(Game* game) {
 
 int tour_sans_prod = 0;
 
-void update_gold(Game* game) {
+void update_gold(Game* game, Map* map) {
+    sacrificed = false;
+    strike = false;
     int total_or = 0;
     for (List* l = game->villes; l != NULL; l = l->next) {
         Ville* city = *(Ville**)l->data;
-        total_or += city->or_tour;
+        total_or += city->or_tour;     
     }
-    game->or_total += total_or - entretien_cities(game) - entretient_units(game);
-    if (game->or_total <= 0) {
+    game->or_total += total_or*(1+0.1*is_unlocked(commerce)) - entretien_cities(game) - entretient_units(game);// Le marché augmente la production d'or de la ville
+    if (game->or_total < 0) {
         game->or_total = 0;
-        int unit_count = get_list_size(game->units);
-        if (unit_count > 0) {
-            Unit* sacrifice = *(Unit**)get_from_list(game->units, rand() % unit_count);
-            free_unit(sacrifice, NULL, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
+        List* allies = unit_ally_list(game);
+        int unit_count = get_list_size(allies);
+            if (unit_count > 0) {
+                int idx = rand() % unit_count;
+                void* pdata = get_from_list(allies, idx);
+                Unit* sacrifice = NULL;
+                if (pdata != NULL){
+                    sacrifice = *(Unit**)pdata;
+                    sacrificed = true;
+                }
+                free_unit(sacrifice, map, game); // Sacrifie une unité aléatoire pour compenser le manque d'or
+        } else {
+            strike = true;
+            half_production(game);
+            cities_no_production(game);
         }
+        destroy_list(allies);
+    } else {
+        tour_sans_prod = 0; // Réinitialise le compteur de tours sans production si le joueur a de l'or
     }
     if (tour_sans_prod >= 5) {
         game->status = 2; // Défaite si le joueur n'a plus de production pendant 5 tours consécutifs
@@ -537,7 +558,7 @@ void update_gold(Game* game) {
 void half_production(Game* game) {
     for (List* l = game->villes; l != NULL; l = l->next) {
         Ville* city = *(Ville**)l->data;
-        city->production_tour /= 2; // Réduit de moitié la production de chaque ville
+        city->production /= 2; // Réduit de moitié la production de chaque ville
     }
 }
 
@@ -557,7 +578,7 @@ int cities_no_production(Game* game) {
 }
 
 void city_update_production(Game* game, Map* map, Ville* city) {
-    if (city == NULL) return; // La ville n'existe pas
+    if (city == NULL || game == NULL || map == NULL || city->projet == NULL) return; // Les paramètres sont invalides ou la ville n'a pas de projet en cours
     city->production += city->production_tour*(1+0.1*is_unlocked(artisanat)); // La production est augmentée par les technologies de métallurgie et de machines
     city_complete_project(game, map, city);
 }
@@ -592,8 +613,8 @@ void city_update_size(Ville* city, Map* map, Game* game) {
     int ancienne_taille = city->size;
     
     // Déterminer la nouvelle taille théorique
-    if (city->population < 10) city->size = 1;
-    else if (city->population <= 25) city->size = 2;
+    if (city->population < 7) city->size = 1;
+    else if (city->population <= 19) city->size = 2;
     else city->size = 3;
 
     // Si la ville a rétréci (ex: perte de population suite à une famine)
@@ -623,4 +644,106 @@ void city_shrink_to_size(Ville* city, Map* map, int nouvelle_taille) {
             }
         }
     }
+}
+
+int batiment_to_int(Batiments* batiments) {
+    int result = 0;
+    if (batiments->caserne) result += 1;
+    if (batiments->grenier) result += 2;
+    if (batiments->atelier) result += 4;
+    if (batiments->biblioteque) result += 8;
+    if (batiments->marche) result += 16;
+    if (batiments->muraille) result += 32;
+    return result;
+}
+
+int force_build(Ville* city, Projet_type type, Game* game) {
+    if(city == NULL || game == NULL) return 0;
+    int prod = city->production;
+    city_add_project(city, type);
+    city->production = 500; // Force la production de la ville pour compléter le projet au prochain tour
+    city_complete_project(game, NULL, city); 
+    city->production = prod; 
+    return 1; 
+}
+
+int int_to_batiment(int value, Game* game, Ville* city) {
+    if(city == NULL || game == NULL) return 0;
+    int ecriture_status = -1;
+    int commerce_status = -1;
+    int maconnerie_status = -1;
+    if (ecriture) { ecriture_status = ecriture->status; ecriture->status = 0; }
+    if (commerce) { commerce_status = commerce->status; commerce->status = 0; }
+    if (maconnerie) { maconnerie_status = maconnerie->status; maconnerie->status = 0; }
+    if (value & 1) force_build(city, Projet_Caserne, game);
+    if (value & 2) force_build(city, Projet_Grenier, game);
+    if (value & 4) force_build(city, Projet_Atelier, game);
+    if (value & 8) force_build(city, Projet_Biblioteque, game);
+    if (value & 16) force_build(city, Projet_Marche, game);
+    if (value & 32) force_build(city, Projet_Muraille, game);
+    if (ecriture && ecriture_status != -1) ecriture->status = ecriture_status;
+    if (commerce && commerce_status != -1) commerce->status = commerce_status;
+    if (maconnerie && maconnerie_status != -1) maconnerie->status = maconnerie_status;
+    return 1;
+}
+
+int turn_with_ten_cities = 0;
+
+int city_victory(Game* game){
+    if (number_of_cities(game) >= 10) {
+        turn_with_ten_cities++;
+        if (turn_with_ten_cities >= 5) {
+            return 1; // Victoire si le joueur a au moins 10 villes pendant 5 tours consécutifs
+        }
+    } else {
+        turn_with_ten_cities = 0; // Réinitialise le compteur si le joueur redescend en dessous de 10 villes
+    }
+    return 0; // Pas encore de victoire
+}
+
+int city_total_population(Game* game) {
+    int total_population = 0;
+    for (List* l = game->villes; l != NULL; l = l->next) {
+        Ville* city = *(Ville**)l->data;
+        total_population += city->population;
+    }
+    return total_population;
+}
+
+int city_projet_to_int(Projet* projet) {
+    if (projet == NULL) return 0;
+    switch (projet->type) {
+        case Projet_Colon: return 1;
+        case Projet_Guerrier: return 2;
+        case Projet_Grenier: return 3;
+        case Projet_Atelier: return 4;
+        case Projet_Biblioteque: return 5;
+        case Projet_Marche: return 6;
+        case Projet_Caserne: return 7;
+        case Projet_Muraille: return 8;
+        default: return 0;
+    }
+}
+
+Projet_type int_to_projet(int value) {
+    switch (value) {
+        case 1: return Projet_Colon;
+        case 2: return Projet_Guerrier;
+        case 3: return Projet_Grenier;
+        case 4: return Projet_Atelier;
+        case 5: return Projet_Biblioteque;
+        case 6: return Projet_Marche;
+        case 7: return Projet_Caserne;
+        case 8: return Projet_Muraille;
+        default: return -1; // Valeur invalide
+    }
+}
+
+void free_all_cities(Game* game, Map* map) {
+    for (List* l = game->villes; l != NULL; l = l->next) {
+        Ville* city = *(Ville**)l->data;
+        city_destroy(game, map, city);
+    }
+    destroy_list(game->villes);
+    game->villes = NULL;
 }

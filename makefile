@@ -27,7 +27,8 @@ SRC = src/main.c \
       src/game/client/render/camera.c\
       src/game/client/gamestate.c\
       src/game/client/render/deplacement.c\
-	  src/game/client/render/menudemarrage.c
+	  src/game/client/render/menudemarrage.c\
+	  src/game/sauvegarde.c
 
 GAME_SRC = src/game/game.c \
            src/game/cities.c \
@@ -74,8 +75,8 @@ test_cities.o: tests/test_cities.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_cities.c -o test_cities.o
 
 
-test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  
-	$(CC) $(TEST_CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_cities
+test_cities: test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  src/game/sauvegarde.o
+	$(CC) $(TEST_CFLAGS) test_cities.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o  src/game/sauvegarde.o $(LDFLAGS) -o test_cities
 	./test_cities
 
 test_unit.o: tests/test_unit.c
@@ -92,6 +93,13 @@ test_deplacement: test_deplacement.o list.o game.o technologies.o cities.o map.o
 	$(CC) $(TEST_CFLAGS) test_deplacement.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o   $(LDFLAGS) -o test_deplacement
 	./test_deplacement
 
+test_sauvegarde.o: tests/test_sauvegarde.c
+	$(CC) $(CFLAGS) -DSNOW_ENABLED -c tests/test_sauvegarde.c -o test_sauvegarde.o
+
+
+test_sauvegarde: test_sauvegarde.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o src/game/sauvegarde.o 
+	$(CC) $(CFLAGS) test_sauvegarde.o list.o game.o technologies.o cities.o map.o src/game/deplacement.o unit.o src/game/barbares.o src/game/sauvegarde.o  $(LDFLAGS) -o test_sauvegarde
+	./test_sauvegarde
 test_map.o: tests/test_map.c
 	$(CC) $(TEST_CFLAGS) -DSNOW_ENABLED -c tests/test_map.c -o test_map.o
 
@@ -142,5 +150,8 @@ fclean: clean
 	rm -f $(NAME) $(TEST_NAME)
 
 re: fclean all
+
+reset:
+	rm -f save.csv
 
 .PHONY: all clean fclean re test req

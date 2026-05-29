@@ -7,6 +7,7 @@
 #include "unit.h"
 #include "barbares.h"
 
+int max_turn = 200;
 
 void game_init(Game* game) {
     game->tour = 1;
@@ -27,6 +28,7 @@ void game_end(Game* game) {
 }
 
 void update_or(Game *game) {
+    if(game == NULL ) return;
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* ville = *(Ville**)l->data;
         game->or_total += ville->or_tour;
@@ -34,6 +36,7 @@ void update_or(Game *game) {
 }
 
 void update_science(Game *game) {
+    if(game == NULL || game->villes == NULL || game->current_tech == NULL) return;
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* ville = *(Ville**)l->data;
         game->science_totale += ville->science_tour*(1+0.1*is_unlocked(ecriture)); // La technologie d'écriture augmente la science produite de 10%
@@ -45,6 +48,7 @@ void destroy_ville(Ville *ville) {
 }
 
 void update_population(Game *game) {
+    if(game == NULL ) return;
     for(List* l = game->villes; l != NULL; l = l->next){
         Ville* ville = *(Ville**)l->data;
         ville->food_total += ville->food_tour;
@@ -95,11 +99,12 @@ void game_next_turn(Game* game, Map* map) {
         
     tour_barbares(map, 2, game);
     update_or(game);
+    //update_gold(game, map);
     update_science(game);
     city_update_all_productions(game, map);
+    city_update_all_populations(game, map);
     city_update_all_defenses(game);
     city_update_all_healths(game);
-    city_update_all_populations(game, map);
     city_update_all_sizes(game, map);
     unlock_current_tech(game);
     // Restaure les points de mouvement pour toutes les unités
@@ -135,3 +140,14 @@ void game_next_turn(Game* game, Map* map) {
 //        game->units[i].points = game->units[i].max_points;
 //    }
 //}
+
+int score(Game* game) {
+    int score = 0;
+    for(List* l = game->villes; l != NULL; l = l->next){
+        Ville* ville = *(Ville**)l->data;
+        score += ville->population*20 + 50;
+    }
+    score += 10 - to_unlock;
+    score += max_turn - game->tour;
+    return score;
+}
