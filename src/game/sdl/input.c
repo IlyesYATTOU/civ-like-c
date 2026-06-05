@@ -178,6 +178,10 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         // Pas de second "return;" ici, ce qui permet de cliquer à côté du menu pour changer de case
     }
 
+    if (event->type != SDL_MOUSEBUTTONDOWN || event->button.button != SDL_BUTTON_LEFT) {
+        return;
+    }
+
     int mx = event->button.x;
     int my = event->button.y;
     int mindist = -1;
