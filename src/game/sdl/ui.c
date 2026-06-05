@@ -953,10 +953,5 @@ int Citymenu_HandleEvent(SDL_Event* event, Citymenu* cm, Map* map, Game* game) {
         }
     }
 
-    // Si le clic est dans le panel mais pas sur un bouton, on le consomme quand même pour ne pas cliquer à travers le menu
-    if (SDL_PointInRect(&point, &cm->panel)) {
-        return 1;
-    }
-
     return 0;
 }
