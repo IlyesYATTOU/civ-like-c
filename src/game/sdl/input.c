@@ -77,7 +77,6 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
         SDL_GetMouseState(&mousex, &mousey);
         printf("DEBUG UI - Position de la souris : X = %d, Y = %d\n", mousex, mousey);
         break;
-
         case (SDLK_ESCAPE):
         if (*etat ==ETAT_JEU) {
             *etat = ETAT_PAUSE;
@@ -169,8 +168,8 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
                 }
                 return;
             }
-        
         }
+    }
     // If the city menu is visible, let it consume button clicks first.
     if (citymenu && citymenu->visible) {
         if (event->type == SDL_MOUSEBUTTONDOWN && Citymenu_HandleEvent(event, citymenu, map, game)) {
@@ -181,12 +180,10 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
 
     int mx = event->button.x;
     int my = event->button.y;
-
     int mindist = -1;
 
     for (int row = 0; row < hauteur; row++) {
         for (int col = 0; col < largeur; col++) {
-
             int hexw = taille_case;
             int hexh = taille_case;
 
@@ -195,7 +192,6 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
 
             int dx = mx - cx;
             int dy = my - cy;
-
             int dist = dx * dx + dy * dy;
 
             if (mindist == -1 || dist < mindist) {
@@ -203,80 +199,44 @@ void inputs(SDL_Event *event, Input *input, App *app, Camera *camera,
                 *selectedx = col;
                 *selectedy = row;
             }
-
-            int mx = event->button.x;
-            int my = event->button.y;
-
-            int mindist = -1;
-
-            for (int i = 0; i < hauteur; i++) {
-                for (int j = 0; j < largeur; j++) {
-
-                    int hexw = taille_case;
-                    int hexh = taille_case;
-
-                    int cy = j * hexw + (i% 2) * (hexw / 2) + hexw / 2 -camera->y;
-                    int cx = i * (hexh / 1.3) + (hexh / 1.5)-camera->x;
-
-                    int dx = mx - cx;
-                    int dy = my - cy;
-
-                    int dist = dx * dx + dy * dy;
-
-                    if (mindist == -1 || dist < mindist) {
-                        mindist = dist;
-                        *selectedx = i;
-                        *selectedy = j;
-                    }
-                }
-            } 
         }
-    
-    // Debug: print selection and whether there's a city
+    }
+
     if (*selectedy < 0 || *selectedy >= hauteur || *selectedx < 0 || *selectedx >= largeur) {
-        //printf("Click world=(%d,%d) -> out of bounds selected=(%d,%d)\n", mx, my, *selectedy, *selectedx);
-    } else {
-        if (citymenu->state == CITYMENU_STATE_MOVE && citymenu->selected_unit != NULL) {
-            
-            Unit* u = citymenu->selected_unit;
+        return;
+    }
 
-            MoveUnitToDestination(game, map, u, *selectedx, *selectedy);
-            printf("Ordre de deplacement envoye vers la case (%d, %d)\n", *selectedy, *selectedx);
+    if (citymenu->state == CITYMENU_STATE_MOVE && citymenu->selected_unit != NULL) {
+        Unit* u = citymenu->selected_unit;
 
-            // Une fois le deplacement gere, on referme/reset le menu
-            citymenu->visible = 0;
-            Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
-        } else if (citymenu->state == CITYMENU_STATE_ATTACK && citymenu->selected_unit != NULL) {
-            
+        MoveUnitToDestination(game, map, u, *selectedx, *selectedy);
+        printf("Ordre de deplacement envoye vers la case (%d, %d)\n", *selectedy, *selectedx);
 
-            Unit* u = citymenu->selected_unit;
-            // Verifier que la case de destination contient un ennemi
-            if (map->cases[*selectedy][*selectedx].unit != NULL && map->cases[*selectedy][*selectedx].unit->ally == 0) {
-               fightclub(u->x, u->y, *selectedx, *selectedy, map, game);
-               printf("Attaque effectuee sur la case (%d, %d)\n", *selectedy, *selectedx);
-            } else {
-                printf("Attaque impossible sur (%d, %d)\n", *selectedy, *selectedx);
-            }
+        citymenu->visible = 0;
+        Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
+        return;
+    }
 
-            // Une fois l'attaque geree, on referme/reset le menu
-            citymenu->visible = 0;
-            Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
+    if (citymenu->state == CITYMENU_STATE_ATTACK && citymenu->selected_unit != NULL) {
+        Unit* u = citymenu->selected_unit;
+
+        if (map->cases[*selectedy][*selectedx].unit != NULL && map->cases[*selectedy][*selectedx].unit->ally == 0) {
+            fightclub(u->x, u->y, *selectedx, *selectedy, map, game);
+            printf("Attaque effectuee sur la case (%d, %d)\n", *selectedy, *selectedx);
         } else {
-            // logique d'ouverture du menu: on affiche pour tout clic valide sur la carte
-            citymenu->visible = 1;
-            citymenu->selected_city = map->cases[*selectedy][*selectedx].ville;
-            citymenu->selected_x = *selectedx;
-            citymenu->selected_y = *selectedy;
-            citymenu->selected_unit = NULL;
-            if (map->cases[*selectedy][*selectedx].unit != NULL && map->cases[*selectedy][*selectedx].unit->ally == 1) {
-                citymenu->selected_unit = map->cases[*selectedy][*selectedx].unit;
-            }
-            // On réinitialise l'état du menu sur "MAIN" quand on clique sur une tuile
-            Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
+            printf("Attaque impossible sur (%d, %d)\n", *selectedy, *selectedx);
         }
-    }
+
+        citymenu->visible = 0;
+        Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
+        return;
     }
 
+    citymenu->visible = 1;
+    citymenu->selected_city = map->cases[*selectedy][*selectedx].ville;
+    citymenu->selected_x = *selectedx;
+    citymenu->selected_y = *selectedy;
+    citymenu->selected_unit = map->cases[*selectedy][*selectedx].unit;
 
-    }
+    Citymenu_SetState(citymenu, CITYMENU_STATE_MAIN);
 }

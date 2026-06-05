@@ -473,6 +473,7 @@ int Citymenu_Init(Citymenu* cm, App* app) {
     cm->selection = CITYMENU_ACTION_NONE;
     cm->panel = (SDL_Rect){0, 0, 0, 0};
     cm->font = NULL;
+    cm->detail_font = NULL;
     cm->background = NULL;
     cm->main_sprite = NULL;
 
@@ -489,6 +490,11 @@ int Citymenu_Init(Citymenu* cm, App* app) {
     cm->font = TTF_OpenFont("static/fonts/CitadelOfBlackrose.ttf", 24);
     if (cm->font == NULL) {
         return 0;
+    }
+
+    cm->detail_font = TTF_OpenFont("static/fonts/AppleGaramond.ttf", 20);
+    if (cm->detail_font == NULL) {
+        cm->detail_font = cm->font;
     }
 
     Citymenu_SetState(cm, CITYMENU_STATE_MAIN);
@@ -516,6 +522,11 @@ void Citymenu_Destroy(Citymenu* cm)
     if (cm->font != NULL) {
         TTF_CloseFont(cm->font);
         cm->font = NULL;
+    }
+
+    if (cm->detail_font != NULL && cm->detail_font != cm->font) {
+        TTF_CloseFont(cm->detail_font);
+        cm->detail_font = NULL;
     }
 }
 
@@ -639,13 +650,13 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
     (void)map;
     (void)cam;
 
-    TTF_Font *lowerFont = TTF_OpenFont("static/fonts/AppleGaramond.ttf", 20);
+    TTF_Font *lowerFont = cm->detail_font ? cm->detail_font : cm->font;
 
     if (app == NULL || cm == NULL || game == NULL) {
         return;
     }
 
-    if (!cm->visible || cm->font == NULL || cm->button_count <= 0) {
+    if (!cm->visible || cm->font == NULL || lowerFont == NULL || cm->button_count <= 0) {
         return;
     }
 
@@ -919,7 +930,6 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
         render_button(renderer, cm->font, &cm->buttons[i], cm->selection == cm->buttons[i].action, disabled);
     }
     
-    if (lowerFont) TTF_CloseFont(lowerFont);
 }
 
 

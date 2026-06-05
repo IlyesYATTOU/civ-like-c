@@ -64,6 +64,7 @@ typedef struct Citymenu {
     CitymenuAction selection;
     SDL_Rect panel;
     TTF_Font *font;
+    TTF_Font *detail_font;
     CitymenuButton buttons[CITYMENU_MAX_BUTTONS];
     int button_count;
     SDL_Texture* background;
