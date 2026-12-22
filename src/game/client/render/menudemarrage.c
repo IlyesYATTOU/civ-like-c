@@ -45,8 +45,8 @@ MenuChoice RenderMenuDemarrage() {
     getmaxyx(stdscr, max_y, max_x);
 
     // Dimension de la fenêtre 
-    int win_height = 22;
-    int win_width = 130; 
+    int win_height = max_y < 22 ? max_y : 22;
+    int win_width = max_x < 136 ? max_x : 136;
     int start_y = (max_y - win_height) / 2;
     int start_x = (max_x - win_width) / 2;
 
@@ -60,10 +60,12 @@ MenuChoice RenderMenuDemarrage() {
     box(menu_win, 0, 0);
 
     for (int i = 0; i < 5; i++) {
+        if ((int)strlen(title[i]) > win_width - 2) break; // Terminal trop étroit
         mvwprintw(menu_win, i + 2, (win_width - strlen(title[i])) / 2, "%s", title[i]);
     }
     
     for (int i = 0; i < 6; i++) {
+        if ((int)strlen(subtitle[i]) > win_width - 2) break;
         mvwprintw(menu_win, i + 8, (win_width - strlen(subtitle[i])) / 2, "%s", subtitle[i]);
     }
 

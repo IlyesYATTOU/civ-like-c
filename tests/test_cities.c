@@ -415,6 +415,23 @@ describe(Ville){
         asserteq_int(city->production, 10, "City production should not increase if there is no project in progress");
         
     }
+    it("keeps the tiles of a neighbour when a city is destroyed") {
+        init_map_size(map, 20, 20);
+        for (int y = 0; y < 20; y++) {
+            for (int x = 0; x < 20; x++) {
+                map->cases[y][x].TypeDeTerrain = Plaine;
+            }
+        }
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        unit_create(COLON, 5, 9, map, game);
+        asserteq_int(city_create(game, map, 9, 5), 1);
+        Ville* neighbour = city_get_by_position(map, 9, 5);
+        asserteq_ptr(city_get_by_position(map, 8, 5), neighbour);
+        city_destroy(game, map, city_get_by_position(map, 5, 5));
+        asserteq_ptr(city_get_by_position(map, 8, 5), neighbour, "The neighbour should keep its tile");
+        asserteq_ptr(city_get_by_position(map, 5, 5), NULL);
+    }
 }
 
 snow_main();

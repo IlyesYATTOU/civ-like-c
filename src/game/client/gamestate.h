@@ -19,7 +19,6 @@ extern int UnitCreationMenuSelection; //permet de faire un choix parmis les unit
 extern int CreateUnitConfirmSelection;
 extern int BuildingMenuSelection;
 extern int BuildingConfirmSelection;
-extern int LoosingorWiningScreen;
 
 extern int selectedUnitX;
 extern int selectedUnitY;

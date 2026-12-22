@@ -1,5 +1,6 @@
-#include <stdio.h>
-#include <stdlib.h>
+#ifndef SAUVEGARDE_H
+#define SAUVEGARDE_H
+
 #include "game.h"
 #include "map.h"
 
@@ -50,3 +51,5 @@ int recreate_unit(Game* game, Map* map, int type, int x, int y, int hp, int atta
  * @return 1 si la recréation a réussi, 0 sinon
  */
 int recreate_city(Game* game, Map* map, int x, int y, int population, int production, int hp, int id, int food_total, int batiments, int projet);
+
+#endif

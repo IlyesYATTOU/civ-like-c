@@ -41,14 +41,6 @@ void city_destroy(Game* game, Map* map, Ville* city);
  */
 int number_of_cities(Game* game);
 
-/** @brief Vérifie si une ville existe à une position donnée
- *  @param map La carte
- *  @param x L'abscisse x à vérifier
- *  @param y L'ordonnée y à vérifier
- *  @return 1 si une ville existe à cette position, 0 sinon
- */
-int city_exists(Map* map, int y, int x);
-
 /** @brief Vérifie si une ville est détruite
  *  @param city La ville à vérifier
  *  @return 1 si la ville est détruite, 0 sinon
@@ -210,12 +202,6 @@ void city_expand_recursive(Ville* city, Map* map, Game* game, int y, int x, int 
  *  @param nouvelle_taille La nouvelle taille de la ville
  */
 void city_shrink_to_size(Ville* city, Map* map, int nouvelle_taille);
-
-/** @brief Calcule la population totale de toutes les villes, utile pour calculer le score
- *  @param game Le jeu
- *  @return La population totale de toutes les villes
- */
-int city_total_population(Game* game);
 
 /** @brief Convertit un pointeur vers une structure de bâtiments en un entier
  *  @param batiments La structure de bâtiments à convertir

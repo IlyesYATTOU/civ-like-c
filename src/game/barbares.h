@@ -33,7 +33,7 @@ int** get_all_free_case(Map* map);
  * @param tabl Le tableau de cases libres à libérer.
  * @author Eric Negro
  */
-void free_result_from_previous_function_lol(int** tabl);
+void free_free_cases(int** tabl);
 
 /**
  * @brief Vérifie si une case est libre et prête à accueillir un camp barbare.

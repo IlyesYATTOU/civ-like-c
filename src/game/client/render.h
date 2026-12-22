@@ -58,30 +58,25 @@ extern int DetailUnit; // Niveau de détail pour l'affichage des unités (0 = pa
 extern WINDOW* map_win;
 extern WINDOW* unit_win;
 extern WINDOW* top_ui;
-extern WINDOW* right_ui;
 extern WINDOW* bottom_ui;
 extern WINDOW* tech_tree;
 extern WINDOW* city_win;
 extern WINDOW* createunit_win;
-extern WINDOW* WinorLoseScreen;
 
 void ComputeLayout(); // Calcule les dimensions de la carte et de l'interface utilisateur en fonction de la taille du terminal, et initialise la caméra en conséquence.
 void DrawMap(Map *map); // Dessine la carte à l'écran en fonction de la position de la caméra. Affiche uniquement les hexagones visibles dans la zone de la carte.
 void draw_cursor(int x, int y, Terrain t, Terrain t_above, bool has_above, Map* map); // Dessine un curseur à la position (x, y) sur la carte, en redessinant la case sélectionnée en surbrillance.
 void DrawBackground(); // Efface la zone de la carte en dessinant des espaces. Utile pour éviter les artefacts visuels lors du déplacement de la caméra.
 void DrawCityUi(int x, int y, Map* map);
-void DrawCityOutline(Map* map); // Dessine un contour coloré autour des tuiles appartenant à une ville visible.
 void DrawUnitUI(int x, int y, Map* map); // Dessine une interface utilisateur spécifique pour une unité à la position (x, y) sur la carte. Affiche des informations sur l'unité, ses points de vie, etc.
 void DrawUnitCreationMenu(void);
 void DrawBuildingMenu(void);
-void DrawRightUi(); // Dessine la zone de l'interface utilisateur à droite de la carte, en remplissant l'espace avec des espaces et en dessinant une bordure verticale. Utile pour afficher des informations sur les unités, les villes, etc.
 void DrawTopUi(Game* game); // Dessine la zone de l'interface utilisateur en haut de l'écran, en remplissant l'espace avec des espaces et en dessinant une bordure horizontale. Utile pour afficher des informations sur le joueur, les ressources, etc.
 void DrawBottomUi();// Dessine la zone de l'interface utilisateur en bas de l'écran, en remplissant l'espace avec des espaces et en dessinant une bordure horizontale. Utile pour afficher des messages, des options, etc.
 void SetBottomMessage(const char* msg, int timer_duration); // Définit un message temporaire à afficher dans l'UI du bas
 void InitUI();
 void AdjustHexZoom(int delta); // Ajuste le zoom des hexagones (+ pour zoomer, - pour dezoomer) puis recalcule le layout.
 void DrawTechTree(int cameraxTech, int camerayTech, Game* game, Tech* current_tech); // Dessine la fenêtre de l'arbre technologique. Affiche les technologies disponibles, leurs coûts, etc.
-// void DrawTechLink(WINDOW *win, TechNode *parent, int cameraxTech, int camerayTech); // Dessine les liens entre les technologies dans l'arbre technologique.
 void DrawTechInfoInSameWin(WINDOW *win, TechNode* selected, int startX, Game* game); // Dessine les informations détaillées d'une technologie sélectionnée dans la même fenêtre que l'arbre technologique, à une position fixe à droite de la partie réservée à l'affichage de l'arbre.
 int ConfirmMenu(WINDOW* win, const char* message); // Affiche un message de confirmation dans une fenêtre modale et attend que l'utilisateur appuie sur une touche pour continuer. Retourne 1 si confirmé, 0 sinon.
 

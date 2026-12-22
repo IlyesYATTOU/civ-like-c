@@ -114,7 +114,7 @@ typedef struct Ville{
  * @param defense les points de défense de l'unité, utilisés pour calculer les dégâtssubis lors d'une attaque
  * @param ally un entier indiquant si l'unité est alliée (1) ou ennemie (0), utilisé pour déterminer les interactions avec les autres unités et les villes
  * @param pm les points de mouvement actuels de l'unité, utilisés pour déterminer combien de cases l'unité peut encore se déplacer pendant le tour en cours
- * @param pm_max les points de mouvement maximum de l'unité, utilisés pour réinitial
+ * @param pm_max les points de mouvement maximum de l'unité, utilisés pour réinitialiser pm à chaque tour
 */
 typedef struct Unit{
     UnitType type;
@@ -159,10 +159,15 @@ typedef struct Game {
 } Game; 
 
 void game_init(Game* game);
+
+/** @brief Libère toutes les unités, les villes et les camps de la partie
+ * @param game le jeu
+ * @param map la carte associée
+ */
+void game_clear(Game* game, Map* map);
+
 void game_next_turn(Game* game, Map* map);
-void game_end(Game* game);
 void update_or(Game *game);
-void update_population(Game *game);
 void update_science(Game *game);
 
 /** @brief Calcule le score du joueur

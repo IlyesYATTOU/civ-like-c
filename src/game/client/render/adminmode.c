@@ -23,14 +23,6 @@ void AdminModeToggle(void) {
 }
 
 /** 
- * @brief Définit explicitement l'état du mode administrateur
- * @param enabled 1 pour activer le mode administrateur, 0 pour le désactiver
- */
-void AdminModeSet(int enabled) {
-	admin_mode_enabled = enabled ? 1 : 0;
-}
-
-/** 
  * @brief Donne de la science au joueur
  * @param game Pointeur vers la structure de jeu
  * @param amount Quantité de science à ajouter
@@ -128,7 +120,7 @@ void AdminModeInspectTile(Map* map, Game* game, int x, int y) {
 	mvwprintw(info, line++, 2, "Unite:");
 	if (c->unit) {
 		Unit* u = c->unit;
-		mvwprintw(info, line++, 4, "Nom=%s | Type=%s | ID=%d", u->name, (u->type == COLON ? "Colon" : "Guerrier"), u->id);
+		mvwprintw(info, line++, 4, "Nom=%s | Type=%s | ID=%d", u->name, unit_type_name(u->type), u->id);
 		mvwprintw(info, line++, 4, "HP=%d | ATK=%d | DEF=%d | PM=%d/%d | Ally=%d", u->hp, u->attack, u->defense, u->pm, u->pm_max, u->ally);
 	} else {
 		mvwprintw(info, line++, 4, "Aucune unite");

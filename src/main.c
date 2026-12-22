@@ -2,9 +2,7 @@
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 
-#include "game/barbares.h"
 #include "game/map.h"
 #include "game/client/render.h"
 #include "game/client/render/deplacement.h"
@@ -19,35 +17,16 @@
 #include "game/sauvegarde.h"
 #include "game/initial_state.h"
 #include "launch.h"
+#ifndef SANS_SDL
 #include "game/sdl/main.h"
-
+#endif
 
 static void cleanup_game_state(Map* map, Game* game, Tech* tech_root) {
-    if (map != NULL && game != NULL) {
-        for (List* l = game->units; l != NULL; ) {
-            List* next = l->next;
-            Unit* unit = *(Unit**)l->data;
-            free_unit(unit, map, game);
-            l = next;
-        }
-
-        for (List* l = game->villes; l != NULL; ) {
-            List* next = l->next;
-            Ville* city = *(Ville**)l->data;
-            city_destroy(game, map, city);
-            l = next;
-        }
-    }
-
-    if (tech_root != NULL) {
-        free_from_root(tech_root);
-    }
-
-    free_map_contents(map);
+    game_clear(game, map);
+    free_from_root(tech_root);
 }
 
-
-void render_frame(Map *map, int x, int y, Game* game) {
+static void render_frame(Map *map, int x, int y, Game* game) {
     DrawTopUi(game);
     DrawBottomUi();
 
@@ -63,10 +42,6 @@ void render_frame(Map *map, int x, int y, Game* game) {
         bool has_above_hex = (y >= 2);
         Terrain t_above = has_above_hex ? map->cases[y - 2][x].TypeDeTerrain : Plaine;
 
-        if (currentState == STATE_MOVE) {
-            DrawMoveOverlay(x, y, x, y, map);
-        }
-        
         draw_cursor(
             x,
             y,
@@ -92,7 +67,7 @@ void render_frame(Map *map, int x, int y, Game* game) {
             DrawMoveOverlay(selectedUnitX,selectedUnitY,x,y,map);
             HighlightAccessibleCases(map, selectedUnitX, selectedUnitY, map->cases[selectedUnitY][selectedUnitX].unit->pm);
             draw_cursor(x, y, map->cases[y][x].TypeDeTerrain, t_above, has_above_hex, map);
-            }
+        }
         wnoutrefresh(map_win);
     }
     if (currentState == STATE_CREATEUNIT_MENU) {
@@ -104,7 +79,6 @@ void render_frame(Map *map, int x, int y, Game* game) {
         wnoutrefresh(createunit_win);
     }
     wnoutrefresh(top_ui);
-    wnoutrefresh(right_ui);
     wnoutrefresh(bottom_ui);
 
     doupdate();
@@ -146,21 +120,29 @@ static int run_cli_game(const LaunchConfig* config) {
             if (!load_game(&game,&map, "save.csv")) {
                 cleanup_game_state(&map, &game, tech_root);
                 end_ncurses();
+                fprintf(stderr, "Impossible de charger la sauvegarde save.csv\n");
                 return 1;
             }
-            break; 
+            // La carte chargée peut être plus petite : on replace le curseur sur une ville
+            x = 0;
+            y = 0;
+            if (game.villes != NULL) {
+                Ville* city = *(Ville**)game.villes->data;
+                x = city->x;
+                y = city->y;
+            }
+            break;
         case Options:
             break; // TODO: Implémenter les options
         case Exit:
             cleanup_game_state(&map, &game, tech_root);
+            end_ncurses();
             return 0; // Quitter le jeu
     }
 
     CameraCenter(x, y);
 
-
-
-    timeout(1);// 1ms de timeout pour getch, pour permettre un rafraichissement régulier même sans input
+    timeout(30); // getch rend la main au bout de 30 ms, pour rafraichir l'écran même sans touche
 
     while (1) {
         int ch = getch();
@@ -175,7 +157,6 @@ static int run_cli_game(const LaunchConfig* config) {
         }
 
         if (handle_input(ch, &x, &y, &map, &game)) {
-            //render_frame(&map, x, y, root);
             break;
         }
 
@@ -204,7 +185,12 @@ int main(int argc, char* argv[]) {
     printf("Seed used: %u\n", config.seed);
 
     if (config.mode == LAUNCH_MODE_SDL) {
+#ifdef SANS_SDL
+        fprintf(stderr, "Cette version a ete compilee sans SDL : utilisez --mode cli\n");
+        return 1;
+#else
         return run_sdl_game(&config);
+#endif
     }
 
     return run_cli_game(&config);

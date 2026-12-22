@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "technologies.h"
@@ -73,15 +72,6 @@ Tech* create_tech(int cost, char* name, char* des, void (*f)(Game *)){
     tech->sons = NULL;
     to_unlock++;
     return tech;
-}
-
-void print_tech(Tech* tech){
-    printf("Tech: %s\nDescription: %s\nCost: %d\nStatus: %d\n", tech->name, tech->description, tech->cost, tech->status);
-    printf("Sons:\n");
-    for(List* l = tech->sons; l != NULL; l = l->next){
-        Tech* son = *(Tech**)l->data;
-        printf("- %s\n", son->name);
-    }
 }
 
 void connect_to_root(Tech* tech, Tech* root){
@@ -202,8 +192,6 @@ void InitTech(Tech* t) {
     NodeCount++;
 }
 
-TechNode* FindNode(Tech* t);
-
 Tech* init_tech_tree(void) {
     Tech* root = create_root();
     InitTech(root);
@@ -292,12 +280,18 @@ int save_tech_progress(void){
 }
 
 int load_tech_progress(Game* game, int progress) {
+    // unlock_tech consomme la science et la recherche en cours : on les restaure à la fin
+    int science = game->science_totale;
+    Tech* recherche = game->current_tech;
+    game->current_tech = NULL;
     for (int i = 0; i < NodeCount; i++) {
         if (progress & (1 << i)) { // Si le i-ème bit de progress est à 1, la technologie est débloquée
-            game->science_totale = 200; // Donne suffisamment de science pour débloquer la technologie
+            game->science_totale = nodes[i].tech->cost;
             unlock_tech(nodes[i].tech, game);
         }
     }
+    game->science_totale = science;
+    game->current_tech = recherche;
     return 1; // Succès du chargement de la progression des technologies
 }
 
@@ -309,56 +303,3 @@ int get_node_index(Tech* tech) {
     }
     return -1; // Retourne -1 si la technologie n'est pas trouvée
 }
-
-
-
-
-// void ComputeDepth(Tech* tech, int depth) { //calcule la profondeur de chaque technologie. Ancien travail
-//     if (!tech) {
-//         return;
-//     }
-//     TechNode* node = FindNode(tech);
-//     if (node == NULL) {return;}
-//     if (node->visited && node->depth >= depth) { //pas exactement une visite, mais plutôt une mise à jour de la profondeur d'une technologie déjà rencontrée, si on a trouvé un chemin plus court pour y accéder
-//         node->depth = depth; //on met à jour la profondeur de la technologie
-//     } else if (node->visited) {//si la technologie a déjà été visitée et que la profondeur actuelle n'est pas meilleure que celle déjà enregistrée, on ne fait rien
-//         return;
-//     } else {
-//         node->depth = depth;//si la technologie n'a pas encore été visitée, on enregistre sa profondeur
-//         node->visited = 1;//on marque la technologie comme visitée
-//     }
-//     List* s = tech->sons;
-//     while (s) {
-//         ComputeDepth(s->tech, depth + 1); 
-//         s = s->next; //on parcourt les fils de la technologie courante
-//     }
-// }
-
-
-// void ComputeYPos(Tech* tech, int* currentY) {
-//     if (!tech) return;
-
-//     TechNode* node = FindNode(tech);
-//     if (!node) return;
-
-
-//     // si feuille
-//     if (tech->sons == NULL) {
-//         node->posY = (*currentY);
-//         (*currentY) += 3;
-//         return;
-//     }
-
-//     int first = -1;
-//     int last = -1;
-
-//     for (List* s = tech->sons; s; s = s->next) {
-//         TechNode* child = FindNode(s->tech);
-//         ComputeYPos(s->tech, currentY);
-
-//         if (first == -1) first = child->posY;
-//         last = child->posY;
-//     }
-
-//     node->posY = (first + last) / 2;
-// }

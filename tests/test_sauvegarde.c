@@ -218,6 +218,65 @@ describe(Sauvegarde) {
         free(loaded_game);
         free(loaded_map);
     }
+    it("restores science, current research and technology-dependent projects") {
+        NodeCount = 0;
+        to_unlock = 0;
+        Tech* root = init_tech_tree();
+        game->science_totale = 1000;
+        unlock_tech(artisanat, game);
+        game->science_totale = 1000;
+        unlock_tech(equitation, game);
+        game->science_totale = 42;
+        game->current_tech = ecriture;
+
+        unit_create(COLON, 5, 5, map, game);
+        city_create(game, map, 5, 5);
+        Ville* city = city_get_by_position(map, 5, 5);
+        force_build(city, Projet_Caserne, game);
+        city_add_project(city, Projet_Guerrier);
+        assert(city->projet != NULL, "City should have an active Guerrier project before saving");
+        unit_create(GUERRIER, 6, 5, map, game);
+        asserteq_int(save_game(game, map, "test_save.csv"), 1);
+
+        // On repart d'un arbre de technologies neuf, comme au lancement du jeu
+        free_from_root(root);
+        NodeCount = 0;
+        to_unlock = 0;
+        root = init_tech_tree();
+        asserteq_int(load_game(game, map, "test_save.csv"), 1);
+
+        asserteq_int(game->science_totale, 42);
+        asserteq_ptr(game->current_tech, ecriture);
+        asserteq_int(is_unlocked(artisanat), 1);
+        city = city_get_by_position(map, 5, 5);
+        assert(city->projet != NULL && city->projet->type == Projet_Guerrier, "Guerrier project should be restored");
+        Unit* unit = map->cases[5][6].unit;
+        asserteq_int(unit->pm_max, 4);
+        asserteq_str(unit->name, "Guerrier");
+
+        free_from_root(root);
+        NodeCount = 0;
+        to_unlock = 0;
+        artisanat = equitation = ecriture = commerce = maconnerie = NULL;
+        agriculture = irrigation = chasse = NULL;
+    }
+    it("refuses a file that is not a save and survives truncated lines") {
+        FILE* file = fopen("test_save.csv", "w");
+        fputs("\nn'importe quoi\n", file);
+        fclose(file);
+        int hauteur = map->hauteur;
+        asserteq_int(load_game(game, map, "test_save.csv"), 0);
+        asserteq_int(map->hauteur, hauteur, "The current game should be left untouched");
+
+        file = fopen("test_save.csv", "w");
+        fputs("GAME,67,30,40,3,0,10,0,0,-1\nCITY,5\nUNIT\n\nCAMP,2\n", file);
+        fclose(file);
+        asserteq_int(load_game(game, map, "test_save.csv"), 1);
+        asserteq_int(map->hauteur, 30);
+        asserteq_int(map->largeur, 40);
+        asserteq_ptr(game->villes, NULL);
+        asserteq_ptr(game->units, NULL);
+    }
 }
 
 snow_main();

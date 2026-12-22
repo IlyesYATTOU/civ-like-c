@@ -1,6 +1,5 @@
 #include <stdlib.h>
 #include "barbares.h"
-#include "technologies.h"
 
 int is_city_around(Map* map, int x, int y, int rayon)
 {
@@ -61,7 +60,7 @@ int** get_all_free_case(Map* map)
 
     int map_height = map_effective_height(map);
     int map_width = map_effective_width(map);
-    int** result = malloc(sizeof(int*) * map_height * map_width); // ça va être sale
+    int** result = malloc(sizeof(int*) * (map_height * map_width + 1)); // +1 pour la taille, stockée en tête
     result[0] = malloc(sizeof(int)); // Taille du tableau
     int k = 1;
 
@@ -95,7 +94,7 @@ int** get_all_free_case(Map* map)
     return result2;
 }
 
-void free_result_from_previous_function_lol(int** tabl)
+void free_free_cases(int** tabl)
 {
     int k = tabl[0][0];
     for (int i = 0; i<=k; i++)
@@ -107,32 +106,38 @@ void free_result_from_previous_function_lol(int** tabl)
 
 int* get_random_free_case(Map* map)
 {
-    int* random_case = malloc(sizeof(int)*2);
     int** all_free_cases = get_all_free_case(map);
     int k = all_free_cases[0][0];
-    int index =  1 + rand() % k-1;    
+    if (k == 0)
+    {
+        free_free_cases(all_free_cases);
+        return NULL;
+    }
+    int* random_case = malloc(sizeof(int)*2);
+    int index = 1 + rand() % k; // La case 0 contient la taille du tableau
     random_case[0] = all_free_cases[index][0];
     random_case[1] = all_free_cases[index][1];
-    free_result_from_previous_function_lol(all_free_cases);
+    free_free_cases(all_free_cases);
     return random_case;
 }
 
 void create_random_camp(Map* map, Game* game)
 {
     int* random_case = get_random_free_case(map);
+    if (random_case == NULL) return; // Plus aucune case libre
     create_camp(random_case[0], random_case[1], map, game);
     free(random_case);
 }
 
 void initialise_barbares(Map* map, int N, Game* game)
 {
+    game->nb_camp_en_vie = 0;
+    game->nb_camp_rase = 0;
     for (int i = 0; i<N; i++)
     {
         create_random_camp(map, game);
     }
-    game->nb_camp_en_vie = N;
-    game ->nb_camp_rase = 0;
-}   
+}
 
 void dirige_barbare(Unit* barbare, Map* map, Game* game)
 {
@@ -141,22 +146,12 @@ void dirige_barbare(Unit* barbare, Map* map, Game* game)
     free(target);
 }
 
-int Max(int a, int b)
-{
-    if (a>b)
-    {
-        return a;
-    }
-    return b;
-}
-
 void action_barbares(Map* map, Game* game)
 {
     for(List* l = game->units; l != NULL; l = l->next){
         Unit* unit = *(Unit**)l->data;
         if (unit->ally == 0)
         {
-            /* Reset movement points for this barbarian at the start of its action */
             unit->pm = unit->pm_max;
             dirige_barbare(unit, map, game);
         }
@@ -196,7 +191,7 @@ void tour_barbares(Map* map, int N, Game* game)
 
 void create_barbare(Camp* camp, Map* map, Game* game)
 {
-    unit_create(GUERRIER, camp->x, camp->y, map, game);
+    if (!unit_create(GUERRIER, camp->x, camp->y, map, game)) return; // Case du camp occupée
     map->cases[camp->y][camp->x].unit->ally = 0;
     map->cases[camp->y][camp->x].unit->pm = 3;
     map->cases[camp->y][camp->x].unit->pm_max = 3;
@@ -251,8 +246,6 @@ Point* Find_target_barbare(Game* game, Unit* barbare, Map* map)
     }
     return point;
 }
-
-// Implémentations des fonctions manquantes
 
 void create_camp(int x, int y, Map* map, Game* game){
     if (map == NULL || game == NULL) return;

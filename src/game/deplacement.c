@@ -1,18 +1,12 @@
 #include "deplacement.h"
 #include "barbares.h"
-#include "technologies.h"
-#include <stdio.h>
 #include <stdlib.h>
-#include "client/render.h"
 
 Noeux Nodes[Hauteur][Largeur];
 Noeux* OpenList[Hauteur * Largeur];
 int OpenListCompteur = 0;
 
 int ClosedList[Hauteur][Largeur];
-int Chemin[Hauteur][Largeur];
-
-
 
 int distanceHexa(int x1, int y1, int x2, int y2) {
     // Odd-q: col = x, row = y
@@ -42,9 +36,9 @@ int DeplacementValide(Map* map,
                       int xDest, int yDest)
 {
     // Hors de la map
-        int map_height = map_effective_height(map);
-        int map_width = map_effective_width(map);
-        if (x < 0 || x >= map_width || y < 0 || y >= map_height) {
+    int map_height = map_effective_height(map);
+    int map_width = map_effective_width(map);
+    if (x < 0 || x >= map_width || y < 0 || y >= map_height) {
         return 0;
     }
 
@@ -275,7 +269,6 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMm
             Nodes[y][x].f = 999999;
             Nodes[y][x].parent = NULL;
             ClosedList[y][x] = 0;
-            Chemin[y][x] = 0;
         }
     }
 
@@ -303,13 +296,6 @@ Noeux* AStar(Map* map, int xStart, int yStart, int xVoulue, int yVoulue, int PMm
     return NULL;
 }
 
-void MarquerChemin(Noeux* goal) {
-    while (goal != NULL) {
-        Chemin[goal->y][goal->x] = 1;
-        goal = goal->parent;
-    }
-}
-
 int ReturnChemin(Noeux* noeux, Point path[]) {
     int count = 0;
     while (noeux != NULL) {
@@ -319,34 +305,6 @@ int ReturnChemin(Noeux* noeux, Point path[]) {
         count++;
     }
     return count;
-}
-
-void PrintMapChemin(Map* map) {
-    int map_height = map_effective_height(map);
-    int map_width = map_effective_width(map);
-
-    for (int y = 0; y < map_height; y++) {
-        if (y % 2 == 1) {
-            printf(" ");
-        }
-
-        for (int x = 0; x < map_width; x++) {
-            if (Chemin[y][x]) {
-                printf("X ");
-            } else {
-                switch (map->cases[y][x].TypeDeTerrain) {
-                    case Plaine:   printf(". "); break;
-                    case Foret:    printf("F "); break;
-                    case Montagne: printf("M "); break;
-                    case Eau:      printf("E "); break;
-                    case Desert:   printf("D "); break;
-                    case Toundra:  printf("T "); break;
-                }
-            }
-        }
-
-        printf("\n");
-    }
 }
 
 void MoveUnitToCase(Game* game, Map* map, Unit* unit, int x, int y)
@@ -370,12 +328,12 @@ void MoveUnitToDestination(Game* game, Map* map, Unit* unit, int x_destination, 
 
     if (x_start == x_destination && y_start == y_destination) return;
 
-     /* Compute full path to destination (do not limit by current PM),
-         movement will be limited when applying steps below using unit->pm. */
-     Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, 99999, unit->ally);
+    // Chemin complet jusqu'à la destination : c'est la boucle ci-dessous qui
+    // s'arrête quand l'unité n'a plus assez de points de mouvement.
+    Noeux* node = AStar(map, x_start, y_start, x_destination, y_destination, 99999, unit->ally);
     if (node == NULL) return;
 
-    Point chemin[500];
+    Point chemin[Hauteur * Largeur];
     int k = ReturnChemin(node, chemin);
     if (k <= 1) return;
 

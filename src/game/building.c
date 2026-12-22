@@ -1,9 +1,5 @@
 #include "building.h"
-#include "technologies.h"
-#include <stdio.h>
-
-extern Tech *tech_commerce;
-extern Tech *tech_maconnerie;
+#include <stddef.h>
 
 BuildingDef building_table[BUILDING_COUNT] = {
     [BUILDING_GRENIER] = {"Grenier",30,1,0,0,0,3,1.5,0,-1,NULL},

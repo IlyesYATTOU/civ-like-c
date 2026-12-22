@@ -124,7 +124,17 @@ describe(Unit){
         asserteq_int(colon->pm_max, 3, "The Colon unit should have its pm_max increased to 3");
         
     }
-
+    it("restores the pm bonus of equitation at each turn"){
+        tech_root = init_tech_tree();
+        unit_create(GUERRIER, 2, 2, map, game);
+        game->science_totale = 500;
+        unlock_tech(equitation, game);
+        Unit* guerrier = map->cases[2][2].unit;
+        guerrier->pm = 0;
+        max_barbarians = 0;
+        game_next_turn(game, map);
+        asserteq_int(guerrier->pm, 4, "The Guerrier should get its 4 pm back, including the equitation bonus");
+    }
 }
 
 snow_main();

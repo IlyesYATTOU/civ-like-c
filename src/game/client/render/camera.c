@@ -1,8 +1,6 @@
 #include "camera.h"
 #include "../render.h"
-#include "game/map.h"
-#include "../gamestate.h"
-#include "../../technologies.h"
+#include "../../map.h"
 
 //intialisation de la caméra
 int camera_x = 0;
@@ -26,11 +24,6 @@ static void CameraBornee() { // Empêche la caméra de sortir des limites de la 
 	if (camera_y > max_y) camera_y = max_y;
 }
 
-static void CameraBorneeTech() { // Empêche la caméra de sortir des limites de l'arbre des technologies
-	(void)NodeCount;
-}
-
-
 void CameraInit(int view_w, int view_h) { //Initialisation de la taille de la vue de la caméra
 	camera_view_w = view_w;
 	camera_view_h = view_h;
@@ -40,19 +33,6 @@ void CameraInit(int view_w, int view_h) { //Initialisation de la taille de la vu
 void CameraInitTech(int view_w, int view_h) { //Initialisation de la taille de la vue de la caméra pour l'arbre des technologies
 	cameraViewwTech = view_w;
 	cameraViewhTech = view_h;
-	CameraBorneeTech();
-}
-
-void CameraMouvement(int dx, int dy) { //Déplace la caméra de dx et dy, puis vérifie les limites
-	camera_x += dx;
-	camera_y += dy;
-	CameraBornee();
-}
-
-void CameraMouvementTech(int dx, int dy) { //Déplace la caméra de dx et dy pour l'arbre des technologies, puis vérifie les limites
-	cameraxTech += dx;
-	camerayTech += dy;
-	CameraBorneeTech();
 }
 
 void CameraCenter(int x, int y) { //Centre la caméra sur les coordonnées (x, y) puis vérifie les limites
@@ -67,10 +47,9 @@ void CameraCenterCity(int x, int y) { //Centre la caméra sur les coordonnées (
 	CameraBornee();
 }
 
-void CameraCenterTech(int x, int y) { //Centre la caméra sur les coordonnées (x, y) pour l'arbre des technologies, puis vérifie les limites
+void CameraCenterTech(int x, int y) { //Centre la caméra sur les coordonnées (x, y) pour l'arbre des technologies
 	cameraxTech = x - cameraViewwTech / 2;
 	camerayTech = y - cameraViewhTech / 2;
-	CameraBorneeTech();
 }
 
 void CameraSuivi(int cursor_x, int cursor_y) { //Fait suivre la caméra au curseur, en s'assurant que le curseur reste visible à l'écran
@@ -87,20 +66,4 @@ void CameraSuivi(int cursor_x, int cursor_y) { //Fait suivre la caméra au curse
 	}
 
 	CameraBornee();
-}
-
-void CameraSuiviTech(int cursor_x, int cursor_y) { //Fait suivre la caméra au curseur pour l'arbre des technologies, en s'assurant que le curseur reste visible à l'écran
-	if (cursor_x < cameraxTech) {
-		cameraxTech = cursor_x;
-	} else if (cursor_x > cameraxTech + cameraViewwTech - 1) {
-		cameraxTech = cursor_x - (cameraViewwTech - 1);
-	}
-
-	if (cursor_y < camerayTech) {
-		camerayTech = cursor_y;
-	} else if (cursor_y > camerayTech + cameraViewhTech - 1) {
-		camerayTech = cursor_y - (cameraViewhTech - 1);
-	}
-
-	CameraBorneeTech();
 }

@@ -2,7 +2,6 @@
 #include "game.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include <math.h>
 
 int init_map_size(Map* map, int hauteur, int largeur)
@@ -26,6 +25,12 @@ int MapRuntimeLargeur = Largeur;
 void free_map_contents(Map* map)
 {
     if (map == NULL) return;
+    for (int y = 0; y < map->hauteur; y++) {
+        for (int x = 0; x < map->largeur; x++) {
+            free(map->cases[y][x].camp);
+            map->cases[y][x].camp = NULL;
+        }
+    }
     map->hauteur = 0;
     map->largeur = 0;
 }
@@ -40,33 +45,6 @@ void initmap(Map* map) {
             map->cases[y][x].ville = NULL;
             map->cases[y][x].camp = NULL;
         }
-    }
-}
-
-void print_double_2Darray(double** array, int hauteur, int largeur)
-{
-    for (int i = 0; i < hauteur; i++)
-    {
-        printf("| ");
-        for (int j = 0; j < largeur; j++)
-        {
-            printf("%f |", array[i][j]);
-        }
-        printf("\n");
-    }
-}
-
-void print_Vecteur_2Darray(Vecteur*** array, int hauteur, int largeur)
-{
-    for (int i = 0; i < hauteur; i++)
-    {
-        printf("|| ");
-        for (int j = 0; j < largeur; j++)
-        {
-            print_vector(array[i][j]);
-            printf(" || ");
-        }
-        printf("\n");
     }
 }
 
@@ -163,7 +141,7 @@ void destroy_double_array(double** array, int hauteur)
     free(array);
 }
 
-double smoothstep(double w) // Weird stuff used for Perlin noise
+double smoothstep(double w) // Lissage utilisé par le bruit de Perlin
 {
     if (w <= 0.0)
     { 
@@ -195,7 +173,7 @@ double** generate_perlin_noise(int distance_between_gradient, int width, int hei
         for (int j = 0; j< width; j++)
         {
             double x = ((double)(j%distance_between_gradient))/distance_between_gradient;
-            double y = ((double)(i%distance_between_gradient))/distance_between_gradient; // Je reconnais que c'est dégeulasse et sans doute overkill
+            double y = ((double)(i%distance_between_gradient))/distance_between_gradient;
             Vecteur* Position = create_vecteur(x, y);
             // On récupère les vecteurs associés aux 4 gradiants
             Vecteur* grad1 = array_grad[i/distance_between_gradient][j/distance_between_gradient]; // Haut gauche
@@ -307,10 +285,6 @@ void generate_map(Map *map, int seed) {
         for (int x = 0; x < map->largeur; x++) 
         {
             map->cases[y][x].TypeDeTerrain = select_biome(altitude_array[y][x], temperature_array[y][x], humidite_array[y][x]);
-            map->cases[y][x].Ressources = Aucune;
-            map->cases[y][x].unit = NULL;
-            map->cases[y][x].ville = NULL;
-            map->cases[y][x].camp = NULL;
         }
     }
 
@@ -318,61 +292,6 @@ void generate_map(Map *map, int seed) {
     destroy_double_array(temperature_array, map->hauteur);
     destroy_double_array(humidite_array, map->hauteur);
 
-}
-
-void destroy_int_2Darray(int** array, int hauteur)
-{
-    for (int i = 0; i < hauteur; i++) 
-    {
-        free(array[i]);
-    }
-    free(array);
-}
-
-int** get_circle(int n, int largeur)
-{
-    int** result = malloc(sizeof(int*) * n);
-    float center = (float)largeur/2.0;
-    float angle = 0.0;
-    float rayon = (float)largeur/2.0;
-    for (int i = 0; i < n; i++)
-    {
-        result[i] = malloc(sizeof(int)*2);
-        result[i][0] = (int) (cos(angle) * rayon + center);
-        result[i][1] = (int) (sin(angle) * rayon + center);
-        angle = angle + 2.0/n * PI;
-    }
-    return result;
-
-}
-
-// TODO: Remplacer par le boulot d'Ilyes
-void print_map(Map *map) {
-    if (map == NULL) return;
-    for (int y = 0; y < map->hauteur; y++) {
-        if (y % 2 == 1) printf(" "); // décalage hex-like
-
-        for (int x = 0; x < map->largeur; x++) {
-            Terrain t = map->cases[y][x].TypeDeTerrain;
-
-            int color = 0;
-
-            switch (t) {
-                case Plaine:   color = 120; break; // vert clair
-                case Foret:    color = 28;  break; // vert foncé
-                case Montagne: color = 240; break; // gris
-                case Eau:      color = 21;  break; // bleu
-                case Desert:   color = 220; break; // jaune
-                case Toundra:  color = 250; break; // blanc/gris clair
-                default:       color = 0;   break; // noir fallback
-            }
-
-            // fond coloré + "  " pour faire un carré
-            printf("\x1b[48;5;%dm  ", color);
-        }
-
-        printf("\x1b[0m\n"); // reset après chaque ligne
-    }
 }
 
 void destroy_map(Map* map) {

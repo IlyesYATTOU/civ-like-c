@@ -54,31 +54,12 @@ void *get_from_list(List* list, int index);
  */
 int get_list_size(List* list);
 
-/** @brief Supprime une donnée à partir d'un index
- *  @param list La liste à modifier
- *  @param index L'index de la donnée à supprimer
- *  @return Un pointeur vers la liste modifiée
- */
-List* remove_from_list_by_index(List* list, int index);
-
 /** @brief Récupère la taille d'une liste chaînée
  *  @param list La liste à mesurer
  *  @return La taille de la liste
  */
 int list_size(List* list);
 
-/** @brief Crée une copie d'une liste chaînée
- *  @param list La liste à copier
- *  @return Un pointeur vers la nouvelle liste chaînée, ou NULL si une erreur d'allocation s'est produite
- */
-List* list_copy(List* list);
-
-/** @brief Libère la mémoire allouée pour une liste chaînée, sans libérer les données pointées par les éléments de la liste
- *  @param list La liste à libérer
- */
-void free_list(List* list);
-
-List* list_copy_remove_data(List* list, void* data, int data_size);
 
 
 #endif // LIST_H

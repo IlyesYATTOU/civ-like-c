@@ -113,6 +113,21 @@ describe(Barbares){
         assertneq_ptr(defender, barbare, "Barbarian should attack but not kill the target");
         
     }
+    it("only picks valid free cases and stops when there is none left") {
+        init_map_size(map, 2, 2);
+        for (int y = 0; y < 2; y++) {
+            for (int x = 0; x < 2; x++) {
+                map->cases[y][x].TypeDeTerrain = Plaine;
+            }
+        }
+        initialise_barbares(map, 10, game);
+        asserteq_int(game->nb_camp_en_vie, 4, "There should be exactly one camp per case");
+        for (int y = 0; y < 2; y++) {
+            for (int x = 0; x < 2; x++) {
+                assertneq_ptr(map->cases[y][x].camp, NULL, "Every case should hold a camp");
+            }
+        }
+    }
 }
 
 snow_main();

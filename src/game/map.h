@@ -5,7 +5,6 @@
 #include "game.h"
 #define Hauteur 100
 #define Largeur 100
-#define PI 3.1415926535
 
 struct Unit;
 struct Ville;
@@ -64,14 +63,10 @@ typedef struct Vecteur
     double y;
 } Vecteur;
 
-void print_map(Map* map);
 void initmap(Map* map);
 int init_map_size(Map* map, int hauteur, int largeur);
-void free_map_contents(Map* map);
-void print_double_2Darray(double** array, int hauteur, int largeur);
-void print_Vecteur_2Darray(Vecteur*** array, int hauteur, int largeur);
+void free_map_contents(Map* map); // Libère les camps puis remet la taille de la carte à zéro (les unités et les villes appartiennent à Game)
 int closest_to_k_divider(int n, float k);
-int** get_circle(int n, int largeur);
 
 // PROPRE A LA GENERATION DE MAP
 double** generate_perlin_noise(int distance_between_gradient, int width, int height);

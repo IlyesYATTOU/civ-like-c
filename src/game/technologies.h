@@ -83,26 +83,16 @@ void add_dependency(Tech* father, Tech* son);
 
 /** @brief Libère la mémoire allouée pour une technologie
  *  @param tech La technologie à libérer
- */
-void free_list(List *list);
-
-/** @brief Libère la mémoire allouée pour une technologie
- *  @param tech La technologie à libérer
  *  @author Louis Bernamont
  */
 void free_tech(Tech* tech);
 
-/** @brief Affiche les informations d'une technologie
- *  @param tech La technologie à afficher
+/** @brief Débloque une technologie si la science est suffisante, sinon la choisit comme recherche en cours
+ *  @param tech La technologie à débloquer
+ *  @param game Le jeu
  *  @author Louis Bernamont
  */
 void unlock_tech(Tech* tech, struct Game* game);
-
-/** @brief Affiche les informations d'une technologie
- *  @param tech La technologie à afficher
- *  @author Louis Bernamont
- */
-void print_tech(Tech* tech);
 
 /** @brief Connecte une technologie à la racine de l'arbre des technologies, ce qui la  rend débloquable d'office
  *  @param tech La technologie à connecter à la racine

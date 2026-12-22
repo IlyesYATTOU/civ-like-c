@@ -2,7 +2,6 @@
 #include "game.h"
 #include "map.h"
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
 
 UnitDef unit_table[NB_UNIT_TYPES] = {
@@ -10,7 +9,11 @@ UnitDef unit_table[NB_UNIT_TYPES] = {
     [GUERRIER] = {40,1,40,15,3,2,3,NULL},
 };
 
-int max_unit_id(Game* game) {
+const char* unit_type_name(UnitType type) {
+    return type == COLON ? "Colon" : "Guerrier";
+}
+
+static int max_unit_id(Game* game) {
     int max_id = 0;
     for (List* l = game->units; l != NULL; l = l->next) {
         Unit* unit = *(Unit**)l->data;
@@ -32,13 +35,8 @@ int unit_create(UnitType type, int x, int y,  Map* map, Game* game) {
     Unit *unit = malloc(sizeof(Unit));
     if (unit == NULL) return 0;
 
-    switch (type) {
-        case COLON: unit->type = COLON; break;
-        case GUERRIER: unit->type = GUERRIER; break;
-        default: unit->type = COLON; break;
-    }
-
-    snprintf(unit->name, sizeof(unit->name), "%s", type == COLON ? "Colon" : "Guerrier");
+    unit->type = type;
+    snprintf(unit->name, sizeof(unit->name), "%s", unit_type_name(type));
 
     unit->hp = unit_table[type].pv;
     unit->attack = unit_table[type].atk;
@@ -56,18 +54,6 @@ int unit_create(UnitType type, int x, int y,  Map* map, Game* game) {
     return 1;
 }
 
-void unit_create_enemy(UnitType type, int x, int y,  Map* map, Game* game) {
-    if (unit_create(type, x, y, map, game)) {
-        Unit* unit = map->cases[y][x].unit;
-        if (unit != NULL) {
-            unit->ally = 0; // Marque cette unité comme ennemie
-        }
-        unit->pm -= is_unlocked(equitation); // Les barbares n'ont pas l'équitation
-        unit->pm_max -= is_unlocked(equitation);
-    }
-}
-
-
 void free_unit(Unit *unit, Map* map, Game* game) {
     if (unit == NULL || game == NULL) return;
     if (map != NULL) {
@@ -75,8 +61,6 @@ void free_unit(Unit *unit, Map* map, Game* game) {
         int mw = map_effective_width(map);
         if (unit->y >= 0 && unit->y < mh && unit->x >= 0 && unit->x < mw) {
             map->cases[unit->y][unit->x].unit = NULL;
-        } else {
-            (void)0;
         }
     }
     game->units = remove_from_list(game->units, &unit, sizeof(Unit*));
@@ -100,38 +84,6 @@ int type_to_int(UnitType type) {
         case GUERRIER: return 1;
         default: return -1; // Type inconnu
     }
-}
-
-int int_to_type(int value) {
-    switch (value) {
-    case 0:
-        return COLON;
-    case 1:
-        return GUERRIER;
-    default:
-        return -1; // Valeur inconnue
-    }
-}
-
-int no_colon(Game* game) {
-    for (List* l = game->units; l != NULL; l = l->next) {
-        Unit* unit = *(Unit**)l->data;
-        if (unit->type == COLON) {
-            return 0; // Il y a au moins un colon
-        }
-    }
-    return 1; // Il n'y a aucun colon
-}
-
-int unit_amount_of_allies(Game* game) {
-    int count = 0;
-    for (List* l = game->units; l != NULL; l = l->next) {
-        Unit* unit = *(Unit**)l->data;
-        if (unit->ally == 1) {
-            count++;
-        }
-    }
-    return count;
 }
 
 List* unit_ally_list(Game* game) {
