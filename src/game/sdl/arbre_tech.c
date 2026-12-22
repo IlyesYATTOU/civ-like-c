@@ -37,7 +37,7 @@ void SDL_DrawTechBox(SDL_Renderer* renderer, TTF_Font* font, TechNode* node, int
 
     int w,h;
     SDL_QueryTexture(texture, NULL,NULL,&w,&h);
-    SDL_Rect text_rect = {x+ (TECH_BOX_W-w)/2, y+(TECH_BOX_W-h)/2,w,h};
+    SDL_Rect text_rect = {x+ (TECH_BOX_W-w)/2, y+(TECH_BOX_H-h)/2,w,h};
     SDL_RenderCopy(renderer,texture,NULL,&text_rect);
     SDL_FreeSurface(surface);
     SDL_DestroyTexture(texture);
@@ -130,7 +130,7 @@ void SDL_DrawTechInfoPanel(SDL_Renderer* renderer, TTF_Font* font, SDL_Texture *
     SDL_Color rouge = {255,80,80,255};
     SDL_Color vert = {80,255,80,255};
 
-    int marge = panelx+800;
+    int marge = panelx+panelw*0.6; // Le texte occupe la partie droite du panneau
     int ligne =panely+90;
     int spacing =30;
 
@@ -187,8 +187,8 @@ void SDL_DrawTechInfoPanel(SDL_Renderer* renderer, TTF_Font* font, SDL_Texture *
         render_text_panel(renderer, font, marge, ligne, blanc, cout);
         ligne+=spacing*2;
     }
-    int can_research = is_unlockable(tech) && tech->status==1;
-    int can_unlock = game->science_totale>=tech->cost && tech->status==1;
+    int can_research = is_unlockable(tech);
+    int can_unlock = can_research && game->science_totale>=tech->cost;
     SDL_Color b_color;
     if (can_unlock==1) {
         b_color = (SDL_Color){50,150,50,255};

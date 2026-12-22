@@ -59,19 +59,6 @@ static UiZones ui_get_menu_zones(float scale_x, float scale_y) {
     return zones;
 }
 
-// static void ui_draw_menu_zones(SDL_Renderer* renderer, const UiZones* zones) { (si besoin pour redessiner proprement)
-//     if (renderer == NULL || zones == NULL) {
-//         return;
-//     }
-//     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-//     SDL_SetRenderDrawColor(renderer, 25, 25, 45, 210);
-//     SDL_RenderFillRect(renderer, &zones->left);
-//     SDL_RenderFillRect(renderer, &zones->right);
-//     SDL_SetRenderDrawColor(renderer, 200, 200, 210, 200);
-//     SDL_RenderDrawRect(renderer, &zones->left);
-//     SDL_RenderDrawRect(renderer, &zones->right);
-// }
-
 static SDL_Rect ui_get_main_panel_rect(float scale_x, float scale_y) {
     int x1 = (int)(UI_MAIN_PANEL_X1 * scale_x);
     int y1 = (int)(UI_MAIN_PANEL_Y1 * scale_y);
@@ -636,10 +623,7 @@ static void render_button(SDL_Renderer *renderer, TTF_Font *font, const Citymenu
 }
 
 void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) {
-    (void)map;
     (void)cam;
-
-    TTF_Font *lowerFont = TTF_OpenFont("static/fonts/AppleGaramond.ttf", 20);
 
     if (app == NULL || cm == NULL || game == NULL) {
         return;
@@ -649,11 +633,15 @@ void Citymenu_Render(App* app, Map* map, Camera* cam, Citymenu* cm, Game* game) 
         return;
     }
 
-    if (cm->visible && cm->selected_city != NULL) {
-    if (cm->selected_city->hp <= 0 || map->cases[cm->selected_y][cm->selected_x].ville != cm->selected_city) {
-        citymenu_close(cm); // Remet selected_city à NULL et cache le menu
+    // La ville ou l'unité affichée a pu être détruite pendant le tour : on ferme le menu sans la déréférencer
+    const Case* selected_case = &map->cases[cm->selected_y][cm->selected_x];
+    if ((cm->selected_city != NULL && selected_case->ville != cm->selected_city)
+        || (cm->selected_unit != NULL && selected_case->unit != cm->selected_unit)) {
+        citymenu_close(cm);
+        return;
     }
-    }
+
+    TTF_Font *lowerFont = TTF_OpenFont("static/fonts/AppleGaramond.ttf", 20);
 
     Citymenu_Layout(cm, app);
 

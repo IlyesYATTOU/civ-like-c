@@ -14,77 +14,30 @@
 #include "interface_map.h"
 #include "../game.h"
 #include "../map.h"
-#include "../cities.h"
-#include "../unit.h"
 #include "../initial_state.h"
-#include "../barbares.h"
-
-
-void new_game(Game *game, Map *map, int h, int l, int seed, Citymenu *citymenu, App *app) {
-    for (List *list = game->units; list !=NULL;) {
-        List *next = list->next;
-        Unit *unit = *(Unit**)list->data;
-        free_unit(unit, map, game);
-        list =next;
-    }
-    for (List *list = game->villes; list !=NULL;) {
-        List *next = list->next;
-        Ville *ville = *(Ville**)list->data;
-        city_destroy(game, map, ville);
-        list =next;
-    }
-    free_map_contents(map);
-    if (NodeCount>0) {
-        free_from_root(nodes[0].tech);
-        NodeCount=0;
-        to_unlock=0;
-    }
-    game_init(game);
-    Tech *root = init_tech_tree();
-    game->current_tech=root;
-
-    map->hauteur=0;
-    map->largeur=0;
-    init_map_size(map,h,l);
-    generate_map(map,seed);
-
-    int x = l/2;
-    int y = h/2;
-
-    unit_create(COLON, x,y,map,game);
-    city_create(game,map,y,x);
-    unit_create(GUERRIER, x,y,map,game);
-
-    initialise_barbares(map,5,game);
-    Citymenu_Init(citymenu,app);
-
-}
-
 
 static void cleanup_game_state(Map* map, Game* game) {
-    if (map != NULL && game != NULL) {
-        for (List* l = game->units; l != NULL; ) {
-            List* next = l->next;
-            Unit* unit = *(Unit**)l->data;
-            free_unit(unit, map, game);
-            l = next;
-        }
-
-        for (List* l = game->villes; l != NULL; ) {
-            List* next = l->next;
-            Ville* city = *(Ville**)l->data;
-            city_destroy(game, map, city);
-            l = next;
-        }
-    }
+    game_clear(game, map);
 
     if (NodeCount>0) {
         free_from_root(nodes[0].tech);
         NodeCount=0;
         to_unlock=0;
     }
+}
 
-    free_map_contents(map);
+void new_game(Game *game, Map *map, int h, int l, int seed, Citymenu *citymenu, App *app) {
+    cleanup_game_state(map, game);
+
+    game_init(game);
+    game->current_tech = init_tech_tree();
+
+    init_map_size(map,h,l);
+    generate_map(map,seed);
+    setup_initial_state(map, game, max_barbarians, NULL, NULL);
+
+    Citymenu_Destroy(citymenu);
+    Citymenu_Init(citymenu,app);
 }
 
 int run_sdl_game(const LaunchConfig* config) {
@@ -102,7 +55,7 @@ int run_sdl_game(const LaunchConfig* config) {
 
     Game game;
     Map map;
-    Interface interface;
+    Interface interface = {0};
 
     game_init(&game);
     Tech* techroot = init_tech_tree();
@@ -120,21 +73,19 @@ int run_sdl_game(const LaunchConfig* config) {
 
     generate_map(&map, (int)config->seed);
 
-    Mix_OpenAudio(48000, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 1024);
+    int audio = Mix_OpenAudio(48000, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 1024);
     Mix_VolumeMusic(30);
     Mix_Music *music_jeu = Mix_LoadMUS("static/music/Marketplace.mp3");
     Mix_Music *music_menu = Mix_LoadMUS("static/music/Castle-Road.mp3");
 
-    if (!music_jeu || !music_menu || Mix_OpenAudio(48000, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 1024) < 0) {
+    if (audio < 0 || !music_jeu || !music_menu) {
         printf("Erreur init music\n");
         cleanup_game_state(&map, &game);
         destroy_sdl(&app);
         return -1;
     }
 
-    int x = config->width / 2;
-    int y = config->height / 2;
-    setup_initial_state(&map, &game, config->barbarians, &x, &y);
+    setup_initial_state(&map, &game, config->barbarians, NULL, NULL);
 
     Camera cam;
     camera_init(&cam, 0, 0, 1.0f);
@@ -183,7 +134,6 @@ int run_sdl_game(const LaunchConfig* config) {
                 app.running = 0;
             }
             inputs(&event, &input, &app, &cam, taille_case, map.largeur, map.hauteur, &selectedx, &selectedy, &map, &citymenu, &game, &menuDem, &etat, &interface, &mp, config->seed ,&mf);
-            // Ne pas traiter le même clic qui vient d'ouvrir le menu
         }
 
         SDL_SetRenderDrawColor(app.renderer, 0, 0, 0, 255);
@@ -210,8 +160,6 @@ int run_sdl_game(const LaunchConfig* config) {
         }
 
         SDL_RenderPresent(app.renderer);
-        render_map(&app, &map, &cam, selectedx, selectedy);
-        Citymenu_Render(&app, &map, &cam, &citymenu, &game);
     }
 
     cleanup_game_state(&map, &game);
@@ -221,6 +169,10 @@ int run_sdl_game(const LaunchConfig* config) {
     Mix_CloseAudio();
     TTF_CloseFont(menuDem.font_title);
     TTF_CloseFont(menuDem.font);
+    TTF_CloseFont(mp.font);
+    TTF_CloseFont(mf.font_title);
+    TTF_CloseFont(mf.font);
+    TTF_CloseFont(interface.font);
     destroy_sdl(&app);
     return 0;
 }

@@ -4,15 +4,6 @@
 #include "initSDL.h"
 
 
-int pgcd(int a, int b) {
-    while (b!=0) {
-        int c=b;
-        b=a%b;
-        a=c;
-    }
-    return a;
-}
-
 int create_window(char* title, App* app) {
     if (app == NULL) {
         return 0;
@@ -58,9 +49,7 @@ int create_window(char* title, App* app) {
     app->textures[4] = IMG_LoadTexture(app->renderer, "static/tiles/desert.png");
     app->textures[5] = IMG_LoadTexture(app->renderer, "static/tiles/toundra.png");
     app->textures[6] = IMG_LoadTexture(app->renderer, "static/tiles/hexrouge.png");
-    app->textures[7] = IMG_LoadTexture(app->renderer, "static/cities/buildings/single_house_yellow.png");
-    
-    
+
     app->house_textures[0] = IMG_LoadTexture(app->renderer, "static/cities/Buildings/MAISON/Maison.png");
     app->house_textures[1] = IMG_LoadTexture(app->renderer, "static/cities/Buildings/MAISON/maison2.png");
     app->house_textures[2] = IMG_LoadTexture(app->renderer, "static/cities/Buildings/MAISON/maison3.png");
@@ -81,12 +70,16 @@ void destroy_sdl(App* app) {
         return;
     }
 
-    for (int i=0;i<8;i++) {
+    for (int i=0;i<7;i++) {
         SDL_DestroyTexture(app->textures[i]);
     }
     for (int i=0;i<4;i++) {
         SDL_DestroyTexture(app->house_textures[i]);
     }
+    for (int i=0;i<2;i++) {
+        SDL_DestroyTexture(app->unit_textures[i]);
+    }
+    SDL_DestroyTexture(app->camp[0]);
     SDL_DestroyRenderer(app->renderer);
     SDL_DestroyWindow(app->window);
 }

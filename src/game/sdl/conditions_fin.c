@@ -3,30 +3,6 @@
 #include "../technologies.h"
 #include "../cities.h"
 
-int compter_techs_acquises(void) {
-    int count = 0;
-    for (int i = 0; i < NodeCount; i++) {
-        if (nodes[i].tech->status == 0) count++;
-    }
-    return count;
-}
-
-int population_totale(Game* game) {
-    int total = 0;
-    for (List* l = game->villes; l != NULL; l = l->next) {
-        Ville* v = *(Ville**)l->data;
-        total += v->population;
-    }
-    return total;
-}
-
-int calculer_score(Game* game) {
-    int techs = compter_techs_acquises();
-    int pop = population_totale(game);
-    int bonus_tours = (game->tour < TOURS_MAX) ? (TOURS_MAX - game->tour) * 10 : 0;
-    return (techs * 100) + (pop * 20) + (game->nb_ville * 50) + bonus_tours;
-}
-
 void verifier_conditions_fin(Game* game) {
     if (game->status != 0) return; // déjà terminé
 
@@ -37,7 +13,7 @@ void verifier_conditions_fin(Game* game) {
     }
 
     // Victoire territoriale
-    if (game->nb_ville >= 10) {
+    if (number_of_cities(game) >= 10) {
         game->tours_villes++;
         if (game->tours_villes >= 5) {
             game->status = 1;
@@ -48,13 +24,13 @@ void verifier_conditions_fin(Game* game) {
     }
 
     // Défaite : plus de villes
-    if (game->nb_ville == 0) {
+    if (number_of_cities(game) == 0) {
         game->status = 2;
         return;
     }
 
     // Défaite : tours max atteint
-    if (game->tour >= TOURS_MAX) {
+    if (game->tour >= max_turn) {
         game->status = 2;
         return;
     }
