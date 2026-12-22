@@ -1,4 +1,4 @@
-# Early Civilization — Jeu de stratégie en C
+# Civ Like C
 
 Jeu de stratégie au tour par tour écrit en C, inspiré de *Civilization* : explorez une carte hexagonale, fondez des villes, recherchez des technologies et affrontez les barbares. Le jeu se joue dans le terminal (ncurses) ou en version graphique (SDL2).
 
