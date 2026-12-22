@@ -1,6 +1,8 @@
 # Compilation
 *.o
+*.d
 /civ
+/civ-cli
 
 # Exécutables de tests
 /test_*

@@ -5,13 +5,14 @@ set +e
 cd "$(dirname "$0")/.."
 
 TEST_TARGETS=(
-#    "test_lists"
-#    "test_technologies"
+    "test_lists"
+    "test_technologies"
     "test_cities"
     "test_unit"
     "test_deplacement"
     "test_map"
     "test_barbares"
+    "test_sauvegarde"
 )
 
 TIMEOUT_PER_TEST="${TIMEOUT_PER_TEST:-10s}"
