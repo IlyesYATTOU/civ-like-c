@@ -4,6 +4,8 @@ Jeu de stratégie au tour par tour écrit en C99, inspiré de *Civilization* : o
 
 Projet PPII réalisé à TELECOM Nancy (semestre 6, 2025-2026) par l'équipe « Rendez les malloc de la RAM ».
 
+**Technologies** : C99, ncurses, SDL2, Make
+
 ## Aperçu
 
 **Version graphique (SDL2)** : la carte et le menu d'une ville.
