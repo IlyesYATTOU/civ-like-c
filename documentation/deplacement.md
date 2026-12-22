@@ -61,21 +61,20 @@ Le module utilise A* sur une grille hexagonale pour trouver un chemin qui **mini
 5. **Validation des entrées**
    `AStar` retourne `NULL` si la case de départ ou d'arrivée est invalide (hors limites ou aquatique).
 6. **Réinitialisation à chaque appel**
-   `AStar` réinitialise complètement `Nodes`, `ClosedList`, et `Chemin` pour garantir un état propre entre deux appels.
+   `AStar` réinitialise complètement `Nodes` et `ClosedList` pour garantir un état propre entre deux appels.
 
 ### Exemple d'utilisation
 
 ```c
-Map *map = malloc(sizeof(Map));
-generate_map(map);
+Map *map = calloc(1, sizeof(Map));
+generate_map(map, 67);
 
-// Trouver un chemin de (1,1) à (9,0)
-Noeux* goal = AStar(map, 1, 1, 9, 0);
+// Trouver un chemin de (1,1) à (9,0), sans limite de points de mouvement, pour une unité alliée
+Noeux* goal = AStar(map, 1, 1, 9, 0, 99999, 1);
 
 if (goal != NULL) {
-    AfficherChemin(goal);      // Affiche le chemin en texte
-    MarquerChemin(goal);        // Marque les cases du chemin
-    PrintMapChemin(map);        // Affiche la carte avec le chemin
+    Point chemin[Hauteur * Largeur];
+    int longueur = ReturnChemin(goal, chemin); // Du but vers le départ
 }
 
 free(map);
@@ -83,13 +82,7 @@ free(map);
 
 1. On génère (ou initialise) une carte.
 2. On demande un chemin entre une case source et une case destination.
-3. Si un chemin existe (`goal != NULL`), on peut l'afficher et le visualiser.
-
-### Fonctions d'affichage
-
-- `AfficherChemin(goal)` : affiche le chemin en remontant la chaîne des parents.
-- `MarquerChemin(goal)` : marque les cases du chemin dans le tableau global `Chemin`.
-- `PrintMapChemin(map)` : imprime la carte avec le chemin (`X`) superposé aux terrains.
+3. Si un chemin existe (`goal != NULL`), `ReturnChemin` en donne les cases.
 
 ## Tests associés
 
