@@ -123,7 +123,6 @@ static/               Images, polices et musiques
 tests/                Tests unitaires
 documentation/        Choix techniques et règles du jeu
 Gestion_de_projet/    Comptes rendus et diagramme de Gantt
-sujets/               Sujets fournis par l'équipe pédagogique
 captures/             Images de ce README
 ```
 
