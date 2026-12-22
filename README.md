@@ -4,6 +4,20 @@ Jeu de stratégie au tour par tour écrit en C99, inspiré de *Civilization* : o
 
 Projet PPII réalisé à TELECOM Nancy (semestre 6, 2025-2026) par l'équipe « Rendez les malloc de la RAM ».
 
+## Aperçu
+
+**Version graphique (SDL2)** : la carte et le menu d'une ville.
+
+![Carte hexagonale avec une ville, des forêts, un lac et le menu de la ville](captures/ville.png)
+
+![Arbre des technologies de la version graphique](captures/arbre-technologies.png)
+
+**Version terminal (ncurses)** : une autre carte, avec la même logique de jeu.
+
+![Carte du jeu affichée en caractères dans le terminal](captures/terminal-carte.png)
+
+![Arbre des technologies dans le terminal](captures/terminal-technologies.png)
+
 ## Fonctionnalités
 
 - Carte générée aléatoirement (bruit de Perlin), reproductible avec une graine
@@ -108,6 +122,7 @@ tests/                Tests unitaires
 documentation/        Choix techniques et règles du jeu
 Gestion_de_projet/    Comptes rendus et diagramme de Gantt
 sujets/               Sujets fournis par l'équipe pédagogique
+captures/             Images de ce README
 ```
 
 Le format des sauvegardes est décrit dans [Sauvegardes.md](documentation/Sauvegardes.md).
